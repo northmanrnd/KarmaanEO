@@ -91,3 +91,7 @@ The draft saves its handoff, locally retained history and available attachment m
 After sending, **Continues from** and **Continued in** open the linked conversations. **Mark as continuation of…** links an existing agent to an earlier one in the same workspace; **Remove link** clears that relationship without changing either conversation. Multiple successors are supported; cycles and cross-workspace links are rejected. Remove links before moving an individual agent to another workspace. Archived agents retain their links. Deleting a source leaves its historical ID on successors; remove the link if it is no longer useful.
 
 Links are stored in the daemon's durable agent metadata under `karmaaneo.continued-from-agent-id`, separate from delegated parent/child relationships. Hosts must advertise `agentContinuations`. Older hosts hide the controls and reject sending restored continuation drafts. Updating the bundle does not upgrade a running daemon; activation requires a daemon restart.
+
+## Workspace navigation history
+
+The arrows at the right of the sidebar's top row move backward and forward through focused tabs and visited workspaces. A new selection after going back replaces the forward branch. Closed tabs and removed workspaces are skipped. This is window-local navigation history (up to 200 visits), separate from browser-page history; it resets on app reload.
