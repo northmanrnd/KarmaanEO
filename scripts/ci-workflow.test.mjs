@@ -402,7 +402,7 @@ test("quality preserves commands and routes each domain independently after fail
   const commands = {
     format: ["npm run format:check"],
     quality: [
-      "npx --yes lockfile-lint --path package-lock.json --type npm --allowed-hosts npm --validate-https --validate-integrity",
+      "npx --yes lockfile-lint --path package-lock.json --type npm --allowed-hosts npm cdn.sheetjs.com --validate-https --validate-integrity",
       "npm audit signatures",
       "npm run lint",
       "node --test scripts/oxlint/paseo-plugin.test.mjs",

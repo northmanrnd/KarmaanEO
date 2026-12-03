@@ -38,6 +38,61 @@ it("resolves authored root-relative links only when the target is a known comman
 });
 
 describe("shared Markdown source adaptation", () => {
+  it("renders visualization paths containing spaces as one complete artifact link", () => {
+    const path =
+      "/Users/wylerzahm/Desktop/AgentWork/projects/One Off/K2 Sim/outputs/takeoff-architecture.html";
+    const directive = `visualize${JSON.stringify({ path, mode: "wide" })}`;
+    const rendered = prepareMarkdownSource(directive).render();
+    expect(rendered).toBe(`[takeoff-architecture.html](<${path.replace(/ /g, "%20")}>)`);
+    const tree = fromMarkdown(rendered);
+    const paragraph = tree.children[0];
+    expect(paragraph?.type).toBe("paragraph");
+    if (paragraph?.type !== "paragraph") throw new Error("Expected paragraph");
+    expect(paragraph.children).toHaveLength(1);
+    expect(paragraph.children[0]).toMatchObject({ type: "link", url: path.replace(/ /g, "%20") });
+  });
+  it("decodes file URLs once and preserves literal percent characters in raw paths", () => {
+    expect(
+      prepareMarkdownSource('visualize{"path":"file:///tmp/my%20chart.html"}').render(),
+    ).toBe("[my chart.html](</tmp/my%20chart.html>)");
+    expect(prepareMarkdownSource('visualize{"path":"/tmp/100% chart.html"}').render()).toBe(
+      "[100% chart.html](</tmp/100%25%20chart.html>)",
+    );
+  });
+  it("keeps relative visualization paths intact using the workspace context", () => {
+    expect(
+      prepareMarkdownSource(
+        'visualize{"path":"./One Off/K2 Sim/output.html"}',
+        "/repo",
+      ).render(),
+    ).toBe("[output.html](<./One%20Off/K2%20Sim/output.html>)");
+  });
+  it("repairs lossless path links already inserted into visualization metadata", () => {
+    const path =
+      "[/Users/wylerzahm/Desktop/AgentWork/projects/One](/Users/wylerzahm/Desktop/AgentWork/projects/One) Off/K2 [Sim/outputs/takeoff-architecture.html](Sim/outputs/takeoff-architecture.html)";
+    const source = `visualize${JSON.stringify({ path, mode: "wide" })}`;
+    expect(prepareMarkdownSource(source).render()).toBe(
+      "[takeoff-architecture.html](</Users/wylerzahm/Desktop/AgentWork/projects/One%20Off/K2%20Sim/outputs/takeoff-architecture.html>)",
+    );
+  });
+  it("preserves visualization examples in code and rejects malformed or non-file targets", () => {
+    const valid = 'visualize{"path":"/tmp/my chart.html","mode":"wide"}';
+    for (const source of [
+      "`" + valid + "`",
+      "```text\n" + valid + "\n```",
+      'visualize{"path":"javascript:alert(1)"}',
+      'visualize{"path":"https://example.com/app.html"}',
+      'visualize{"path":42}',
+      'visualize{"path":"/tmp/chart.html"',
+      'visualize{"path":"[label](/tmp/chart.html)"}',
+    ]) {
+      expect(prepareMarkdownSource(source).render()).toBe(source);
+    }
+    expect(prepareMarkdownSource("[Existing](</tmp/a%20chart.html>)").render()).toBe(
+      "[Existing](</tmp/a%20chart.html>)",
+    );
+  });
+
   it("renders Codex output citations as links while preserving code examples", () => {
     const url =
       "https://docs.google.com/document/d/1m1aPpaVoCsbc4i2xtMv08VUZa5GQgYEp931imBQjUwA/edit";
