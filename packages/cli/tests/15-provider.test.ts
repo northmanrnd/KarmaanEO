@@ -154,7 +154,17 @@ const EXPECTED_CLAUDE_CATALOG_MODELS = [
 let claudeModelIdsFromJson: string[] = [];
 let claudeModelsFromJson: ProviderModel[] = [];
 
-const ctx = await createE2ETestContext({ timeout: 120000 });
+// Exercise the real OpenCode server/SDK and CLI serialization without models.dev
+// availability or background package updates deciding this integration test.
+const ctx = await createE2ETestContext({
+  timeout: 120000,
+  env: {
+    OPENCODE_MODELS_PATH: join(import.meta.dirname, "fixtures", "opencode-models.json"),
+    OPENCODE_DISABLE_MODELS_FETCH: "1",
+    OPENCODE_DISABLE_DEFAULT_PLUGINS: "1",
+    OPENCODE_DISABLE_AUTOUPDATE: "1",
+  },
+});
 
 async function runProviderModelsJson(provider: string): Promise<ProviderModel[]> {
   const transientNeedles = ["transport closed", "timed out", "timeout", "socket", "econn"];
@@ -380,6 +390,10 @@ try {
     console.log("Test 8: provider models opencode returns namespaced model IDs");
     const data = await runProviderModelsJson("opencode");
     assert(data.length >= 1, "opencode model list should not be empty");
+    assert(
+      data.some((model) => model.id === "opencode/ci-catalog-free"),
+      "OpenCode must load the local catalog fixture",
+    );
     const ids = data.map((m) => m.id);
     assert(
       data.every((m) => m.id.includes("/")),

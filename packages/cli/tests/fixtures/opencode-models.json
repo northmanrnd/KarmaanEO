@@ -1,0 +1,24 @@
+{
+  "opencode": {
+    "id": "opencode",
+    "name": "OpenCode",
+    "env": [],
+    "npm": "@ai-sdk/openai-compatible",
+    "api": "http://127.0.0.1:9/v1",
+    "models": {
+      "ci-catalog-free": {
+        "id": "ci-catalog-free",
+        "name": "CI catalog model",
+        "attachment": false,
+        "reasoning": false,
+        "temperature": false,
+        "tool_call": true,
+        "release_date": "2026-01-01",
+        "last_updated": "2026-01-01",
+        "modalities": { "input": ["text"], "output": ["text"] },
+        "cost": { "input": 0, "output": 0 },
+        "limit": { "context": 8192, "output": 1024 }
+      }
+    }
+  }
+}
