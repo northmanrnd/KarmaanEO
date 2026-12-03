@@ -1,3 +1,4 @@
+import { useRecordWorkspaceVisit } from "@/navigation/workspace-visit-history";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
 import { useIsExplorerSidebarOpen } from "@/workspace-tabs/explorer-sidebar";
@@ -399,6 +400,7 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
   useGlobalNewWorkspaceAction();
 
   const activeWorkspace = useActiveWorkspaceSelection();
+  useRecordWorkspaceVisit(activeWorkspace);
   const explorerVisible = useIsExplorerSidebarOpen({
     isCompact: isCompactLayout,
     workspaceKey: activeWorkspace
