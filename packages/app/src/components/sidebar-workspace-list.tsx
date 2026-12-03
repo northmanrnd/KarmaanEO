@@ -2697,8 +2697,6 @@ const styles = StyleSheet.create((theme) => ({
   },
   projectRowDragging: {
     backgroundColor: theme.colors.surface2,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
     transform: [{ scale: 1.02 }],
     zIndex: 3,
     ...theme.shadow.md,
@@ -2844,8 +2842,6 @@ const styles = StyleSheet.create((theme) => ({
   },
   workspaceRowDragging: {
     backgroundColor: theme.colors.surface2,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
     transform: [{ scale: 1.02 }],
     zIndex: 3,
     ...theme.shadow.md,

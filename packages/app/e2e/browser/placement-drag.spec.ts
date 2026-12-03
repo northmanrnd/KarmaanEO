@@ -1,3 +1,5 @@
+import { writeFile } from "node:fs/promises";
+import path from "node:path";
 import { CONTINUED_FROM_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import type { Locator, Page } from "@playwright/test";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
@@ -20,7 +22,7 @@ async function drag(page: Page, from: Locator, to: Locator, after = false) {
   await page.mouse.move(a.x + Math.min(a.width / 2, 80) + 12, a.y + a.height / 2, { steps: 3 });
   await page.mouse.move(b.x + b.width / 2, b.y + b.height * (after ? 0.8 : 0.3), { steps: 15 });
   await expect(to).toHaveAttribute("data-placement-hover", "true");
-  await page.screenshot({ path: "/private/tmp/placement-drag-preview.png" });
+  await page.screenshot({ path: test.info().outputPath("placement-drag-preview.png") });
   await page.mouse.up();
 }
 
@@ -44,7 +46,7 @@ test("tabs move between projects, create a destination from the plus button and 
     const tab = () =>
       page.getByTestId(`workspace-tab-agent_${source.agentId}`).filter({ visible: true }).first();
     await expect(tab()).toBeVisible();
-    await page.screenshot({ path: "/private/tmp/placement-before.png" });
+    await page.screenshot({ path: test.info().outputPath("placement-before.png") });
     await drag(
       page,
       tab(),
@@ -53,6 +55,7 @@ test("tabs move between projects, create a destination from the plus button and 
     await expect
       .poll(async () => (await client.fetchAgent(source.agentId))?.agent.workspaceId)
       .toBe(destination.workspaceId);
+    await expect(page).toHaveURL(new RegExp(`/workspace/${destination.workspaceId}`));
     await expect(tab()).toBeVisible();
     await page.reload();
     await expect(tab()).toBeVisible();
@@ -70,9 +73,11 @@ test("tabs move between projects, create a destination from the plus button and 
     expect(workspaces.entries.find((entry) => entry.id === moved.workspaceId)?.projectId).toBe(
       destination.projectId,
     );
+    await expect(page).toHaveURL(new RegExp(`/workspace/${moved.workspaceId}`));
+    await expect(tab()).toBeVisible();
     await page.reload();
     await expect(tab()).toBeVisible();
-    await page.screenshot({ path: "/private/tmp/placement-after.png" });
+    await page.screenshot({ path: test.info().outputPath("placement-after.png") });
   } finally {
     await client.close();
     await source.cleanup();
@@ -149,7 +154,7 @@ test("workspaces drag between projects and reorder persistently without changing
       (await client.fetchWorkspaces()).entries.find((entry) => entry.id === source.workspaceId)
         ?.workspaceDirectory,
     ).toBe(source.cwd);
-    await page.screenshot({ path: "/private/tmp/placement-workspaces.png" });
+    await page.screenshot({ path: test.info().outputPath("placement-workspaces.png") });
   } finally {
     await client.close();
     await source.cleanup();
@@ -187,7 +192,10 @@ test("rejected agent moves leave the source and workspace count intact", async (
     await page.locator('[data-testid^="sidebar-project-row-"]').first().hover();
     await drag(page, tab, plus);
     await expect(
-      page.getByText("Remove continuation links before moving this agent.", { exact: true }),
+      page.getByText(
+        "Continuation chains must move together; moving linked agents between workspaces is not supported yet.",
+        { exact: true },
+      ),
     ).toBeVisible();
     expect((await client.fetchAgent(source.agentId))?.agent.workspaceId).toBe(source.workspaceId);
     expect((await client.fetchWorkspaces()).entries).toHaveLength(before);
@@ -195,5 +203,47 @@ test("rejected agent moves leave the source and workspace count intact", async (
   } finally {
     await client.close();
     await source.cleanup();
+  }
+});
+
+test("a moved file tab keeps the original file across projects and reload", async ({ page }) => {
+  const source = await seedMockAgentWorkspace({
+    repoPrefix: "drag-file-source-",
+    title: "File source",
+    initialPrompt: "Show the original file",
+    featureValues: {
+      mockStreamingAssistantResponse: "Read [original file](./original.md).",
+      mockStreamingAssistantIntervalMs: 5,
+    },
+  });
+  const destination = await seedWorkspace({ repoPrefix: "drag-file-destination-" });
+  const client = await connectDaemonClient<DaemonClient>({ clientIdPrefix: "file-placement" });
+  try {
+    await writeFile(path.join(source.cwd, "original.md"), "# Original source file\n");
+    await source.client.waitForFinish(source.agentId, 30_000);
+    await openAgentRoute(page, source);
+    await page.getByRole("link", { name: "original file", exact: true }).click();
+    const fileTab = page
+      .getByTestId("workspace-tab-file_original.md")
+      .filter({ visible: true })
+      .first();
+    await drag(
+      page,
+      fileTab,
+      page.getByTestId(`placement-workspace-${getServerId()}:${destination.workspaceId}`),
+    );
+    await expect(page).toHaveURL(new RegExp(`/workspace/${destination.workspaceId}`));
+    await expect(
+      page.getByRole("heading", { name: "Original source file", exact: true }),
+    ).toBeVisible();
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: "Original source file", exact: true }),
+    ).toBeVisible();
+    expect((await client.fetchAgent(source.agentId))?.agent.workspaceId).toBe(source.workspaceId);
+  } finally {
+    await client.close();
+    await source.cleanup();
+    await destination.cleanup();
   }
 });

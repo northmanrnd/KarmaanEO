@@ -98,7 +98,7 @@ On desktop, drag an agent tab onto a workspace row to move it into that workspac
 
 Drag a workspace row onto another project's header to change its project, or onto a workspace row to position it above or below that row. Reordering selects **Manual** sort and saves the sidebar order on this device across reloads. Project and pinned-chat ordering keep their existing controls. Escape cancels an in-progress workspace drag.
 
-Moves require the same host and a host advertising `placementMoves`. Running agent turns must finish first; detach agent families and remove continuation links before moving individual agents. The host currently rejects moving worktree-backed workspaces between projects because it requires backing migration. Rejected moves show the reason and keep the original conversation. If an agent move fails after creating an empty destination, that empty workspace is archived; cleanup failures are reported explicitly. Moving a directory workspace changes project ownership without relocating files or changing any agent's working directory.
+Moves require the same host and a host advertising `placementMoves`. Running agent turns must finish first; detach agent families before moving individual agents. Linked continuation agents cannot yet move between workspaces as a chain. The host currently rejects moving worktree-backed workspaces between projects because it requires backing migration. Rejected moves show the reason and keep the original conversation. If an agent move fails after creating an empty destination, that empty workspace is archived; cleanup failures are reported explicitly. Moving a directory workspace changes project ownership without relocating files or changing any agent's working directory.
 
 ## Workspace navigation history
 

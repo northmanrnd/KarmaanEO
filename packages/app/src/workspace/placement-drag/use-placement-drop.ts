@@ -8,7 +8,12 @@ import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
 import { getContinuedFromAgentId } from "@getpaseo/protocol/agent-labels";
 import { applyPlacementDrop } from "./actions";
-import { placementServerId, type PlacementDragSource, type PlacementDropTarget } from "./model";
+import {
+  tabForPlacement,
+  placementServerId,
+  type PlacementDragSource,
+  type PlacementDropTarget,
+} from "./model";
 
 export function usePlacementDrop() {
   const toast = useToast();
@@ -22,7 +27,18 @@ export function usePlacementDrop() {
         const runtime = getHostRuntimeStore();
         const client = runtime.getClient(serverId);
         if (!client) throw new Error("Connect to the host before moving tabs or workspaces.");
-        await applyPlacementDrop(source, target, {
+        const preparedSource =
+          source.kind === "tab"
+            ? {
+                ...source,
+                tab: tabForPlacement(
+                  source.tab,
+                  useSessionStore.getState().sessions[serverId]?.workspaces.get(source.workspaceId)
+                    ?.workspaceDirectory,
+                ),
+              }
+            : source;
+        await applyPlacementDrop(preparedSource, target, {
           client,
           validateAgent(agentId) {
             const session = useSessionStore.getState().sessions[serverId];
@@ -40,9 +56,13 @@ export function usePlacementDrop() {
             if (relatives.some((entry) => entry.parentAgentId === agentId))
               throw new Error("Detach this agent's children before moving it.");
             if (relatives.some((entry) => getContinuedFromAgentId(entry.labels) === agentId))
-              throw new Error("Remove continuation links before moving this agent.");
+              throw new Error(
+                "Continuation chains must move together; moving linked agents between workspaces is not supported yet.",
+              );
             if (getContinuedFromAgentId(agent?.labels))
-              throw new Error("Remove continuation links before moving this agent.");
+              throw new Error(
+                "Continuation chains must move together; moving linked agents between workspaces is not supported yet.",
+              );
           },
           workspaceCreated(workspace) {
             if (workspace)

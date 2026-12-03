@@ -35,6 +35,12 @@ function hit(x: number, y: number) {
   }
   return undefined;
 }
+function dropAfterWorkspace(element: HTMLElement, y: number): boolean {
+  const row =
+    element.querySelector<HTMLElement>('[data-testid^="sidebar-workspace-row-"]') ?? element;
+  const rect = row.getBoundingClientRect();
+  return y >= Math.floor(rect.top + rect.height / 2);
+}
 export function updatePlacementHover(x: number, y: number, reorder = false): boolean {
   const zone = hit(x, y);
   clearPlacementHover();
@@ -47,8 +53,7 @@ export function updatePlacementHover(x: number, y: number, reorder = false): boo
   hovered.style.outlineOffset = "-2px";
   hovered.dataset.placementHover = "true";
   if (reorder && zone.target.kind === "workspace") {
-    const rect = hovered.getBoundingClientRect();
-    const after = y >= rect.top + rect.height / 2;
+    const after = dropAfterWorkspace(hovered, y);
     hovered.style.outline = priorOutline;
     hovered.style.boxShadow = `inset 0 ${after ? "-2" : "2"}px #8881cf`;
     hovered.dataset.placementPosition = after ? "after" : "before";
@@ -63,10 +68,7 @@ export function finishPlacementDrop(source: PlacementDragSource, x: number, y: n
     zone.target.kind === "workspace"
       ? {
           ...zone.target,
-          after:
-            y >=
-            zone.element.getBoundingClientRect().top +
-              zone.element.getBoundingClientRect().height / 2,
+          after: dropAfterWorkspace(zone.element, y),
         }
       : zone.target;
   void zone.drop(source, target);

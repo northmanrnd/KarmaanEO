@@ -4,7 +4,7 @@ import type {
   SidebarWorkspacePlacement,
 } from "@/hooks/sidebar-workspaces-view-model";
 import { applyPlacementDrop, type PlacementMovePorts } from "./actions";
-import { reorderedWorkspaceKeys, type PlacementDragSource } from "./model";
+import { tabForPlacement, reorderedWorkspaceKeys, type PlacementDragSource } from "./model";
 
 function workspace(
   id: string,
@@ -226,4 +226,18 @@ describe("placement drops", () => {
     ).rejects.toThrow("empty destination workspace could not be removed");
     expect(p.transferTab).not.toHaveBeenCalled();
   });
+});
+
+it("keeps a moved file tab bound to its original file and line", () => {
+  const tab = {
+    tabId: "file-note",
+    createdAt: 1,
+    target: { kind: "file" as const, path: "docs/note.md", lineStart: 7 },
+  };
+  expect(tabForPlacement(tab, "/source/repo").target).toEqual({
+    kind: "file",
+    path: "/source/repo/docs/note.md",
+    lineStart: 7,
+  });
+  expect(() => tabForPlacement(tab)).toThrow("source workspace");
 });

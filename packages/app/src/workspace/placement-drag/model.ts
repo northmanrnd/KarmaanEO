@@ -1,3 +1,5 @@
+import { isAbsolutePath } from "@/utils/path";
+import { buildAbsoluteExplorerPath } from "@/utils/explorer-paths";
 import type {
   SidebarProjectEntry,
   SidebarWorkspacePlacement,
@@ -42,4 +44,20 @@ export function reorderedWorkspaceKeys(
   const index = targetKey ? result.indexOf(targetKey) : -1;
   result.splice(index < 0 ? result.length : index + Number(after), 0, sourceKey);
   return result;
+}
+
+export function tabForPlacement(tab: WorkspaceTab, workspaceDirectory?: string): WorkspaceTab {
+  if (tab.target.kind !== "file" || isAbsolutePath(tab.target.path)) return tab;
+  if (!workspaceDirectory)
+    throw new Error("Wait for the source workspace before moving this file tab.");
+  return {
+    ...tab,
+    target: {
+      ...tab.target,
+      path: buildAbsoluteExplorerPath({
+        workspaceRoot: workspaceDirectory,
+        entryPath: tab.target.path,
+      }),
+    },
+  };
 }
