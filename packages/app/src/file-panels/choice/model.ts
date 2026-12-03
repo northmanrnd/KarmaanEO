@@ -98,7 +98,12 @@ export class FilePanelChoiceModel<Candidate extends FilePanelCandidate> {
       const builtin = source.resolution.candidates.find((candidate) => candidate.builtin);
       if (builtin) current = { ...current, chosenPanelId: builtin.id, picker: null };
     }
-    const openWith = stableOpenWith(current.openWith, openWithState(source.resolution));
+    // A replacement pane briefly reloads the same file. Its unresolved stat is
+    // not a new catalog and must not discard an in-progress picker.
+    const openWith = stableOpenWith(
+      current.openWith,
+      source.resolution ? openWithState(source.resolution) : current.openWith,
+    );
     let picker = openWith ? current.picker : null;
     // Decided once per open, the first time there is something to ask about on screen. An
     // association forgotten while the tab stays open is asked about on the next open.

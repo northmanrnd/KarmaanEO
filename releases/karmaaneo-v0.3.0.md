@@ -10,6 +10,7 @@ Continue work across agents, inspect more artifacts inside KarmaanEO, and move t
 - See an agent’s browser activity in chat and pause or resume subsequent browser commands. Localhost links stay in the workspace browser.
 - Preview PDF and spreadsheet files inside the app. Spreadsheet previews support worksheet selection, paging, and refresh; CSV/TSV keep their editable source view.
 - Use the sidebar’s back and forward arrows to revisit tabs and workspaces during the current session.
+- Keep the first submitted message in place as its draft becomes an agent, and preserve file preview choices and open pickers when resizing.
 - Open visualization artifact links whose paths contain spaces, including output containing nested Markdown links, without leaking the raw visualization marker into chat.
 
 ## Compatibility and limitations
@@ -26,4 +27,4 @@ Workspace drag-and-drop (draft PR #8) and reopening closed tabs (conflicting PR 
 
 Feature-specific unit, browser, typecheck and lint results are recorded in PRs #7 and #9–#12. Release preparation also verified all workspace typechecks, lint, 25 CI workflow contract checks, and four continuation/Finder browser checks after correcting portable screenshot paths and test setup ownership. Release metadata and release-tool tests are checked separately.
 
-Broad CI is not fully green: inherited plugin compatibility, browser test import/mocking, and unrelated browser-flow failures remain. This is a prepared source release candidate; no new desktop installer, signing/notarization result, installation, or publication is implied.
+Complete CI results and any remaining blockers are recorded in release PR #13. This is a prepared source release candidate; no new desktop installer, signing/notarization result, installation, or publication is implied.
