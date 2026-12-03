@@ -28,7 +28,13 @@ export function useFilePanelChoice(input: {
   const { serverId, workspaceId, tabId } = usePaneContext();
   const candidates = useFilePanels(input.serverId);
   const { associations, remember } = useFilePanelAssociations();
-  const [choice] = useState(() => new FilePanelChoiceModel<FilePanel>({ remember }));
+  // Wide/compact shells can replace the pane while the same tab stays open.
+  // Reuse its registered choice rather than asking again at the breakpoint.
+  const [choice] = useState(
+    () =>
+      getFilePanelChoice({ serverId, workspaceId, tabId }) ??
+      new FilePanelChoiceModel<FilePanel>({ remember }),
+  );
   // From the subscribed snapshot: React Compiler caches reads off the stable model object.
   const chosenPanelId = chosenPanelFor(useFilePanelChoiceSnapshot(choice), targetKey);
   const resolution = useMemo(

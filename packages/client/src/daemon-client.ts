@@ -5495,8 +5495,8 @@ export class DaemonClient {
         cwd: options?.cwd,
       },
       responseType: "list_provider_models_response",
-      // Provider SDK cold starts (especially model discovery) can exceed 60s.
-      timeout: 90000,
+      // Let the daemon's 120-second discovery deadline report its outcome first.
+      timeout: 150_000,
     });
     return normalizeListProviderModelsPayload(payload);
   }
@@ -5513,7 +5513,7 @@ export class DaemonClient {
         cwd: options?.cwd,
       },
       responseType: "list_provider_modes_response",
-      timeout: 90000,
+      timeout: 150_000,
     });
   }
 
@@ -5528,7 +5528,7 @@ export class DaemonClient {
         draftConfig,
       },
       responseType: "list_provider_features_response",
-      timeout: 90000,
+      timeout: 150_000,
     });
   }
 

@@ -226,7 +226,7 @@ async function openTimedOutProvider(page: Page, workspaceId: string, width: numb
   if (width < 600) {
     await page.getByTestId("agent-controls-model").click();
   } else {
-    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await page.getByTestId("sheet-header-back").click();
   }
   await page.getByTestId("model-provider-picker-timeout").click();
   await expect(page.getByText(/Timed out refreshing Pi timeout/)).toBeVisible();

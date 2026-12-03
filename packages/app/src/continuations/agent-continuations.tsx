@@ -155,26 +155,7 @@ export function AgentContinuations({
   if (!supported) return null;
   return (
     <View style={styles.container} testID="agent-continuations">
-      <View style={styles.row}>
-        <Button
-          size="sm"
-          variant="ghost"
-          testID="agent-continue"
-          disabled={pending}
-          onPress={startContinuation}
-        >
-          {t("continuations.continue")}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          testID="agent-continuation-link"
-          disabled={pending}
-          onPress={openPicker}
-        >
-          {t("continuations.mark")}
-        </Button>
-      </View>
+      <ContinuationActions pending={pending} onContinue={startContinuation} onLink={openPicker} />
       {sourceId ? (
         <View style={styles.row}>
           <ContinuationLinkButton
@@ -245,6 +226,50 @@ export function AgentContinuations({
           </Button>
         </View>
       </AdaptiveModalSheet>
+    </View>
+  );
+}
+
+// The first submitted message keeps the same origin while its draft becomes an agent.
+export function ContinuationToolbarPlaceholder({ visible }: { visible: boolean }) {
+  if (!visible) return null;
+  return (
+    <View style={styles.container}>
+      <ContinuationActions pending />
+    </View>
+  );
+}
+
+function ContinuationActions({
+  pending,
+  onContinue,
+  onLink,
+}: {
+  pending: boolean;
+  onContinue?: () => void;
+  onLink?: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.row}>
+      <Button
+        size="sm"
+        variant="ghost"
+        testID={onContinue ? "agent-continue" : undefined}
+        disabled={pending}
+        onPress={onContinue}
+      >
+        {t("continuations.continue")}
+      </Button>
+      <Button
+        size="sm"
+        variant="ghost"
+        testID={onLink ? "agent-continuation-link" : undefined}
+        disabled={pending}
+        onPress={onLink}
+      >
+        {t("continuations.mark")}
+      </Button>
     </View>
   );
 }

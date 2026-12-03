@@ -160,7 +160,11 @@ async function runProviderModelsJson(provider: string): Promise<ProviderModel[]>
   const transientNeedles = ["transport closed", "timed out", "timeout", "socket", "econn"];
 
   async function attemptRun(attempt: number): Promise<ProviderModel[]> {
-    const result = await ctx.paseo(["provider", "models", provider, "--json"]);
+    // The daemon gives discovery up to 120 seconds; the CLI harness must let that
+    // deadline return its result rather than killing a cold provider at 60 seconds.
+    const result = await ctx.paseo(["provider", "models", provider, "--json"], {
+      timeout: 180_000,
+    });
     if (result.exitCode === 0) {
       return JSON.parse(result.stdout.trim()) as ProviderModel[];
     }
