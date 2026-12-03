@@ -174,6 +174,9 @@ test("directory examples mount the PDF frame and write Markdown through the file
     await gotoWorkspace(page, workspace.workspaceId);
     await openFileExplorer(page);
     await openFile(page, "report.pdf");
+    await page.getByRole("radio", { name: "PDF — pdf-panel", exact: true }).click();
+    await page.getByRole("button", { name: "Use", exact: true }).click();
+    await expect(page.getByText("Open .pdf files with", { exact: true })).toBeHidden();
     await expect(page.getByTitle("Document preview", { exact: true })).toHaveAttribute(
       "src",
       /^blob:/,
@@ -199,6 +202,7 @@ test("directory examples mount the PDF frame and write Markdown through the file
       await expectPdfViewerReady(page);
     });
 
+    await expect(page.locator('#overlay-root [aria-label="Dismiss"]')).toHaveCount(0);
     await openFile(page, "notes.md");
     await expect(page.getByRole("radio", { name: "Markdown — Paseo", exact: true })).toBeChecked();
     await expect(

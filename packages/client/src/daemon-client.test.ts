@@ -8924,3 +8924,39 @@ test("routed channels inherit an origin without drain support", async () => {
   expect(route.supportsDrain).toBe(false);
   route.close();
 });
+
+test("provider model discovery waits for the daemon's 120-second deadline", async () => {
+  vi.useFakeTimers();
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "provider_deadline_test",
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+  const connected = client.connect();
+  mock.triggerOpen();
+  await connected;
+  let settled = false;
+  const discovery = client.listProviderModels("opencode", { requestId: "cold-provider" });
+  const result = discovery.then((value) => {
+    settled = true;
+    return value;
+  });
+  await vi.advanceTimersByTimeAsync(120_000);
+  expect(settled).toBe(false);
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "list_provider_models_response",
+      payload: {
+        fetchedAt: new Date().toISOString(),
+        requestId: "cold-provider",
+        provider: "opencode",
+        models: [],
+        error: "Discovery deadline reached",
+      },
+    }),
+  );
+  await expect(result).resolves.toMatchObject({ error: "Discovery deadline reached" });
+});

@@ -1,3 +1,4 @@
+import { ContinuationToolbarPlaceholder } from "@/continuations/agent-continuations";
 import { useHostFeature } from "@/runtime/host-features";
 import { CONTINUED_FROM_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
 import { useCallback, useEffect, useMemo, useRef } from "react";
@@ -634,6 +635,7 @@ export function WorkspaceDraftAgentTab({
   );
   const dockContent = (
     <View style={styles.contentContainer}>
+      <ContinuationToolbarPlaceholder visible={Boolean(draftAgent) && supportsContinuations} />
       {isSubmitting && draftAgent ? (
         <View style={styles.streamContainer}>
           <AgentStreamView

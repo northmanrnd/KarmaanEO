@@ -13,6 +13,7 @@ export interface DirectoryRequestStartCounts {
 }
 
 interface ClientRequest {
+  filter?: { includeArchived?: boolean };
   type?: unknown;
   direction?: unknown;
   subscribe?: unknown;
@@ -289,6 +290,9 @@ function recordClientRequest(
   }
   const directory = directoryForRequest(request);
   if (!directory) return;
+  // Explicit archived-history queries (e.g. continuation linking) do not
+  // bootstrap the active directory replica tracked by this invariant.
+  if (request.type === "fetch_agents_request" && request.filter?.includeArchived === true) return;
   const subscription = request.subscribe === undefined ? "unsubscribed" : "subscribed";
   directoryStarts[subscription][directory] += 1;
   directoryStarts.total[directory] += 1;
