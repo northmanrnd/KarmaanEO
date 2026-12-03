@@ -1,3 +1,5 @@
+import { AgentBrowserPreview } from "@/desktop/browser/agent-preview";
+import { AgentContinuations } from "@/continuations/agent-continuations";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -1228,6 +1230,14 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
 
   const dockContent = (
     <View style={styles.contentContainer}>
+      <AgentContinuations
+        serverId={serverId}
+        workspaceId={workspaceId}
+        agentId={agentId}
+        agent={effectiveAgent}
+        toast={toastApi}
+      />
+      <AgentBrowserPreview serverId={serverId} workspaceId={workspaceId} agentId={agentId} />
       {streamContent}
 
       {showHistorySyncError ? (
@@ -1260,6 +1270,7 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
     <RewindComposerRestoreProvider
       textSource={agentInputDraft.textSource}
       setText={agentInputDraft.replaceText}
+      setAttachments={agentInputDraft.setAttachments}
       onRewindComplete={handleRewindComplete}
     >
       <View style={styles.root}>

@@ -70,3 +70,47 @@ apply; reopening cannot resume work canceled by archiving.
 The last 20 recoverable tabs per workspace are saved across reloads. File, draft and
 other passive tabs can also reopen. Destroyed terminal sessions and browser instances,
 and empty launchers, are excluded. With no closed tab the shortcut does nothing.
+
+## Message attachments and link preferences
+
+Branch drafts retain original image and structured attachment payloads available in the source chat's loaded history, up to the selected turn. Relative workspace file references resolve against the source agent directory before branching into another workspace. Provider transcripts often contain only rendered text: attachments absent from retained client history cannot be reconstructed. This includes unacknowledged prompts that the harness never recorded before a failed turn and that were discarded on reload. Local references continue to point to the original files, not a snapshot.
+
+Returning to a message restores its available attachments into editable composer pills after the provider successfully rewinds the conversation. Existing draft text and attachments are preserved. Remove a pill to omit it, or use the normal picker/drop flow to add a replacement. Files-only rewind does not change the composer. Missing stored image bytes produce an error before rewind; sending also fails rather than silently omitting an image. Provider rewind capabilities remain authoritative; no native transcript is edited in place.
+
+Settings → General → Open links in selects the built-in browser or the default OS browser for ordinary chat and document HTTP(S) links. Terminal web links use the same preference. Localhost, loopback IPv4/IPv6, and `.localhost` links open in the built-in workspace browser on desktop, including service links. This preference persists independently of script service URL choices. Where an in-app workspace browser is unavailable, links use the OS browser. Explicitly external actions keep their original destination. Copy file path on file tabs resolves relative paths against that workspace's directory.
+
+## Browser and document previews
+
+When an agent uses the built-in browser, its chat shows a preview of its latest tab.
+The preview refreshes while expanded and visible without selecting the browser tab.
+**Open tab** reveals that same tab. **Pause automation** blocks subsequent agent
+commands for the tab until **Resume automation**; an action already in progress can
+finish. Closing a tab removes its preview. Activity and pause state last for the current
+app session. Browser tools still require the host opt-in described in
+[Browser automation](../public-docs/browser.md).
+
+PDFs open in the built-in document viewer without installing a plugin. Spreadsheet
+previews support XLSX, XLS, XLSM, XLSB, ODS, CSV and TSV, with worksheet selection,
+formatted cell values, virtualized rows and column paging for wide sheets. Previews
+refresh when the file changes. Binary workbooks are read-only; CSV/TSV retain their
+editable source alongside the grid preview. Formulas show their saved values,
+or the formula text when no saved value exists. Macros are not executed. Existing file
+panel associations can still select an installed alternative viewer.
+
+## Continuing work in another agent
+
+Use **Continue with another agent** above a conversation when a subscription is exhausted or you want to switch providers. This opens an unsent draft in the same workspace. Select the provider/model using the draft controls, review the attached history, and edit the handoff before sending. Nothing is created until the first send, and the source agent and its running turn remain unchanged. Provider authentication uses the host's configured accounts; this feature does not add account switching.
+
+The draft saves its handoff, locally retained history and available attachment metadata across reloads. Click the **Chat history** pill to review the context. History is a text transfer of retained messages and tool summaries, may be shortened to the existing fork-context budget, and cannot recover data absent from local history. Missing image bytes cause send to fail visibly; remove or replace those attachments. File references still point to the original files. No source-provider call or automatic summarization is needed to prepare the handoff. A source with no locally retained history reports an error rather than creating an empty handoff.
+
+After sending, **Continues from** and **Continued in** open the linked conversations. **Mark as continuation of…** links an existing agent to an earlier one in the same workspace; **Remove link** clears that relationship without changing either conversation. Multiple successors are supported; cycles and cross-workspace links are rejected. Remove links before moving an individual agent to another workspace. Archived agents retain their links. Deleting a source leaves its historical ID on successors; remove the link if it is no longer useful.
+
+Links are stored in the daemon's durable agent metadata under `karmaaneo.continued-from-agent-id`, separate from delegated parent/child relationships. Hosts must advertise `agentContinuations`. Older hosts hide the controls and reject sending restored continuation drafts. Updating the bundle does not upgrade a running daemon; activation requires a daemon restart.
+
+## Workspace navigation history
+
+The arrows at the right of the sidebar's top row move backward and forward through focused tabs and visited workspaces. A new selection after going back replaces the forward branch. Closed tabs and removed workspaces are skipped. This is window-local navigation history (up to 200 visits), separate from browser-page history; it resets on app reload.
+
+## Visualization output links
+
+Hosted `visualize` output markers are displayed as local artifact links in KarmaanEO, rather than as raw metadata. Paths containing spaces remain one link. Existing transcripts whose path strings were split into matching Markdown label/destination links are repaired when that conversion is lossless. Code examples remain literal. This is an artifact-link fallback; it does not embed the hosted visualization UI.

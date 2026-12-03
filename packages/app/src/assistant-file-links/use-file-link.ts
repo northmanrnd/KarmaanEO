@@ -1,9 +1,10 @@
+import { isElectronRuntime } from "@/desktop/host";
+import { openExternalUrl } from "@/utils/open-external-url";
 import { useCallback, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import type { OpenFileDisposition } from "@/workspace/file-open";
-import { openExternalUrl } from "@/utils/open-external-url";
 import { formatFileLinkTooltipPath } from "./tooltip-path";
 import type { InlinePathTarget } from "./parse";
 import {
@@ -21,6 +22,8 @@ import {
 export interface UseFileLinkResult {
   target: InlinePathTarget | null;
   tooltipPath: string | null;
+  canResolveFile: boolean;
+  resolveTarget: () => Promise<InlinePathTarget | null>;
   onHoverIn: () => void;
   onPress: () => void;
   open: (source: AssistantFileLinkSource, disposition: OpenFileDisposition) => void;
@@ -139,10 +142,18 @@ export function useFileLink(source: AssistantFileLinkSource): UseFileLinkResult 
     return query.data ?? null;
   }, [query.data, resolution]);
 
+  const canResolveFile = resolution.kind === "needsLookup" || resolution.value.kind === "file";
+  const resolveTarget = useStableEvent(async () => {
+    if (resolution.kind === "resolved")
+      return resolution.value.kind === "file" ? resolution.value.target : null;
+    const result = await query.refetch({ throwOnError: true });
+    return result.data ?? null;
+  });
+
   const tooltipPath = target ? formatFileLinkTooltipPath({ target, workspaceRoot }) : null;
   return useMemo(
-    () => ({ target, tooltipPath, onHoverIn, onPress, open }),
-    [target, tooltipPath, onHoverIn, onPress, open],
+    () => ({ target, tooltipPath, onHoverIn, onPress, open, canResolveFile, resolveTarget }),
+    [target, tooltipPath, onHoverIn, onPress, open, canResolveFile, resolveTarget],
   );
 }
 
@@ -335,7 +346,15 @@ async function dispatchExternalUrl(input: {
   ) {
     return;
   }
-  await openExternalUrl(input.url);
+  if (!isElectronRuntime()) {
+    await openExternalUrl(input.url);
+    return;
+  }
+  const { openPreferredLink } = await import("@/utils/open-preferred-link");
+  await openPreferredLink(input.url, {
+    serverId: current.serverId,
+    workspaceRoot: current.workspaceRoot,
+  });
 }
 
 async function dispatchUnresolvedError(input: {

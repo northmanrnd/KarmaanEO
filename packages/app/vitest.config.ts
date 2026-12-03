@@ -158,6 +158,8 @@ export default defineConfig({
     },
     // Bundle the CJS dependencies of the excluded gesture-handler package for the browser.
     include: [
+      "react",
+      "react-dom/client",
       "react/jsx-runtime",
       "react/compiler-runtime",
       "expo-router/react-navigation",
@@ -188,6 +190,7 @@ export default defineConfig({
     global: "globalThis",
   },
   resolve: {
+    dedupe: ["react", "react-dom"],
     extensions: [
       ".web.mjs",
       ".web.js",

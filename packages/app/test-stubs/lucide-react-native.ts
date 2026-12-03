@@ -116,3 +116,9 @@ export const Maximize2 = StubIcon;
 export const Workflow = StubIcon;
 export const ZoomIn = StubIcon;
 export const ZoomOut = StubIcon;
+
+export const ArrowRightToLine = StubIcon;
+export const CopyPlus = StubIcon;
+export const FilePlus = StubIcon;
+export const FolderMinus = StubIcon;
+export const FolderOpen = StubIcon;

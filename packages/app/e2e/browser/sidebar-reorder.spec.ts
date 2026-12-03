@@ -1,3 +1,4 @@
+import { seedMockAgentWorkspace, openAgentRoute } from "../support/helpers/mock-agent";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
@@ -502,5 +503,64 @@ test("a Manual drag in a collapsed group keeps the open workspace's saved place"
     await expectWorkspaceOrder(rows, [ids[1]!, ids[0]!, ...ids.slice(2)]);
   } finally {
     await seed.cleanup();
+  }
+});
+
+test("sidebar Back and Forward restore tabs across workspace visits and discard a forward branch", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  page.setDefaultTimeout(15_000);
+  const first = await seedMockAgentWorkspace({
+    repoPrefix: "nav-history-a-",
+    title: "History Alpha",
+  });
+  const second = await seedMockAgentWorkspace({
+    repoPrefix: "nav-history-b-",
+    title: "History Beta",
+  });
+  try {
+    const extra = await first.client.createAgent({
+      provider: "mock",
+      cwd: first.cwd,
+      workspaceId: first.workspaceId,
+      title: "History Gamma",
+      modeId: "load-test",
+      model: "e2e-fast-stream",
+    });
+    await openAgentRoute(page, first);
+    await waitForSidebarHydration(page);
+    const back = page.getByTestId("workspace-history-back");
+    const forward = page.getByTestId("workspace-history-forward");
+    const alpha = page
+      .getByTestId(`workspace-tab-agent_${first.agentId}`)
+      .filter({ visible: true })
+      .first();
+    const gamma = page
+      .getByTestId(`workspace-tab-agent_${extra.id}`)
+      .filter({ visible: true })
+      .first();
+    await expect(alpha).toHaveAttribute("aria-selected", "true");
+    await expect(forward).toBeDisabled();
+    await gamma.click();
+    await expect(gamma).toHaveAttribute("aria-selected", "true");
+    await back.click();
+    await expect(alpha).toHaveAttribute("aria-selected", "true");
+    await forward.click();
+    await expect(gamma).toHaveAttribute("aria-selected", "true");
+    await page.getByTestId(`sidebar-workspace-row-${getServerId()}:${second.workspaceId}`).click();
+    await expect(
+      page.getByTestId(`workspace-tab-agent_${second.agentId}`).filter({ visible: true }).first(),
+    ).toHaveAttribute("aria-selected", "true");
+    await back.click();
+    await expect(gamma).toHaveAttribute("aria-selected", "true");
+    await expect(forward).toBeEnabled();
+    await alpha.click();
+    await expect(alpha).toHaveAttribute("aria-selected", "true");
+    await expect(forward).toBeDisabled();
+    await page.screenshot({ path: test.info().outputPath("karmaaneo-navigation-history.png") });
+  } finally {
+    await first.cleanup();
+    await second.cleanup();
   }
 });

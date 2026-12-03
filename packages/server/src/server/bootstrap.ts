@@ -508,6 +508,8 @@ export interface PaseoDaemon {
 }
 
 export interface PaseoDaemonDependencies {
+  /** Tests can model a daemon with a different plugin contract independently of product SemVer. */
+  pluginApiVersion?: string;
   builtinPlugins?: BuiltinPluginLoader;
   hubRelationshipRemote?: HubRelationshipRemote;
   hubRelationshipClock?: HubRelationshipClock;
@@ -675,7 +677,7 @@ export async function createPaseoDaemon(
   const pluginRuntime: PluginService = new PluginService(
     logger,
     daemonConfigStore,
-    PASEO_PLUGIN_API_VERSION,
+    dependencies.pluginApiVersion ?? PASEO_PLUGIN_API_VERSION,
     {
       usageAgents: {
         hasAgent: (id) => agentManager.getAgent(id) !== null,
