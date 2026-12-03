@@ -346,10 +346,13 @@ test("opening a turn keeps the received message above it clipped on every frame"
     await bubble.scrollIntoViewIfNeeded();
 
     await watchReceivedMessagePreview(page, "Sent by Reviewer");
-    await page
+    // Activate by keyboard so an in-flight scroll responder cannot swallow the
+    // synthetic mouse press; this regression checks row identity and clipping.
+    const summary = page
       .getByTestId("turn-summary")
-      .getByRole("button", { name: "Ran 7 commands", exact: true })
-      .click();
+      .getByRole("button", { name: "Ran 7 commands", exact: true });
+    await summary.focus();
+    await summary.press("Enter");
     await expect(page.getByText("echo stress-6", { exact: true })).toBeVisible();
     await expectReceivedMessagePreviewUndisturbed(page);
   } finally {

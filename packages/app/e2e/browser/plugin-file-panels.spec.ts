@@ -133,6 +133,8 @@ test("directory plugins render PDF bytes and write Markdown through the file han
     await gotoWorkspace(page, workspace.workspaceId);
     await openFileExplorer(page);
     await openWorkspaceFile(page, "report.pdf");
+    await page.getByRole("radio", { name: "PDF — file-panel-e2e", exact: true }).click();
+    await page.getByRole("button", { name: "Use", exact: true }).click();
     await expect(page.getByText("PDF plugin: report.pdf", { exact: true })).toBeVisible();
     await expect(
       page.getByText(`Bytes ${PDF.length}; URL bytes ${PDF.length}`, { exact: true }),

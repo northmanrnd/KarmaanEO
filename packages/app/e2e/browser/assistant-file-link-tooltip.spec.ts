@@ -119,3 +119,49 @@ test("assistant directory paths find nested files and preserve exact workspace p
     await agent.cleanup();
   }
 });
+
+test("visualization outputs keep paths with spaces in a single usable local file link", async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  const directive =
+    'visualize{"path":"[./One](./One) Off/K2 [Sim/outputs/takeoff-architecture.html](Sim/outputs/takeoff-architecture.html)","mode":"wide"}';
+  const agent = await seedMockAgentWorkspace({
+    repoPrefix: "visualization-spaces-",
+    title: "Visualization paths",
+    featureValues: {
+      mockStreamingAssistantResponse: directive,
+      mockStreamingAssistantIntervalMs: 5,
+    },
+  });
+  try {
+    const directory = path.join(agent.cwd, "One Off/K2 Sim/outputs");
+    await mkdir(directory, { recursive: true });
+    await writeFile(
+      path.join(directory, "takeoff-architecture.html"),
+      "<h1>Architecture test artifact</h1>",
+    );
+    await openAgentRoute(page, agent);
+    await agent.client.sendAgentMessage(agent.agentId, "Show the output");
+    await agent.client.waitForFinish(agent.agentId, 30_000);
+    const link = page.getByRole("link", { name: "takeoff-architecture.html", exact: true });
+    await expect(link).toHaveCount(1);
+    await expect(link).toHaveAttribute(
+      "href",
+      "./One%20Off/K2%20Sim/outputs/takeoff-architecture.html",
+    );
+    await expect(page.getByText(/visualize/)).toHaveCount(0);
+    await page.screenshot({ path: test.info().outputPath("karmaaneo-visualization-link.png") });
+    await link.click();
+    await expect(
+      page
+        .getByTestId("workspace-tab-file_One Off/K2 Sim/outputs/takeoff-architecture.html")
+        .first(),
+    ).toBeVisible();
+    await expect(
+      page.frameLocator("iframe").getByRole("heading", { name: "Architecture test artifact" }),
+    ).toBeVisible();
+  } finally {
+    await agent.cleanup();
+  }
+});

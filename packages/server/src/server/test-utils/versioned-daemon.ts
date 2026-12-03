@@ -14,6 +14,8 @@ if (!Number.isInteger(listenPort) || listenPort < 0) {
 
 const daemon = await createTestPaseoDaemon({
   daemonVersion,
+  // This fixture models a future plugin API as well as a future product.
+  pluginApiVersion: daemonVersion,
   ...(listenPort > 0 ? { listenPort } : {}),
   ...(paseoHomeRoot
     ? {

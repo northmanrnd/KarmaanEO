@@ -105,6 +105,17 @@ describe("bottom sheet visibility tracker", () => {
     expect(sheet.events).toEqual([]);
   });
 
+  it("ignores a late dismissal after the layout disables the compact sheet", () => {
+    const { sheet, tracker, closeCount } = setup();
+    tracker.attachController(sheet);
+    tracker.syncDesired({ visible: true, isEnabled: true });
+    tracker.syncDesired({ visible: true, isEnabled: false });
+    tracker.handleSheetDismiss();
+    expect(closeCount()).toBe(0);
+    tracker.syncDesired({ visible: true, isEnabled: true });
+    expect(closeCount()).toBe(0);
+  });
+
   it("does not treat index -1 as a close because stacked sheets can be hidden without dismissing", () => {
     const { sheet, tracker, closeCount } = setup();
     tracker.attachController(sheet);

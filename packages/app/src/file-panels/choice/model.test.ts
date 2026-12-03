@@ -162,6 +162,23 @@ describe("FilePanelChoiceModel", () => {
     expect(tab.retarget("other.md")).toBe(markdown);
   });
 
+  it("keeps a pending picker while a replacement pane reloads the same file", () => {
+    const tab = openTab({});
+    tab.model.selectInPicker(rich.id);
+    const picker = tab.picker();
+    tab.model.observe({
+      targetKey: tab.model.getSnapshot().targetKey,
+      resolution: null,
+      presentable: true,
+      lineNavigation: null,
+    });
+    expect(tab.picker()).toBe(picker);
+    tab.render();
+    expect(tab.picker()?.selectedPanelId).toBe(rich.id);
+    tab.model.confirmPicker();
+    expect(tab.panel()).toBe(rich.id);
+  });
+
   it("starts a new open when the tab is retargeted", () => {
     const tab = openTab({});
     tab.model.selectInPicker(rich.id);

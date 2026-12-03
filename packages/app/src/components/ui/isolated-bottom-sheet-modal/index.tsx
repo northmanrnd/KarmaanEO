@@ -131,6 +131,8 @@ export function useIsolatedBottomSheetVisibility({
   /** Offered Android Back before it closes the sheet; returns true when it handled the press. */
   onBack?: () => boolean;
 }) {
+  const enabledRef = useRef(isEnabled);
+  enabledRef.current = isEnabled;
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const onBackRef = useRef(onBack);
@@ -158,7 +160,12 @@ export function useIsolatedBottomSheetVisibility({
     [tracker],
   );
 
-  const handleSheetDismiss = useCallback(() => tracker.handleSheetDismiss(), [tracker]);
+  const handleSheetDismiss = useCallback(() => {
+    // A compact sheet may finish dismissing after its desktop dialog has taken over.
+    // Read the latest layout before effects synchronize the tracker.
+    if (enabledRef.current === false) return;
+    tracker.handleSheetDismiss();
+  }, [tracker]);
 
   useEffect(() => {
     tracker.syncDesired({ visible, isEnabled });
