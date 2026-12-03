@@ -59,7 +59,7 @@ test("continuation drafts retain editable handoff across reload and link on firs
     await page.keyboard.press("Escape");
     await selectModel(page, "Ten second stream");
     await page.screenshot({
-      path: "/private/tmp/karmaaneo-continuation-draft.png",
+      path: test.info().outputPath("karmaaneo-continuation-draft.png"),
     });
     await page.getByRole("button", { name: "Send message", exact: true }).click();
     await expect(
@@ -80,7 +80,7 @@ test("continuation drafts retain editable handoff across reload and link on firs
     await page.reload();
     await expect(page.getByTestId(`agent-continuation-next-${successor!.id}`)).toBeVisible();
     await page.screenshot({
-      path: "/private/tmp/karmaaneo-continuation-linked.png",
+      path: test.info().outputPath("karmaaneo-continuation-linked.png"),
     });
   } finally {
     await client.close();

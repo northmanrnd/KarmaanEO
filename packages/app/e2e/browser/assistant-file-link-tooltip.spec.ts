@@ -151,7 +151,7 @@ test("visualization outputs keep paths with spaces in a single usable local file
       "./One%20Off/K2%20Sim/outputs/takeoff-architecture.html",
     );
     await expect(page.getByText(/visualize/)).toHaveCount(0);
-    await page.screenshot({ path: "/private/tmp/karmaaneo-visualization-link.png" });
+    await page.screenshot({ path: test.info().outputPath("karmaaneo-visualization-link.png") });
     await link.click();
     await expect(
       page

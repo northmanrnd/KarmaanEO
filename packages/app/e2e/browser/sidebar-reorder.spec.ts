@@ -558,7 +558,7 @@ test("sidebar Back and Forward restore tabs across workspace visits and discard 
     await alpha.click();
     await expect(alpha).toHaveAttribute("aria-selected", "true");
     await expect(forward).toBeDisabled();
-    await page.screenshot({ path: "/private/tmp/karmaaneo-navigation-history.png" });
+    await page.screenshot({ path: test.info().outputPath("karmaaneo-navigation-history.png") });
   } finally {
     await first.cleanup();
     await second.cleanup();

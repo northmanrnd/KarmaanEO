@@ -1,40 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { expect, test, type Page } from "../support/fixtures";
-import { installLocalDesktopHost } from "../support/helpers/local-desktop-host";
+import { expect, test } from "../support/fixtures";
+import { installFinder } from "../support/helpers/finder";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
-
-async function installFinder(page: Page, directory: string, remote = false) {
-  await installLocalDesktopHost(page, directory);
-  await page.addInitScript(
-    ({ remote: remoteHost }) => {
-      const host = window.paseoDesktop!;
-      const originalInvoke = host.invoke;
-      if (remoteHost)
-        host.invoke = async (command, ...args) =>
-          command === "desktop_daemon_status"
-            ? { serverId: "another-host", status: "running" }
-            : originalInvoke?.(command, ...args);
-      const calls: unknown[] = [];
-      Object.assign(window, { finderCalls: calls });
-      host.editor = {
-        listTargets: async () => [
-          {
-            id: "finder",
-            label: "Finder",
-            kind: "file-manager",
-            icon: { kind: "symbol", name: "folder" },
-          },
-        ],
-        openTarget: async (input) => {
-          if (input.filePath?.endsWith("missing.md")) throw new Error("File not found: missing.md");
-          calls.push(input);
-        },
-      };
-    },
-    { remote },
-  );
-}
 
 test("local file link context menu reveals the resolved file and preserves normal opening", async ({
   page,
@@ -66,7 +34,7 @@ test("local file link context menu reveals the resolved file and preserves norma
     await expect(page.getByRole("menuitem", { name: "Copy path", exact: true })).toBeVisible();
     // Let the menu enter animation finish before capturing visual evidence.
     await page.waitForTimeout(180);
-    await page.screenshot({ path: "/private/tmp/karmaaneo-file-link-finder.png" });
+    await page.screenshot({ path: test.info().outputPath("karmaaneo-file-link-finder.png") });
     await page.getByRole("menuitem", { name: "Reveal in Finder", exact: true }).click();
     await expect
       .poll(() => page.evaluate(() => Reflect.get(window, "finderCalls")))
