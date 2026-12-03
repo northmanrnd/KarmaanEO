@@ -95,3 +95,7 @@ Links are stored in the daemon's durable agent metadata under `karmaaneo.continu
 ## Workspace navigation history
 
 The arrows at the right of the sidebar's top row move backward and forward through focused tabs and visited workspaces. A new selection after going back replaces the forward branch. Closed tabs and removed workspaces are skipped. This is window-local navigation history (up to 200 visits), separate from browser-page history; it resets on app reload.
+
+## Visualization output links
+
+Hosted `visualize` output markers are displayed as local artifact links in KarmaanEO, rather than as raw metadata. Paths containing spaces remain one link. Existing transcripts whose path strings were split into matching Markdown label/destination links are repaired when that conversion is lossless. Code examples remain literal. This is an artifact-link fallback; it does not embed the hosted visualization UI.
