@@ -3784,6 +3784,7 @@ function WorkspaceScreenContent({
       <AssistantFileLinkResolverProvider
         client={client}
         serverId={normalizedServerId}
+        workspaceId={workspaceId}
         workspaceRoot={workspaceDirectory ?? undefined}
         onOpenWorkspaceFile={openMarkdownPath}
         toast={toast}

@@ -60,3 +60,33 @@ it("preserves public link preferences and uses the OS when no workspace browser 
   ]);
   expect(state.create).not.toHaveBeenCalled();
 });
+
+it("keeps links in the originating workspace despite shared or nested directories", async () => {
+  state.workspaces.set("shared", { id: "shared", workspaceDirectory: "/work" });
+  try {
+    for (const workspaceId of ["root", "shared"]) {
+      await openPreferredLink("http://localhost:3000", {
+        serverId: "local",
+        workspaceId,
+        workspaceRoot: "/work/app/src",
+      });
+      expect(state.navigate).toHaveBeenLastCalledWith({
+        serverId: "local",
+        workspaceId,
+        target: { kind: "browser", browserId: "browser" },
+      });
+    }
+  } finally {
+    state.workspaces.delete("shared");
+  }
+});
+
+it("does not redirect to another workspace when the origin is missing", async () => {
+  await openPreferredLink("http://localhost:3000", {
+    serverId: "local",
+    workspaceId: "deleted",
+    workspaceRoot: "/work",
+  });
+  expect(state.navigate).not.toHaveBeenCalled();
+  expect(state.external).toHaveBeenCalledWith("http://localhost:3000");
+});
