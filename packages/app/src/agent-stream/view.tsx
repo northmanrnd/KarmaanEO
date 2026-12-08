@@ -1,3 +1,6 @@
+import { AssistantMessagePinAction } from "./message-pins/button";
+import { MessagePinLayout } from "./message-pins/rail";
+import { usePinJump } from "./message-pins/use-pin-jump";
 import { ChatFind, ChatFindExpansion } from "@/agent-stream/chat-find";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import React, {
@@ -271,6 +274,7 @@ export interface AgentStreamViewHandle {
 }
 
 export interface AgentStreamViewProps {
+  pinRailObscured?: boolean;
   agentId: string;
   serverId?: string;
   context: AgentScreenAgent;
@@ -343,6 +347,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
       onOpenWorkspaceFile,
       readOnly = false,
       historyPagination,
+      pinRailObscured,
     },
     ref,
   ) {
@@ -698,6 +703,18 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
       }
       return revealLoadedHistory(messageId);
     });
+    const handlePinJumpError = useCallback(() => {
+      toast?.error(t("messagePins.jumpFailed"));
+    }, [t, toast]);
+    const jumpToPin = usePinJump({
+      serverId: resolvedServerId,
+      agentId,
+      epoch: timelineEpoch,
+      viewportRef,
+      mountedMessageIds,
+      revealLoadedMessage,
+      onError: handlePinJumpError,
+    });
     // Read through stable events so a collapse rerun does not change the renderer identity;
     // rows whose turn state changed are revised through `historyRowRevision`.
     const getCollapsedTurn = useStableEvent((hostId: string) =>
@@ -723,6 +740,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
             agentId={agentId}
             messageId={item.messageId}
             message={item.text}
+            pinItem={item}
             sender={item.sender}
             images={item.images}
             attachments={item.attachments}
@@ -783,6 +801,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
                 />
               )}
             </ChatFindExpansion>
+            <AssistantMessagePinAction item={item} serverId={resolvedServerId} agentId={agentId} />
           </AssistantFileLinkResolverProvider>
         );
       },
@@ -1193,6 +1212,60 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
       () => [...effectiveStreamItems, ...(effectiveStreamHead ?? [])],
       [effectiveStreamItems, effectiveStreamHead],
     );
+    const transcript = (
+      <ToolCallSheetProvider>
+        <AssistantSelectionCopySurface style={stylesheet.container}>
+          <MessageOuterSpacingProvider disableOuterSpacing>
+            <ToolCallExpansionContext.Provider value={toolCallExpansion}>
+              {streamRenderStrategy.render({
+                readingRowReplacements: presentation.readingRowReplacements,
+                agentId,
+                segments: renderModel.segments,
+                historyRowRevision,
+                liveHeadRowRevision: expandedToolCallGroups,
+                boundary,
+                renderers,
+                listEmptyComponent,
+                viewportRef,
+                routeBottomAnchorRequest,
+                isAuthoritativeHistoryReady,
+                onNearBottomChange: setIsNearBottom,
+                onReadingPositionChange: handleReadingPositionChange,
+                onNearHistoryStart: loadOlder,
+                isLoadingOlderHistory: isLoadingOlder,
+                hasOlderHistory: hasOlder,
+                olderHistoryProgressKey: progressKey,
+                scrollEnabled: streamScrollEnabled,
+                listStyle: stylesheet.list,
+                baseListContentContainerStyle: stylesheet.listContentContainer,
+                forwardListContentContainerStyle: stylesheet.forwardListContentContainer,
+                contentMaxWidth,
+              })}
+            </ToolCallExpansionContext.Provider>
+          </MessageOuterSpacingProvider>
+          <ChatOutlineRail
+            prompts={chatOutline.prompts}
+            activePrompt={chatOutline.activePrompt}
+            onJumpToPrompt={chatOutline.jumpToPrompt}
+          />
+          {(!isNearBottom || isTimelineDetached) && (
+            <View style={scrollToBottomContainerStyle} pointerEvents="box-none">
+              <Animated.View entering={scrollIndicatorFadeIn} exiting={scrollIndicatorFadeOut}>
+                <Pressable
+                  style={stylesheet.scrollToBottomButton}
+                  onPress={scrollToBottom}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("agentStream.scrollToBottom")}
+                  testID="scroll-to-bottom-button"
+                >
+                  <ChevronDown size={24} color={stylesheet.scrollToBottomIcon.color} />
+                </Pressable>
+              </Animated.View>
+            </View>
+          )}
+        </AssistantSelectionCopySurface>
+      </ToolCallSheetProvider>
+    );
     return (
       <ChatFind
         agentId={agentId}
@@ -1203,58 +1276,14 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
         revealLoadedMessage={revealLoadedMessage}
         visibleMessageIds={mountedMessageIds}
       >
-        <ToolCallSheetProvider>
-          <AssistantSelectionCopySurface style={stylesheet.container}>
-            <MessageOuterSpacingProvider disableOuterSpacing>
-              <ToolCallExpansionContext.Provider value={toolCallExpansion}>
-                {streamRenderStrategy.render({
-                  readingRowReplacements: presentation.readingRowReplacements,
-                  agentId,
-                  segments: renderModel.segments,
-                  historyRowRevision,
-                  liveHeadRowRevision: expandedToolCallGroups,
-                  boundary,
-                  renderers,
-                  listEmptyComponent,
-                  viewportRef,
-                  routeBottomAnchorRequest,
-                  isAuthoritativeHistoryReady,
-                  onNearBottomChange: setIsNearBottom,
-                  onReadingPositionChange: handleReadingPositionChange,
-                  onNearHistoryStart: loadOlder,
-                  isLoadingOlderHistory: isLoadingOlder,
-                  hasOlderHistory: hasOlder,
-                  olderHistoryProgressKey: progressKey,
-                  scrollEnabled: streamScrollEnabled,
-                  listStyle: stylesheet.list,
-                  baseListContentContainerStyle: stylesheet.listContentContainer,
-                  forwardListContentContainerStyle: stylesheet.forwardListContentContainer,
-                  contentMaxWidth,
-                })}
-              </ToolCallExpansionContext.Provider>
-            </MessageOuterSpacingProvider>
-            <ChatOutlineRail
-              prompts={chatOutline.prompts}
-              activePrompt={chatOutline.activePrompt}
-              onJumpToPrompt={chatOutline.jumpToPrompt}
-            />
-            {(!isNearBottom || isTimelineDetached) && (
-              <View style={scrollToBottomContainerStyle} pointerEvents="box-none">
-                <Animated.View entering={scrollIndicatorFadeIn} exiting={scrollIndicatorFadeOut}>
-                  <Pressable
-                    style={stylesheet.scrollToBottomButton}
-                    onPress={scrollToBottom}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("agentStream.scrollToBottom")}
-                    testID="scroll-to-bottom-button"
-                  >
-                    <ChevronDown size={24} color={stylesheet.scrollToBottomIcon.color} />
-                  </Pressable>
-                </Animated.View>
-              </View>
-            )}
-          </AssistantSelectionCopySurface>
-        </ToolCallSheetProvider>
+        <MessagePinLayout
+          serverId={resolvedServerId}
+          agentId={agentId}
+          obscured={pinRailObscured}
+          onJump={jumpToPin}
+        >
+          {transcript}
+        </MessagePinLayout>
       </ChatFind>
     );
   },
@@ -1378,6 +1407,7 @@ function agentStreamViewPropsEqual(
   }
   if (left.toast !== right.toast) reasons.push("toast");
   if (left.onOpenWorkspaceFile !== right.onOpenWorkspaceFile) reasons.push("onOpenWorkspaceFile");
+  if (left.pinRailObscured !== right.pinRailObscured) reasons.push("pinRailObscured");
   if (left.readOnly !== right.readOnly) reasons.push("readOnly");
   if (!historyPaginationPropsEqual(left.historyPagination, right.historyPagination)) {
     reasons.push("historyPagination");
@@ -1737,6 +1767,7 @@ function PermissionRequestCard({
 const stylesheet = StyleSheet.create((theme) => ({
   container: {
     flex: 1,
+    minWidth: 0,
     backgroundColor: theme.colors.surface0,
   },
   contentWrapper: {

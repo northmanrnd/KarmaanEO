@@ -241,6 +241,19 @@ export const en = {
       mode: "Change mode",
     },
   },
+  messagePins: {
+    title: "Pinned",
+    pin: "Pin message",
+    unpin: "Unpin message",
+    collapse: "Collapse pinned messages",
+    expand: "Expand pinned messages",
+    jump: "Jump to pinned message: {{preview}}",
+    you: "You",
+    assistant: "Assistant",
+    attachment: "Attachment",
+    jumpFailed:
+      "This pinned message is unavailable. It may have been removed or the conversation changed.",
+  },
   agentStream: {
     empty: "Start chatting with this agent...",
     scrollToBottom: "Scroll to bottom",

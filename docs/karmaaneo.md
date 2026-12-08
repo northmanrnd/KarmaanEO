@@ -99,3 +99,24 @@ The arrows at the right of the sidebar's top row move backward and forward throu
 ## Visualization output links
 
 Hosted `visualize` output markers are displayed as local artifact links in KarmaanEO, rather than as raw metadata. Paths containing spaces remain one link. Existing transcripts whose path strings were split into matching Markdown label/destination links are repaired when that conversion is lossless. Code examples remain literal. This is an artifact-link fallback; it does not embed the hosted visualization UI.
+
+## Pinned chat messages
+
+On desktop and web, user-message actions and assistant messages have a pin control.
+Each conversation can hold multiple pins. Pins save their message identity, timeline
+position and a short preview locally on this device, keyed by host and agent; they do
+not sync between devices. The right-side rail lists them in transcript order. Select a
+preview to jump to its message, including loading an older history window or opening a
+collapsed turn. A pin whose timeline has been replaced reports that it is unavailable
+rather than jumping to a different message; it can still be removed.
+
+The rail collapses to its pin count while a visible pane lies to the right, a workspace
+sheet is open, or the chat is narrower than 900 px. It restores automatically when that
+space is available again, unless the user collapsed it manually. Hidden retained panes
+and panes on the left do not suppress it. With no pins, it takes no space. The existing
+left-side conversation outline remains independent.
+
+Verification: message-pins store, layout and jump tests cover persistence, host/chat
+isolation, multiple pins, unpinning, folded/unloaded history, stale epochs and late
+responses after a chat switch. The browser interaction fixture checks pin controls,
+jump dispatch, auto-collapse/restore, manual-collapse preservation and removal.
