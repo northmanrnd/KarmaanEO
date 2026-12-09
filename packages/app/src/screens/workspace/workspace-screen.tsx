@@ -1,3 +1,9 @@
+import type { ClosedWorkspaceTab } from "@/workspace-tabs/model";
+import { useTabCycle } from "@/workspace-tabs/use-tab-cycle";
+import {
+  upsertCreatedTerminalPayload,
+  type ListTerminalsPayload,
+} from "@/screens/workspace/terminals/state";
 import { buildAbsoluteExplorerPath } from "@/utils/explorer-paths";
 import { planTimelineTailFetch } from "@/timeline/timeline-sync-plan";
 import { useHostFeature } from "@/runtime/host-features";
@@ -1374,6 +1380,20 @@ function WorkspaceScreenContent({
         return;
       }
 
+      const target = input.target;
+      const terminal =
+        target?.kind === "terminal"
+          ? terminalsQuery.data?.terminals.find((entry) => entry.id === target.terminalId)
+          : undefined;
+      const browser =
+        input.target?.kind === "browser"
+          ? useBrowserStore.getState().browsersById[input.target.browserId]
+          : undefined;
+      closeWorkspaceTab(persistenceKey, normalizedTabId, {
+        terminalCwd: terminal?.cwd ?? workspaceDirectory ?? undefined,
+        terminalName: terminal?.name,
+        browserUrl: browser?.url,
+      });
       if (input.target?.kind === "agent") {
         unpinWorkspaceAgent(persistenceKey, input.target.agentId);
         hideWorkspaceAgent(persistenceKey, input.target.agentId);
@@ -1384,9 +1404,15 @@ function WorkspaceScreenContent({
         removeResidentBrowserWebview(browserId);
         void getDesktopHost()?.browser?.unregisterWorkspaceBrowser?.(browserId);
       }
-      closeWorkspaceTab(persistenceKey, normalizedTabId);
     },
-    [closeWorkspaceTab, hideWorkspaceAgent, persistenceKey, unpinWorkspaceAgent],
+    [
+      closeWorkspaceTab,
+      hideWorkspaceAgent,
+      persistenceKey,
+      unpinWorkspaceAgent,
+      terminalsQuery.data,
+      workspaceDirectory,
+    ],
   );
 
   const focusedPaneTabState = useMemo(
@@ -1917,7 +1943,6 @@ function WorkspaceScreenContent({
           return;
         }
 
-        removeTerminalFromCache(terminalId);
         setHoveredCloseTabKey((current) => (current === tabId ? null : current));
         if (persistenceKey) {
           closeWorkspaceTabWithCleanup({
@@ -1926,6 +1951,7 @@ function WorkspaceScreenContent({
           });
         }
 
+        removeTerminalFromCache(terminalId);
         void killTerminalAsync(terminalId).catch(invalidateTerminals);
       });
     },
@@ -2535,6 +2561,29 @@ function WorkspaceScreenContent({
     [activeTabId, handleCloseOtherTabs, handleCloseTabsToLeft, handleCloseTabsToRight],
   );
 
+  const recoverClosedTabTarget = useCallback(
+    async (tab: ClosedWorkspaceTab) => {
+      let target = tab.target;
+      if (target.kind === "terminal") {
+        const cwd = tab.recovery?.terminalCwd ?? workspaceDirectory;
+        if (!client || !cwd) throw new Error(t("workspace.terminal.hostDisconnected"));
+        const result = await client.createTerminal(cwd, tab.recovery?.terminalName, undefined, {
+          workspaceId: normalizedWorkspaceId || undefined,
+        });
+        if (!result.terminal) throw new Error(result.error ?? "Could not reopen terminal");
+        queryClient.setQueryData<ListTerminalsPayload>(terminalsQueryKey, (current) =>
+          upsertCreatedTerminalPayload({ current, terminal: result.terminal!, workspaceDirectory }),
+        );
+        target = { kind: "terminal", terminalId: result.terminal.id };
+      } else if (target.kind === "browser") {
+        const { browserId } = createWorkspaceBrowser({ initialUrl: tab.recovery?.browserUrl });
+        target = { kind: "browser", browserId };
+      }
+      return target;
+    },
+    [client, workspaceDirectory, normalizedWorkspaceId, queryClient, terminalsQueryKey, t],
+  );
+
   const handleReopenClosedTab = useCallback(async () => {
     if (!persistenceKey || reopeningTab.current) return;
     const tab = useWorkspaceLayoutStore.getState().closedTabsByWorkspace[persistenceKey]?.at(-1);
@@ -2556,11 +2605,8 @@ function WorkspaceScreenContent({
           await session.client.refreshAgent(agentId);
         }
       }
-      // A different tab may have closed while unarchiving. Keep the requested entry until retry.
-      const store = useWorkspaceLayoutStore.getState();
-      if (store.closedTabsByWorkspace[persistenceKey]?.at(-1) === tab) {
-        store.reopenClosedTab(persistenceKey);
-      }
+      const target = await recoverClosedTabTarget(tab);
+      useWorkspaceLayoutStore.getState().reopenClosedTab(persistenceKey, target, tab.tabId);
     } catch (error) {
       toast.show(error instanceof Error ? error.message : String(error), {
         variant: "error",
@@ -2571,13 +2617,28 @@ function WorkspaceScreenContent({
       dismissPending();
       reopeningTab.current = false;
     }
-  }, [normalizedServerId, persistenceKey, t, toast]);
+  }, [normalizedServerId, persistenceKey, t, toast, recoverClosedTabTarget]);
+
+  const tabCycleOrder = useSettings((settings) => settings.tabCycleOrder);
+  const tabCycleIds = useMemo(() => tabs.map((tab) => tab.tabId), [tabs]);
+  const tabCycle = useTabCycle({
+    scope: persistenceKey,
+    pane: focusedPaneTabState.pane,
+    tabIds: tabCycleIds,
+    activeTabId,
+    mode: tabCycleOrder,
+    navigate: navigateToTabId,
+  });
 
   const handleWorkspaceTabAction = useCallback(
     (action: KeyboardActionDefinition): boolean => {
       switch (action.id) {
         case "workspace.agent.new":
           handleCreateDraftTab();
+          return true;
+        case "workspace.tab.cycle":
+        case "workspace.tab.cycle-end":
+          tabCycle.handle(action);
           return true;
         case "workspace.tab.reopen":
           void handleReopenClosedTab();
@@ -2604,15 +2665,12 @@ function WorkspaceScreenContent({
           return true;
         }
         case "workspace.tab.navigate-relative": {
-          if (tabs.length > 0) {
-            const currentIndex = tabs.findIndex((tab) => tab.tabId === activeTabId);
-            const fromIndex = currentIndex >= 0 ? currentIndex : 0;
-            const nextIndex = (fromIndex + action.delta + tabs.length) % tabs.length;
-            const next = tabs[nextIndex] ?? null;
-            if (next?.tabId) {
-              navigateToTabId(next.tabId);
-            }
-          }
+          const currentIndex = Math.max(
+            0,
+            tabs.findIndex((tab) => tab.tabId === activeTabId),
+          );
+          const next = tabs[(currentIndex + action.delta + tabs.length) % tabs.length];
+          if (next) navigateToTabId(next.tabId);
           return true;
         }
         default:
@@ -2627,6 +2685,7 @@ function WorkspaceScreenContent({
       handleCreateNewTab,
       handleCreateTerminal,
       handleReopenClosedTab,
+      tabCycle,
       focusedPaneTabState.pane?.id,
       navigateToTabId,
       tabs,

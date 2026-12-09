@@ -68,8 +68,14 @@ entity deletion clears them. Existing close confirmations and archive behavior s
 apply; reopening cannot resume work canceled by archiving.
 
 The last 20 recoverable tabs per workspace are saved across reloads. File, draft and
-other passive tabs can also reopen. Destroyed terminal sessions and browser instances,
-and empty launchers, are excluded. With no closed tab the shortcut does nothing.
+other passive tabs can also reopen. Terminals reopen a new shell in their saved directory
+with their saved name; browsers reopen their saved URL. Empty launchers are excluded.
+With no closed tab the shortcut does nothing.
+
+Ctrl+Tab and Ctrl+Shift+Tab cycle forward and backward within the focused pane.
+Settings → Keyboard shortcuts → Tab navigation selects tab order (default) or recent
+focus history. In history mode, holding Ctrl walks a fixed recent-tab order; releasing
+Ctrl commits the selection.
 
 ## Message attachments and link preferences
 

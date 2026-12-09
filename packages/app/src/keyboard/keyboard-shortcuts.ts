@@ -181,6 +181,8 @@ export const SHORTCUT_HELP_ROW_ORDER: Record<ShortcutSectionId, readonly string[
     "workspace-tab-jump-index",
     "workspace-tab-prev",
     "workspace-tab-next",
+    "workspace-tab-cycle-next",
+    "workspace-tab-cycle-prev",
     "workspace-pane-split-right",
     "workspace-pane-split-down",
     "workspace-pane-focus-left",
@@ -220,6 +222,8 @@ const SHORTCUT_HELP_LABEL_KEYS: Record<string, string> = {
   "workspace-prev": "settings.shortcuts.help.previousWorkspace",
   "workspace-next": "settings.shortcuts.help.nextWorkspace",
   "workspace-tab-prev": "settings.shortcuts.help.previousTab",
+  "workspace-tab-cycle-next": "settings.shortcuts.help.nextTab",
+  "workspace-tab-cycle-prev": "settings.shortcuts.help.previousTab",
   "workspace-tab-next": "settings.shortcuts.help.nextTab",
   "workspace-pane-split-right": "settings.shortcuts.help.splitPaneRight",
   "workspace-pane-split-down": "settings.shortcuts.help.splitPaneDown",
@@ -688,6 +692,23 @@ const SHORTCUT_BINDINGS: readonly ShortcutBinding[] = [
     },
   },
 
+  // Ctrl+Tab cycles tabs even while a terminal or embedded browser owns focus.
+  {
+    id: "workspace-tab-cycle-forward",
+    action: "workspace.tab.cycle",
+    combo: "Ctrl+Tab",
+    when: { commandCenter: false },
+    payload: { type: "delta", delta: 1 },
+    help: { id: "workspace-tab-cycle-next", section: "tabs-panes", label: "Cycle to next tab" },
+  },
+  {
+    id: "workspace-tab-cycle-backward",
+    action: "workspace.tab.cycle",
+    combo: "Ctrl+Shift+Tab",
+    when: { commandCenter: false },
+    payload: { type: "delta", delta: -1 },
+    help: { id: "workspace-tab-cycle-prev", section: "tabs-panes", label: "Cycle to previous tab" },
+  },
   // --- Tab relative navigation ---
   {
     id: "workspace-tab-navigate-relative-alt-shift-left",

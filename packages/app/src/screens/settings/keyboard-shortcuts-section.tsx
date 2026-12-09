@@ -1,3 +1,4 @@
+import { TabCyclingSection } from "./tab-cycling-section";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View, Text, type PressableStateCallbackType } from "react-native";
@@ -454,6 +455,7 @@ export function KeyboardShortcutsSection() {
 
   return (
     <>
+      <TabCyclingSection />
       {sections.map(function (section, sectionIndex) {
         return (
           <SettingsSection

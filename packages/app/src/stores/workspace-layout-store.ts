@@ -5,7 +5,7 @@ import { persist, type StateStorage } from "zustand/middleware";
 import type { z } from "zod";
 import { WorkspaceLayoutPersistedStateSchema } from "./workspace-layout-storage";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import type { WorkspaceTab, WorkspaceTabTarget } from "@/workspace-tabs/model";
+import type { WorkspaceTab, WorkspaceTabTarget, ClosedWorkspaceTab } from "@/workspace-tabs/model";
 import {
   defaultWorkspaceLayoutIds,
   type WorkspaceLayoutIdSource,
@@ -130,8 +130,12 @@ export type WorkspaceTabDestination =
   | { kind: "sheet"; tabId: string };
 
 interface WorkspaceLayoutStore {
-  closedTabsByWorkspace: Record<string, WorkspaceTab[]>;
-  reopenClosedTab: (workspaceKey: string) => string | null;
+  closedTabsByWorkspace: Record<string, ClosedWorkspaceTab[]>;
+  reopenClosedTab: (
+    workspaceKey: string,
+    target?: WorkspaceTabTarget,
+    closedTabId?: string,
+  ) => string | null;
   panelRevisionByWorkspace: Record<string, Record<string, number>>;
   /** Published once by the app shell; callers never pass a form factor to open a tab. */
   layoutMode: WorkspaceLayoutMode;
@@ -177,7 +181,11 @@ interface WorkspaceLayoutStore {
   hideExplorerSidebar: (workspaceKey: string) => void;
   /** Returns the ordinary right-side workspace pane, creating it when absent. */
   ensureSidePane: (workspaceKey: string, options?: { focus: boolean }) => string | null;
-  closeTab: (workspaceKey: string, tabId: string) => void;
+  closeTab: (
+    workspaceKey: string,
+    tabId: string,
+    recovery?: ClosedWorkspaceTab["recovery"],
+  ) => void;
   getTabDestination: (workspaceKey: string, tabId: string) => WorkspaceTabDestination | null;
   focusTab: (workspaceKey: string, tabId: string) => void;
   selectTabInPane: (workspaceKey: string, paneId: string, tabId: string) => void;
@@ -1067,13 +1075,16 @@ export function createWorkspaceLayoutStore(
           return tabId;
         },
         closedTabsByWorkspace: {},
-        reopenClosedTab: (workspaceKey) => {
+        reopenClosedTab: (workspaceKey, target, closedTabId) => {
           const history = get().closedTabsByWorkspace[workspaceKey] ?? [];
-          const tab = history.at(-1);
+          const index = closedTabId
+            ? history.findLastIndex((entry) => entry.tabId === closedTabId)
+            : history.length - 1;
+          const tab = history[index];
           if (!tab) return null;
           const tabId = get().openTab({
             workspaceKey,
-            target: tab.target,
+            target: target ?? tab.target,
             tabId: tab.tabId,
             intent: "reveal",
             pin: true,
@@ -1083,7 +1094,9 @@ export function createWorkspaceLayoutStore(
           set((state) => ({
             closedTabsByWorkspace: {
               ...state.closedTabsByWorkspace,
-              [workspaceKey]: history.slice(0, -1),
+              [workspaceKey]: (state.closedTabsByWorkspace[workspaceKey] ?? []).filter(
+                (entry) => entry !== tab,
+              ),
             },
           }));
           return tabId;
@@ -1402,7 +1415,7 @@ export function createWorkspaceLayoutStore(
           }));
           return result.paneId;
         },
-        closeTab: (workspaceKey, tabId) => {
+        closeTab: (workspaceKey, tabId, recovery) => {
           const normalizedWorkspaceKey = trimNonEmpty(workspaceKey);
           const normalizedTabId = trimNonEmpty(tabId);
           if (!normalizedWorkspaceKey || !normalizedTabId) {
@@ -1410,8 +1423,18 @@ export function createWorkspaceLayoutStore(
           }
 
           set((state) => {
-            if (findSheet(state, normalizedWorkspaceKey, normalizedTabId)) {
-              return withoutSheet(state, normalizedWorkspaceKey, normalizedTabId);
+            const sheet = findSheet(state, normalizedWorkspaceKey, normalizedTabId);
+            if (sheet) {
+              return {
+                ...withoutSheet(state, normalizedWorkspaceKey, normalizedTabId),
+                closedTabsByWorkspace: {
+                  ...state.closedTabsByWorkspace,
+                  [normalizedWorkspaceKey]: [
+                    ...(state.closedTabsByWorkspace[normalizedWorkspaceKey] ?? []),
+                    { ...sheet.tab, recovery },
+                  ].slice(-20),
+                },
+              };
             }
             const layout = getWorkspaceLayout(state.layoutByWorkspace, normalizedWorkspaceKey);
             const explorerSidebarPaneId = resolveExplorerSidebarPaneId(
@@ -1476,14 +1499,13 @@ export function createWorkspaceLayoutStore(
             return {
               ...withoutFocusRestoration(state, normalizedWorkspaceKey),
               ...reconcileRememberedSidePane(state, normalizedWorkspaceKey, nextLayout),
-              ...(closingTab &&
-              !["new_tab", "terminal", "browser", "commit_diff"].includes(closingTab.target.kind)
+              ...(closingTab && closingTab.target.kind !== "new_tab"
                 ? {
                     closedTabsByWorkspace: {
                       ...state.closedTabsByWorkspace,
                       [normalizedWorkspaceKey]: [
                         ...(state.closedTabsByWorkspace[normalizedWorkspaceKey] ?? []),
-                        closingTab,
+                        { ...closingTab, recovery },
                       ].slice(-20),
                     },
                   }

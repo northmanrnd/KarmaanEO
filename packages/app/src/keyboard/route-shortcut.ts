@@ -108,6 +108,11 @@ function routeWorkspaceTabNavigateIndex(payload: KeyboardShortcutPayload): Short
   });
 }
 
+function routeWorkspaceTabCycle(payload: KeyboardShortcutPayload): ShortcutAction {
+  if (!hasPayloadKey(payload, "delta")) return NONE;
+  return dispatch({ id: "workspace.tab.cycle", scope: "workspace", delta: payload.delta });
+}
+
 function routeWorkspaceTabNavigateRelative(payload: KeyboardShortcutPayload): ShortcutAction {
   if (!hasPayloadKey(payload, "delta")) return NONE;
   return dispatch({
@@ -196,6 +201,8 @@ export function routeKeyboardShortcut(
   switch (input.action) {
     case "workspace.tab.navigate.index":
       return routeWorkspaceTabNavigateIndex(input.payload);
+    case "workspace.tab.cycle":
+      return routeWorkspaceTabCycle(input.payload);
     case "workspace.tab.navigate.relative":
       return routeWorkspaceTabNavigateRelative(input.payload);
     case "workspace.navigate.index":

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { WorkspaceTab } from "@/workspace-tabs/model";
+import type { WorkspaceTab, ClosedWorkspaceTab } from "@/workspace-tabs/model";
 import type { SplitNode, WorkspaceLayout } from "./workspace-layout-actions";
 
 const WorkspaceDraftTabSetupStorageSchema = z.strictObject({
@@ -68,6 +68,19 @@ const WorkspaceTabStorageSchema: z.ZodType<WorkspaceTab> = z.strictObject({
   createdAt: z.number(),
   state: z.json().optional(),
 });
+const ClosedWorkspaceTabSchema: z.ZodType<ClosedWorkspaceTab> = z.strictObject({
+  tabId: z.string(),
+  target: WorkspaceTabTargetStorageSchema,
+  createdAt: z.number(),
+  state: z.json().optional(),
+  recovery: z
+    .strictObject({
+      terminalCwd: z.string().optional(),
+      terminalName: z.string().optional(),
+      browserUrl: z.string().optional(),
+    })
+    .optional(),
+});
 const SplitNodeStorageSchema: z.ZodType<SplitNode> = z.lazy(() =>
   z.discriminatedUnion("kind", [
     z.strictObject({
@@ -98,9 +111,7 @@ const WorkspaceLayoutStorageSchema: z.ZodType<WorkspaceLayout> = z.strictObject(
 });
 export const WorkspaceLayoutPersistedStateSchema = z.strictObject({
   pinnedAgentIdsByWorkspace: z.record(z.string(), z.array(z.string())).optional(),
-  closedTabsByWorkspace: z
-    .record(z.string(), z.array(WorkspaceTabStorageSchema).max(20))
-    .optional(),
+  closedTabsByWorkspace: z.record(z.string(), z.array(ClosedWorkspaceTabSchema).max(20)).optional(),
   layoutByWorkspace: z.record(z.string(), WorkspaceLayoutStorageSchema),
   splitSizesByWorkspace: z.record(z.string(), z.record(z.string(), z.array(z.number()))).optional(),
   explorerSidebarWidthByWorkspace: z.record(z.string(), z.number()).optional(),

@@ -102,6 +102,14 @@ describe("routeKeyboardShortcut — workspace.tab.navigate", () => {
     ).toEqual<ShortcutAction>({ kind: "none" });
   });
 
+  it.each([-1, 1] as const)("routes Control-tab delta %s", (delta) => {
+    expect(
+      routeKeyboardShortcut({ action: "workspace.tab.cycle", payload: { delta } }, makeCtx()),
+    ).toEqual({
+      kind: "dispatch",
+      action: { id: "workspace.tab.cycle", scope: "workspace", delta },
+    });
+  });
   it("forwards delta payloads to the workspace.tab.navigate-relative dispatch", () => {
     expect(
       routeKeyboardShortcut(

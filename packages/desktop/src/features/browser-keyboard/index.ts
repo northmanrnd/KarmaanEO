@@ -169,6 +169,18 @@ export class BrowserKeyboard {
     event: BrowserKeyboardInputEvent,
     input: Electron.Input,
   ): void {
+    if (input.type === "keyUp" && input.key === "Control" && !guest.hostContents.isDestroyed()) {
+      guest.hostContents.send(SHORTCUT_OUTPUT_CHANNEL, {
+        browserId: registration.browserId,
+        controlReleased: true,
+        key: input.key,
+        code: input.code,
+        alt: input.alt,
+        control: input.control,
+        meta: input.meta,
+        shift: input.shift,
+      });
+    }
     const policy = this.policiesByHostWebContentsId.get(registration.hostWebContentsId);
     const matchInput = {
       alt: input.alt,

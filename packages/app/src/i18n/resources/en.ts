@@ -1,4 +1,11 @@
 export const en = {
+  tabNavigation: {
+    title: "Tab navigation",
+    label: "Ctrl+Tab order",
+    hint: "Ctrl+Tab moves forward; Ctrl+Shift+Tab moves backward. In focus-history mode, hold Ctrl to walk recent tabs and release it to commit the selection.",
+    tabOrder: "Tab order",
+    focusHistory: "Recent focus history",
+  },
   paneFind: {
     connectionFailure: "Could not search this chat. Check the host connection and retry.",
     historyChangedFailure: "The chat changed while searching. Search again.",

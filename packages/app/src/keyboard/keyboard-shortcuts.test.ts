@@ -1417,3 +1417,21 @@ describe("shortcut capture completion", () => {
     expect(isShortcutCaptureComplete("show-shortcuts", ["Ctrl+0"])).toBe(true);
   });
 });
+
+describe("Control tab cycling", () => {
+  it.each(["terminal", "other", "browser"] as const)(
+    "works forward and backward in %s",
+    (focusScope) => {
+      for (const isMac of [true, false]) {
+        for (const shiftKey of [true, false]) {
+          const result = resolveShortcut({
+            event: { key: "Tab", code: "Tab", ctrlKey: true, shiftKey },
+            context: { isMac, focusScope },
+          });
+          expect(result.match?.action).toBe("workspace.tab.cycle");
+          expect(result.match?.payload).toEqual({ delta: shiftKey ? -1 : 1 });
+        }
+      }
+    },
+  );
+});

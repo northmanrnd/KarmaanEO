@@ -5293,7 +5293,41 @@ describe("reopen closed tabs", () => {
     expect(restored.getState().closedTabsByWorkspace[key]).toBeUndefined();
   });
 
-  it("does not restore destroyed resources or empty launchers", () => {
+  it("persists terminal and browser recovery context", async () => {
+    let saved: string | null = null;
+    const storage = {
+      getItem: async () => saved,
+      setItem: async (_key: string, value: string) => {
+        saved = value;
+      },
+      removeItem: async () => {
+        saved = null;
+      },
+    };
+    const store = createWorkspaceLayoutStore(undefined, storage);
+    await store.persist.rehydrate();
+    const key = "host:recovery-context";
+    const terminal = store.getState().openTab({
+      workspaceKey: key,
+      target: { kind: "terminal", terminalId: "old" },
+      intent: "new",
+    })!;
+    store.getState().closeTab(key, terminal, { terminalCwd: "/project", terminalName: "build" });
+    const browser = store.getState().openTab({
+      workspaceKey: key,
+      target: { kind: "browser", browserId: "old" },
+      intent: "new",
+    })!;
+    store.getState().closeTab(key, browser, { browserUrl: "http://localhost:3000" });
+    const restored = createWorkspaceLayoutStore(undefined, storage);
+    await restored.persist.rehydrate();
+    expect(restored.getState().closedTabsByWorkspace[key].map((tab) => tab.recovery)).toEqual([
+      { terminalCwd: "/project", terminalName: "build" },
+      { browserUrl: "http://localhost:3000" },
+    ]);
+  });
+
+  it("records terminal and browser tabs but excludes empty launchers", () => {
     const store = createWorkspaceLayoutStore();
     const key = "host:destroyed";
     for (const target of [
@@ -5304,7 +5338,23 @@ describe("reopen closed tabs", () => {
       const id = store.getState().openTab({ workspaceKey: key, target, intent: "new" })!;
       store.getState().closeTab(key, id);
     }
-    expect(store.getState().reopenClosedTab(key)).toBeNull();
+    expect(store.getState().closedTabsByWorkspace[key].map((tab) => tab.target.kind)).toEqual([
+      "terminal",
+      "browser",
+    ]);
+    const terminal = store.getState().closedTabsByWorkspace[key][0];
+    const reopened = store
+      .getState()
+      .reopenClosedTab(key, { kind: "terminal", terminalId: "replacement" }, terminal.tabId);
+    expect(
+      store
+        .getState()
+        .getWorkspaceTabs(key)
+        .find((tab) => tab.tabId === reopened)?.target,
+    ).toEqual({ kind: "terminal", terminalId: "replacement" });
+    expect(store.getState().closedTabsByWorkspace[key].map((tab) => tab.target.kind)).toEqual([
+      "browser",
+    ]);
   });
 
   it("restores an agent identity, panel state and focus in last-closed order", () => {
