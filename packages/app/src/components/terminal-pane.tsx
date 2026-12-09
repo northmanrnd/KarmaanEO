@@ -1,3 +1,4 @@
+import { useAssistantFileLinkEnvironment } from "@/assistant-file-links";
 import { openPreferredLink } from "@/utils/open-preferred-link";
 import { TerminalFind, type TerminalPaneFindHandle } from "@/terminal/find";
 import type { TerminalFindResult } from "@/terminal/runtime/terminal-emulator-runtime";
@@ -293,6 +294,7 @@ export function TerminalPane({
   const [keyboardInset, setKeyboardInset] = useState(0);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
+  const { workspaceId } = useAssistantFileLinkEnvironment();
   const client = useHostRuntimeClient(serverId);
   const isConnected = useHostRuntimeIsConnected(serverId);
   const isTerminalPresented = retainedPanelActive && isWorkspaceFocused;
@@ -1040,8 +1042,8 @@ export function TerminalPane({
     [client, cwd],
   );
   const handleOpenUrl = useCallback(
-    (url: string) => openPreferredLink(url, { serverId, workspaceRoot: cwd }),
-    [serverId, cwd],
+    (url: string) => openPreferredLink(url, { serverId, workspaceId, workspaceRoot: cwd }),
+    [serverId, workspaceId, cwd],
   );
 
   const handleOpenLocalFileLink = useCallback(
