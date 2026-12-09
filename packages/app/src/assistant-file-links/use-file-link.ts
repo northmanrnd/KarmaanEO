@@ -198,6 +198,7 @@ function openAssistantFileLink(input: {
       resolution: capturedResolution,
       disposition: input.disposition,
       capturedServerId: capturedConfig.serverId,
+      capturedWorkspaceId: capturedConfig.workspaceId,
       capturedWorkspaceRoot: capturedConfig.workspaceRoot,
       context: input.context,
     });
@@ -229,6 +230,7 @@ function openAssistantFileLink(input: {
         target,
         disposition: input.disposition,
         capturedServerId: capturedConfig.serverId,
+        capturedWorkspaceId: capturedConfig.workspaceId,
         capturedWorkspaceRoot: capturedConfig.workspaceRoot,
         context: input.context,
       });
@@ -237,6 +239,7 @@ function openAssistantFileLink(input: {
         error,
         noFileFoundMessage: input.formatNoFileFoundMessage(capturedResolution.token),
         capturedServerId: capturedConfig.serverId,
+        capturedWorkspaceId: capturedConfig.workspaceId,
         capturedWorkspaceRoot: capturedConfig.workspaceRoot,
         context: input.context,
       });
@@ -292,6 +295,7 @@ async function dispatchResolvedLink(input: {
   resolution: Extract<AssistantFileLinkResolution, { kind: "resolved" }>;
   disposition: OpenFileDisposition;
   capturedServerId?: string;
+  capturedWorkspaceId?: string;
   capturedWorkspaceRoot?: string;
   context: AssistantFileLinkResolverContextValue;
 }) {
@@ -301,6 +305,7 @@ async function dispatchResolvedLink(input: {
       target: value.target,
       disposition: input.disposition,
       capturedServerId: input.capturedServerId,
+      capturedWorkspaceId: input.capturedWorkspaceId,
       capturedWorkspaceRoot: input.capturedWorkspaceRoot,
       context: input.context,
     });
@@ -310,6 +315,7 @@ async function dispatchResolvedLink(input: {
     await dispatchExternalUrl({
       url: value.url,
       capturedServerId: input.capturedServerId,
+      capturedWorkspaceId: input.capturedWorkspaceId,
       capturedWorkspaceRoot: input.capturedWorkspaceRoot,
       context: input.context,
     });
@@ -320,12 +326,14 @@ async function dispatchFileTarget(input: {
   target: InlinePathTarget;
   disposition: OpenFileDisposition;
   capturedServerId?: string;
+  capturedWorkspaceId?: string;
   capturedWorkspaceRoot?: string;
   context: AssistantFileLinkResolverContextValue;
 }) {
   const current = input.context.configRef.current;
   if (
     current.serverId !== input.capturedServerId ||
+    current.workspaceId !== input.capturedWorkspaceId ||
     current.workspaceRoot !== input.capturedWorkspaceRoot
   ) {
     return;
@@ -336,12 +344,14 @@ async function dispatchFileTarget(input: {
 async function dispatchExternalUrl(input: {
   url: string;
   capturedServerId?: string;
+  capturedWorkspaceId?: string;
   capturedWorkspaceRoot?: string;
   context: AssistantFileLinkResolverContextValue;
 }) {
   const current = input.context.configRef.current;
   if (
     current.serverId !== input.capturedServerId ||
+    current.workspaceId !== input.capturedWorkspaceId ||
     current.workspaceRoot !== input.capturedWorkspaceRoot
   ) {
     return;
@@ -352,7 +362,8 @@ async function dispatchExternalUrl(input: {
   }
   const { openPreferredLink } = await import("@/utils/open-preferred-link");
   await openPreferredLink(input.url, {
-    serverId: current.serverId,
+    serverId: input.capturedServerId,
+    workspaceId: input.capturedWorkspaceId,
     workspaceRoot: current.workspaceRoot,
   });
 }
@@ -361,12 +372,14 @@ async function dispatchUnresolvedError(input: {
   error: unknown;
   noFileFoundMessage: string;
   capturedServerId?: string;
+  capturedWorkspaceId?: string;
   capturedWorkspaceRoot?: string;
   context: AssistantFileLinkResolverContextValue;
 }) {
   const current = input.context.configRef.current;
   if (
     current.serverId !== input.capturedServerId ||
+    current.workspaceId !== input.capturedWorkspaceId ||
     current.workspaceRoot !== input.capturedWorkspaceRoot
   ) {
     return;

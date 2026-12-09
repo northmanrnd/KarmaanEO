@@ -4,6 +4,7 @@ import { pluginSettings } from "./plugin-settings";
 export const fr: TranslationResources = {
   continuations: en.continuations,
   messagePins: en.messagePins,
+  tabNavigation: en.tabNavigation,
   paneFind: {
     connectionFailure:
       "Impossible de rechercher dans cette conversation. Vérifiez la connexion à l’hôte et réessayez.",
@@ -2638,6 +2639,7 @@ export const fr: TranslationResources = {
         moveTabDown: "Déplacer l’onglet vers le bas",
         closePane: "Fermer le panneau",
         newTerminal: "Nouveau terminal",
+        reopenTab: "Rouvrir l’onglet fermé",
         searchFiles: "Rechercher des fichiers",
         toggleCommandCenter: "Afficher/masquer la palette de commandes",
         showKeyboardShortcuts: "Afficher les raccourcis clavier",

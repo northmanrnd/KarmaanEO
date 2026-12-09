@@ -5,7 +5,7 @@ import { persist, type StateStorage } from "zustand/middleware";
 import type { z } from "zod";
 import { WorkspaceLayoutPersistedStateSchema } from "./workspace-layout-storage";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
-import type { WorkspaceTab, WorkspaceTabTarget } from "@/workspace-tabs/model";
+import type { WorkspaceTab, WorkspaceTabTarget, ClosedWorkspaceTab } from "@/workspace-tabs/model";
 import {
   defaultWorkspaceLayoutIds,
   type WorkspaceLayoutIdSource,
@@ -100,6 +100,8 @@ export type {
 export type WorkspaceTabOpenIntent = "new" | "reveal" | "background";
 export interface OpenWorkspaceTabInput {
   workspaceKey: string;
+  /** Reuses the tab identity when restoring a closed tab. */
+  tabId?: string;
   target: WorkspaceTabTarget;
   intent: WorkspaceTabOpenIntent;
   /** Keeps an explicitly opened agent visible even when it is archived. */
@@ -128,6 +130,12 @@ export type WorkspaceTabDestination =
   | { kind: "sheet"; tabId: string };
 
 interface WorkspaceLayoutStore {
+  closedTabsByWorkspace: Record<string, ClosedWorkspaceTab[]>;
+  reopenClosedTab: (
+    workspaceKey: string,
+    target?: WorkspaceTabTarget,
+    closedTabId?: string,
+  ) => string | null;
   panelRevisionByWorkspace: Record<string, Record<string, number>>;
   /** Published once by the app shell; callers never pass a form factor to open a tab. */
   layoutMode: WorkspaceLayoutMode;
@@ -173,7 +181,11 @@ interface WorkspaceLayoutStore {
   hideExplorerSidebar: (workspaceKey: string) => void;
   /** Returns the ordinary right-side workspace pane, creating it when absent. */
   ensureSidePane: (workspaceKey: string, options?: { focus: boolean }) => string | null;
-  closeTab: (workspaceKey: string, tabId: string) => void;
+  closeTab: (
+    workspaceKey: string,
+    tabId: string,
+    recovery?: ClosedWorkspaceTab["recovery"],
+  ) => void;
   getTabDestination: (workspaceKey: string, tabId: string) => WorkspaceTabDestination | null;
   focusTab: (workspaceKey: string, tabId: string) => void;
   selectTabInPane: (workspaceKey: string, paneId: string, tabId: string) => void;
@@ -972,6 +984,7 @@ function createExplorerSidebarPane(
 
 const PERSISTED_SLICES = [
   "layoutByWorkspace",
+  "closedTabsByWorkspace",
   "pinnedAgentIdsByWorkspace",
   "splitSizesByWorkspace",
   "explorerSidebarWidthByWorkspace",
@@ -1001,6 +1014,7 @@ function createPersistedStateProjection() {
     }
     const state: WorkspaceLayoutPersistedState = {
       layoutByWorkspace,
+      closedTabsByWorkspace: source.closedTabsByWorkspace,
       pinnedAgentIdsByWorkspace: Object.fromEntries(
         Object.entries(source.pinnedAgentIdsByWorkspace).map(([key, agentIds]) => [
           key,
@@ -1058,6 +1072,33 @@ export function createWorkspaceLayoutStore(
               },
             }));
           }
+          return tabId;
+        },
+        closedTabsByWorkspace: {},
+        reopenClosedTab: (workspaceKey, target, closedTabId) => {
+          const history = get().closedTabsByWorkspace[workspaceKey] ?? [];
+          const index = closedTabId
+            ? history.findLastIndex((entry) => entry.tabId === closedTabId)
+            : history.length - 1;
+          const tab = history[index];
+          if (!tab) return null;
+          const tabId = get().openTab({
+            workspaceKey,
+            target: target ?? tab.target,
+            tabId: tab.tabId,
+            intent: "reveal",
+            pin: true,
+          });
+          if (!tabId) return null;
+          if (tab.state !== undefined) get().setTabState(workspaceKey, tabId, tab.state);
+          set((state) => ({
+            closedTabsByWorkspace: {
+              ...state.closedTabsByWorkspace,
+              [workspaceKey]: (state.closedTabsByWorkspace[workspaceKey] ?? []).filter(
+                (entry) => entry !== tab,
+              ),
+            },
+          }));
           return tabId;
         },
         panelRevisionByWorkspace: {},
@@ -1157,7 +1198,7 @@ export function createWorkspaceLayoutStore(
               insertionPosition: input.insertionPosition,
               target: normalizedTarget,
               now: Date.now(),
-              createTabId: createWorkspaceTabInstanceId,
+              createTabId: () => input.tabId ?? createWorkspaceTabInstanceId(),
               state: input.state,
             });
           } else if (input.intent === "background") {
@@ -1173,7 +1214,7 @@ export function createWorkspaceLayoutStore(
               insertionPosition: input.insertionPosition,
               target: normalizedTarget,
               now: Date.now(),
-              createTabId: createWorkspaceTabInstanceId,
+              createTabId: () => input.tabId ?? createWorkspaceTabInstanceId(),
             });
           }
           if (!result) {
@@ -1374,7 +1415,7 @@ export function createWorkspaceLayoutStore(
           }));
           return result.paneId;
         },
-        closeTab: (workspaceKey, tabId) => {
+        closeTab: (workspaceKey, tabId, recovery) => {
           const normalizedWorkspaceKey = trimNonEmpty(workspaceKey);
           const normalizedTabId = trimNonEmpty(tabId);
           if (!normalizedWorkspaceKey || !normalizedTabId) {
@@ -1382,8 +1423,18 @@ export function createWorkspaceLayoutStore(
           }
 
           set((state) => {
-            if (findSheet(state, normalizedWorkspaceKey, normalizedTabId)) {
-              return withoutSheet(state, normalizedWorkspaceKey, normalizedTabId);
+            const sheet = findSheet(state, normalizedWorkspaceKey, normalizedTabId);
+            if (sheet) {
+              return {
+                ...withoutSheet(state, normalizedWorkspaceKey, normalizedTabId),
+                closedTabsByWorkspace: {
+                  ...state.closedTabsByWorkspace,
+                  [normalizedWorkspaceKey]: [
+                    ...(state.closedTabsByWorkspace[normalizedWorkspaceKey] ?? []),
+                    { ...sheet.tab, recovery },
+                  ].slice(-20),
+                },
+              };
             }
             const layout = getWorkspaceLayout(state.layoutByWorkspace, normalizedWorkspaceKey);
             const explorerSidebarPaneId = resolveExplorerSidebarPaneId(
@@ -1448,6 +1499,17 @@ export function createWorkspaceLayoutStore(
             return {
               ...withoutFocusRestoration(state, normalizedWorkspaceKey),
               ...reconcileRememberedSidePane(state, normalizedWorkspaceKey, nextLayout),
+              ...(closingTab && closingTab.target.kind !== "new_tab"
+                ? {
+                    closedTabsByWorkspace: {
+                      ...state.closedTabsByWorkspace,
+                      [normalizedWorkspaceKey]: [
+                        ...(state.closedTabsByWorkspace[normalizedWorkspaceKey] ?? []),
+                        { ...closingTab, recovery },
+                      ].slice(-20),
+                    },
+                  }
+                : {}),
               layoutByWorkspace: {
                 ...state.layoutByWorkspace,
                 [normalizedWorkspaceKey]: nextLayout,
@@ -2232,6 +2294,7 @@ export function createWorkspaceLayoutStore(
 
           set((state) => {
             const hasAny =
+              normalizedWorkspaceKey in state.closedTabsByWorkspace ||
               normalizedWorkspaceKey in state.pendingOpenByWorkspace ||
               normalizedWorkspaceKey in state.layoutByWorkspace ||
               normalizedWorkspaceKey in state.splitSizesByWorkspace ||
@@ -2246,6 +2309,8 @@ export function createWorkspaceLayoutStore(
             if (!hasAny) {
               return state;
             }
+            const { [normalizedWorkspaceKey]: _closedTabs, ...closedTabsByWorkspace } =
+              state.closedTabsByWorkspace;
             const { [normalizedWorkspaceKey]: _pendingOpen, ...pendingOpenByWorkspace } =
               state.pendingOpenByWorkspace;
             const {
@@ -2274,6 +2339,7 @@ export function createWorkspaceLayoutStore(
               state.sidePaneIdByWorkspace;
             return {
               ...withSheets(state, normalizedWorkspaceKey, NO_SHEETS),
+              closedTabsByWorkspace,
               pendingOpenByWorkspace,
               pullRequestTabAutoOpenedByWorkspace,
               layoutByWorkspace,
@@ -2349,6 +2415,7 @@ export function createWorkspaceLayoutStore(
             sidePaneIdByWorkspace: result.data.sidePaneIdByWorkspace ?? {},
             pullRequestTabAutoOpenedByWorkspace:
               result.data.pullRequestTabAutoOpenedByWorkspace ?? {},
+            closedTabsByWorkspace: result.data.closedTabsByWorkspace ?? {},
           };
         },
       },

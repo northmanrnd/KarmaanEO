@@ -4,6 +4,7 @@ import { pluginSettings } from "./plugin-settings";
 export const ar: TranslationResources = {
   continuations: en.continuations,
   messagePins: en.messagePins,
+  tabNavigation: en.tabNavigation,
   paneFind: {
     connectionFailure: "تعذر البحث في هذه المحادثة. تحقق من الاتصال بالمضيف وأعد المحاولة.",
     historyChangedFailure: "تغيّرت المحادثة أثناء البحث. أعد البحث.",
@@ -2617,6 +2618,7 @@ export const ar: TranslationResources = {
         moveTabDown: "حرك علامة التبويب لأسفل",
         closePane: "إغلاق الجزء",
         newTerminal: "محطة جديدة",
+        reopenTab: "إعادة فتح علامة التبويب المغلقة",
         searchFiles: "البحث في الملفات",
         toggleCommandCenter: "تبديل مركز القيادة",
         showKeyboardShortcuts: "إظهار اختصارات لوحة المفاتيح",

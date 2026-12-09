@@ -4,6 +4,7 @@ import { pluginSettings } from "./plugin-settings";
 export const zhCN: TranslationResources = {
   continuations: en.continuations,
   messagePins: en.messagePins,
+  tabNavigation: en.tabNavigation,
   paneFind: {
     connectionFailure: "无法搜索此聊天。请检查主机连接后重试。",
     historyChangedFailure: "搜索期间聊天已更改。请重新搜索。",
@@ -2552,6 +2553,7 @@ export const zhCN: TranslationResources = {
         moveTabDown: "向下移动标签",
         closePane: "关闭窗格",
         newTerminal: "新建终端",
+        reopenTab: "重新打开已关闭的标签页",
         searchFiles: "搜索文件",
         toggleCommandCenter: "切换命令中心",
         showKeyboardShortcuts: "显示键盘快捷键",

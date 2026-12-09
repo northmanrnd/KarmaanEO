@@ -43,6 +43,9 @@ export type KeyboardActionId =
   | "workspace.pane.move-tab.down"
   | "workspace.pane.close"
   | "workspace.focus.toggle"
+  | "workspace.tab.cycle"
+  | "workspace.tab.cycle-end"
+  | "workspace.tab.reopen"
   | "workspace.terminal.new"
   | "workspace.browser.new"
   | "sidebar.toggle.right"
@@ -101,6 +104,9 @@ export type KeyboardActionDefinition =
   | { id: "workspace.pane.move-tab.down"; scope: KeyboardActionScope }
   | { id: "workspace.pane.close"; scope: KeyboardActionScope }
   | { id: "workspace.focus.toggle"; scope: KeyboardActionScope }
+  | { id: "workspace.tab.cycle"; scope: KeyboardActionScope; delta: 1 | -1 }
+  | { id: "workspace.tab.cycle-end"; scope: KeyboardActionScope }
+  | { id: "workspace.tab.reopen"; scope: KeyboardActionScope }
   | { id: "workspace.terminal.new"; scope: KeyboardActionScope }
   | { id: "workspace.browser.new"; scope: KeyboardActionScope }
   | { id: "sidebar.toggle.right"; scope: KeyboardActionScope }

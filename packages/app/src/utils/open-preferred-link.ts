@@ -10,7 +10,7 @@ import { openExternalUrl } from "./open-external-url";
 /** Ordinary document/chat links follow the preference; explicitly external actions keep theirs. */
 export async function openPreferredLink(
   url: string,
-  context: { serverId?: string; workspaceRoot?: string },
+  context: { serverId?: string; workspaceRoot?: string; workspaceId?: string },
 ) {
   if (!isHttpUrl(url)) return;
   const settings = await loadAppSettingsFromStorage();
@@ -18,17 +18,18 @@ export async function openPreferredLink(
     preferredLinkDestination(url, settings.linkBrowser) === "in-app" &&
     isElectronRuntime() &&
     context.serverId &&
-    context.workspaceRoot
+    (context.workspaceId || context.workspaceRoot)
   ) {
-    const workspace = [
-      ...(useSessionStore.getState().sessions[context.serverId]?.workspaces.values() ?? []),
-    ]
-      .filter(
-        (entry) =>
-          context.workspaceRoot === entry.workspaceDirectory ||
-          context.workspaceRoot?.startsWith(`${entry.workspaceDirectory}/`),
-      )
-      .sort((a, b) => b.workspaceDirectory.length - a.workspaceDirectory.length)[0];
+    const workspaces = useSessionStore.getState().sessions[context.serverId]?.workspaces;
+    const workspace = context.workspaceId
+      ? workspaces?.get(context.workspaceId)
+      : [...(useSessionStore.getState().sessions[context.serverId]?.workspaces.values() ?? [])]
+          .filter(
+            (entry) =>
+              context.workspaceRoot === entry.workspaceDirectory ||
+              context.workspaceRoot?.startsWith(`${entry.workspaceDirectory}/`),
+          )
+          .sort((a, b) => b.workspaceDirectory.length - a.workspaceDirectory.length)[0];
     if (workspace) {
       const serverId = context.serverId;
       await dispatchPreferredLink(url, settings.linkBrowser, {

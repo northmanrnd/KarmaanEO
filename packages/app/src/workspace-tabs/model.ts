@@ -56,6 +56,10 @@ export interface WorkspaceTab {
   state?: JsonValue;
 }
 
+export interface ClosedWorkspaceTab extends WorkspaceTab {
+  recovery?: { terminalCwd?: string; terminalName?: string; browserUrl?: string };
+}
+
 export function buildWorkspaceTabPersistenceKey(input: {
   serverId: string;
   workspaceId: string;

@@ -84,6 +84,7 @@ export interface AppSettings {
   sendBehavior: SendBehavior;
   serviceUrlBehavior: ServiceUrlBehavior;
   linkBrowser: "in-app" | "external";
+  tabCycleOrder: "tab-order" | "focus-history";
   terminalScrollbackLines: number;
   uiFontFamily: string; // "" = platform default UI stack
   monoFontFamily: string; // "" = platform default mono stack
@@ -146,6 +147,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   sendBehavior: "steer",
   serviceUrlBehavior: "ask",
   linkBrowser: "external",
+  tabCycleOrder: "tab-order",
   terminalScrollbackLines: DEFAULT_TERMINAL_SCROLLBACK_LINES,
   uiFontFamily: "",
   monoFontFamily: "",
@@ -227,6 +229,7 @@ const StoredAppSettingsSchema = z
     sendBehavior: z.enum(["interrupt", "steer", "queue"]).catch("steer"),
     serviceUrlBehavior: z.enum(["ask", "in-app", "external"]).catch("ask"),
     linkBrowser: z.enum(["in-app", "external"]).catch("external"),
+    tabCycleOrder: z.enum(["tab-order", "focus-history"]).catch("tab-order"),
     terminalScrollbackLines: clampedNumber(
       MIN_TERMINAL_SCROLLBACK_LINES,
       MAX_TERMINAL_SCROLLBACK_LINES,

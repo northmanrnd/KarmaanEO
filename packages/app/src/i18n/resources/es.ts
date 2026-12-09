@@ -4,6 +4,7 @@ import { pluginSettings } from "./plugin-settings";
 export const es: TranslationResources = {
   continuations: en.continuations,
   messagePins: en.messagePins,
+  tabNavigation: en.tabNavigation,
   paneFind: {
     connectionFailure:
       "No se pudo buscar en este chat. Comprueba la conexión con el host y vuelve a intentarlo.",
@@ -2637,6 +2638,7 @@ export const es: TranslationResources = {
         moveTabDown: "Mover pestaña hacia abajo",
         closePane: "Cerrar panel",
         newTerminal: "Nueva terminal",
+        reopenTab: "Reabrir pestaña cerrada",
         searchFiles: "Buscar archivos",
         toggleCommandCenter: "Alternar centro de comando",
         showKeyboardShortcuts: "Mostrar atajos de teclado",

@@ -56,6 +56,27 @@ git push -u origin HEAD
 
 Preserve the upstream Apache-2.0 license and attribution. Keep fork-specific changes focused to simplify future upstream merges.
 
+### Reopening closed agent tabs
+
+Command–Shift–T (Control–Shift–T off macOS) reopens the most recently closed
+recoverable tab in the current workspace instead of opening a terminal. Agent tabs
+reuse their original agent ID, conversation, title and saved composer draft. If closing
+archived the agent, reopening waits for that operation and unarchives the same session.
+As with History → Unarchive, the provider's saved transcript rebuilds the conversation;
+Drafts, including their attachments, survive removal from the active directory; only
+entity deletion clears them. Existing close confirmations and archive behavior still
+apply; reopening cannot resume work canceled by archiving.
+
+The last 20 recoverable tabs per workspace are saved across reloads. File, draft and
+other passive tabs can also reopen. Terminals reopen a new shell in their saved directory
+with their saved name; browsers reopen their saved URL. Empty launchers are excluded.
+With no closed tab the shortcut does nothing.
+
+Ctrl+Tab and Ctrl+Shift+Tab cycle forward and backward within the focused pane.
+Settings → Keyboard shortcuts → Tab navigation selects tab order (default) or recent
+focus history. In history mode, holding Ctrl walks a fixed recent-tab order; releasing
+Ctrl commits the selection.
+
 ## Message attachments and link preferences
 
 Branch drafts retain original image and structured attachment payloads available in the source chat's loaded history, up to the selected turn. Relative workspace file references resolve against the source agent directory before branching into another workspace. Provider transcripts often contain only rendered text: attachments absent from retained client history cannot be reconstructed. This includes unacknowledged prompts that the harness never recorded before a failed turn and that were discarded on reload. Local references continue to point to the original files, not a snapshot.
@@ -91,6 +112,14 @@ The draft saves its handoff, locally retained history and available attachment m
 After sending, **Continues from** and **Continued in** open the linked conversations. **Mark as continuation of…** links an existing agent to an earlier one in the same workspace; **Remove link** clears that relationship without changing either conversation. Multiple successors are supported; cycles and cross-workspace links are rejected. Remove links before moving an individual agent to another workspace. Archived agents retain their links. Deleting a source leaves its historical ID on successors; remove the link if it is no longer useful.
 
 Links are stored in the daemon's durable agent metadata under `karmaaneo.continued-from-agent-id`, separate from delegated parent/child relationships. Hosts must advertise `agentContinuations`. Older hosts hide the controls and reject sending restored continuation drafts. Updating the bundle does not upgrade a running daemon; activation requires a daemon restart.
+
+## Moving tabs and workspaces
+
+On desktop, drag an agent tab onto a workspace row to move it into that workspace, including one in another project on the same host. Drop it onto a project's **+** / **New workspace** button to create an empty directory-backed workspace in that project and move the existing agent there. The agent keeps its ID, transcript and working directory. Draft and file tabs can also move; terminals, provider subagents and other workspace-bound panels remain in their original workspace.
+
+Drag a workspace row onto another project's header to change its project, or onto a workspace row to position it above or below that row. Reordering selects **Manual** sort and saves the sidebar order on this device across reloads. Project and pinned-chat ordering keep their existing controls. Escape cancels an in-progress workspace drag.
+
+Moves require the same host and a host advertising `placementMoves`. Running agent turns must finish first; detach agent families before moving individual agents. Linked continuation agents cannot yet move between workspaces as a chain. The host currently rejects moving worktree-backed workspaces between projects because it requires backing migration. Rejected moves show the reason and keep the original conversation. If an agent move fails after creating an empty destination, that empty workspace is archived; cleanup failures are reported explicitly. Moving a directory workspace changes project ownership without relocating files or changing any agent's working directory.
 
 ## Workspace navigation history
 

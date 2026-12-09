@@ -4,6 +4,7 @@ import { pluginSettings } from "./plugin-settings";
 export const ru: TranslationResources = {
   continuations: en.continuations,
   messagePins: en.messagePins,
+  tabNavigation: en.tabNavigation,
   paneFind: {
     connectionFailure:
       "Не удалось выполнить поиск в чате. Проверьте подключение к хосту и повторите попытку.",
@@ -2625,6 +2626,7 @@ export const ru: TranslationResources = {
         moveTabDown: "Переместить вкладку вниз",
         closePane: "Закрыть панель",
         newTerminal: "Новый терминал",
+        reopenTab: "Открыть закрытую вкладку",
         searchFiles: "Поиск файлов",
         toggleCommandCenter: "Переключить командный центр",
         showKeyboardShortcuts: "Показать сочетания клавиш",

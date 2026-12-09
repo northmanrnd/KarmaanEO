@@ -21,6 +21,7 @@ export interface BrowserShortcutPrefix {
 
 export interface BrowserShortcutInput extends KeyboardShortcutInput {
   browserId: string;
+  controlReleased?: boolean;
 }
 
 export interface BrowserKeyboardPolicy {
@@ -72,6 +73,7 @@ export function parseBrowserShortcutInput(value: unknown): BrowserShortcutInput 
 
   return {
     browserId,
+    ...(value.controlReleased === true ? { controlReleased: true } : {}),
     key,
     code,
     altKey: value.alt,
