@@ -79,7 +79,7 @@ Ctrl commits the selection.
 
 ## Mid-prompt audits
 
-The [audit definition package](mid-prompt-audits.md) specifies background audits inside a draft and the reference/full-context output modes. It is a proposal; the inline editor and daemon integration are not implemented yet.
+The [mid-prompt audit feature](mid-prompt-audits.md) adds `/audit` plus Enter in the Electron composer: scoped background agents, inline pills, review and follow-up, references/full-context modes, and file handoff for large results. It reuses the existing daemon agent and upload APIs.
 
 ## Message attachments and link preferences
 

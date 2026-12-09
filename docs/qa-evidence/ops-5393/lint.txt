@@ -1,0 +1,6 @@
+
+> paseo@0.3.0 lint
+> oxlint packages/app/src/composer/audits packages/app/src/components/ui/composer-text-input.electron.tsx packages/app/src/components/ui/composer-text-input.tsx packages/app/src/composer/index.tsx packages/app/src/composer/input/input.tsx packages/app/src/composer/input/text-input.web.browser.test.tsx packages/app/src/composer/submit.test.ts packages/app/src/agent-stream/view.tsx
+
+Found 0 warnings and 0 errors.
+Finished in 214ms on 14 files with 177 rules using 12 threads.

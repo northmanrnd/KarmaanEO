@@ -5,7 +5,7 @@ description: Investigate a defined question and return evidence-backed context f
 
 # Scoped audit
 
-Investigate the supplied scope independently of the user's unfinished prompt. The host provides a question, explicit context, sources, exclusions, and output mode. Do not request the entire parent conversation. Missing scope is a question to clarify, not permission to inspect unrelated resources.
+Investigate the supplied scope independently of the user's unfinished prompt. The host provides a question, explicit context, sources, and exclusions. The application wrapper requests both output renderings; standalone invocation may request one mode. Do not request the entire parent conversation. Missing scope is a question to clarify, not permission to inspect unrelated resources.
 
 ## Inputs
 
@@ -45,4 +45,4 @@ Report whether the scope was covered, partly covered, or blocked, with the concr
 
 Follow-up chat stays in this audit's session and scope. If the user explicitly changes the scope, state the change and investigate it before updating the result. Retain earlier evidence and distinguish corrections from new findings.
 
-Return the result through the normal agent response. The application owns serialization, large-result file storage, and insertion into the parent prompt. Do not create arbitrary files or claim that the pill updated. If invoked without the application wrapper, return the requested mode directly in chat.
+When invoked by the application wrapper, return only the requested JSON object with `coverage` (`complete`, `partial`, or `blocked`), `references`, and `fullContext`. Both rendering fields are nonempty strings containing the same supported facts and qualifications. The application validates this envelope and owns large-result file storage and insertion into the parent prompt. Do not create arbitrary files or claim that the pill updated. If invoked without the application wrapper, return the requested mode directly in chat.
