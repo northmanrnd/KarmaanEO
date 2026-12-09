@@ -2856,6 +2856,8 @@ function WorkspaceScreenContent({
       "workspace.tab.close-current",
       "workspace.tab.navigate-index",
       "workspace.tab.navigate-relative",
+      "workspace.tab.cycle",
+      "workspace.tab.cycle-end",
       "workspace.terminal.new",
       "workspace.tab.reopen",
       "workspace.browser.new",
