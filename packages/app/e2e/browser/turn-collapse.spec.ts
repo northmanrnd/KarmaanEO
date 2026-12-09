@@ -532,7 +532,12 @@ async function expectThinkingPresentation(page: Page, autoExpandReasoning: boole
       .last();
     await expect(group).toContainText(/read 1 file/i);
     await expect(group.getByRole("button").first()).not.toContainText(/thought/i);
-    await group.getByRole("button").first().click();
+    // This assertion checks presentation, not pointer handling. Initial timeline
+    // scrolling can swallow a synthetic mouse press in CI; use the same keyboard
+    // activation as the received-message preview regression above.
+    const groupToggle = group.getByRole("button").first();
+    await groupToggle.focus();
+    await groupToggle.press("Enter");
     // Expand thinking is off: the group opens its rows, but the thought row stays closed
     // until the reader opens it.
     const thought = group
