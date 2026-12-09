@@ -113,6 +113,14 @@ After sending, **Continues from** and **Continued in** open the linked conversat
 
 Links are stored in the daemon's durable agent metadata under `karmaaneo.continued-from-agent-id`, separate from delegated parent/child relationships. Hosts must advertise `agentContinuations`. Older hosts hide the controls and reject sending restored continuation drafts. Updating the bundle does not upgrade a running daemon; activation requires a daemon restart.
 
+## Moving tabs and workspaces
+
+On desktop, drag an agent tab onto a workspace row to move it into that workspace, including one in another project on the same host. Drop it onto a project's **+** / **New workspace** button to create an empty directory-backed workspace in that project and move the existing agent there. The agent keeps its ID, transcript and working directory. Draft and file tabs can also move; terminals, provider subagents and other workspace-bound panels remain in their original workspace.
+
+Drag a workspace row onto another project's header to change its project, or onto a workspace row to position it above or below that row. Reordering selects **Manual** sort and saves the sidebar order on this device across reloads. Project and pinned-chat ordering keep their existing controls. Escape cancels an in-progress workspace drag.
+
+Moves require the same host and a host advertising `placementMoves`. Running agent turns must finish first; detach agent families before moving individual agents. Linked continuation agents cannot yet move between workspaces as a chain. The host currently rejects moving worktree-backed workspaces between projects because it requires backing migration. Rejected moves show the reason and keep the original conversation. If an agent move fails after creating an empty destination, that empty workspace is archived; cleanup failures are reported explicitly. Moving a directory workspace changes project ownership without relocating files or changing any agent's working directory.
+
 ## Workspace navigation history
 
 The arrows at the right of the sidebar's top row move backward and forward through focused tabs and visited workspaces. A new selection after going back replaces the forward branch. Closed tabs and removed workspaces are skipped. This is window-local navigation history (up to 200 visits), separate from browser-page history; it resets on app reload.
