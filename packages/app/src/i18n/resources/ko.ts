@@ -3,6 +3,7 @@ import { pluginSettings } from "./plugin-settings";
 
 export const ko: TranslationResources = {
   continuations: en.continuations,
+  tabNavigation: en.tabNavigation,
   paneFind: {
     connectionFailure: "이 채팅을 검색할 수 없습니다. 호스트 연결을 확인하고 다시 시도하세요.",
     historyChangedFailure: "검색 중에 채팅이 변경되었습니다. 다시 검색하세요.",
@@ -2592,6 +2593,7 @@ export const ko: TranslationResources = {
         moveTabDown: "탭을 아래로 이동",
         closePane: "창 닫기",
         newTerminal: "새 터미널",
+        reopenTab: "닫은 탭 다시 열기",
         searchFiles: "파일 검색",
         toggleCommandCenter: "명령 센터 토글",
         showKeyboardShortcuts: "키보드 단축키 표시",

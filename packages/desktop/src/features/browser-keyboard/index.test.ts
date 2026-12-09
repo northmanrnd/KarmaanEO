@@ -165,6 +165,22 @@ function createBrowserKeyboard() {
 }
 
 describe("BrowserKeyboard", () => {
+  test("forwards Control release from a guest to commit tab focus history", () => {
+    const { attach } = createBrowserKeyboard();
+    const guest = new FakeBrowserContents(71),
+      host = new FakeBrowserContents(72);
+    attach({ browserId: "browser-a", contents: guest, hostContents: host });
+    guest.input(electronInput({ type: "keyUp", key: "Control", code: "ControlLeft" }));
+    expect(host.sent).toContainEqual({
+      channel: "paseo:event:browser-shortcut-input",
+      payload: expect.objectContaining({
+        browserId: "browser-a",
+        controlReleased: true,
+        key: "Control",
+      }),
+    });
+  });
+
   test("forwards a validated guest shortcut to its host", () => {
     const { attach, keyboard } = createBrowserKeyboard();
     const guest = new FakeBrowserContents(51);

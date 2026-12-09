@@ -8,8 +8,8 @@ import {
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { waitForWorkspaceTabsVisible } from "../support/helpers/workspace-tabs";
 
-test.describe("Direct terminal shortcut pane placement", () => {
-  test("opens a terminal in the focused pane", async ({ page }) => {
+test.describe("Reopen tab shortcut pane placement", () => {
+  test("does not create a terminal when there is no closed tab", async ({ page }) => {
     const workspace = await seedWorkspace({ repoPrefix: "direct-terminal-shortcut-pane-" });
 
     try {
@@ -38,9 +38,8 @@ test.describe("Direct terminal shortcut pane placement", () => {
 
       await pressDirectNewTabShortcut(page, "t");
 
-      await expect(focusedPane.locator('[data-testid^="workspace-tab-terminal_"]')).toHaveCount(1, {
-        timeout: 30_000,
-      });
+      await expect(focusedPane.locator('[data-testid^="workspace-tab-terminal_"]')).toHaveCount(0);
+      await expect(focusedPane.getByTestId("workspace-new-tab-panel")).toBeVisible();
       await expect(originalPane.locator('[data-testid^="workspace-tab-terminal_"]')).toHaveCount(0);
     } finally {
       await workspace.cleanup();

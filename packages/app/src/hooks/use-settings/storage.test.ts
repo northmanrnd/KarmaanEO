@@ -44,6 +44,24 @@ function makeDeps(
 }
 
 describe("loadAppSettingsFromStorage", () => {
+  it("persists focus-history cycling and defaults invalid preferences to tab order", async () => {
+    const deps = makeDeps();
+    await saveAppSettings({
+      queryClient: new QueryClient(),
+      deps,
+      updates: { tabCycleOrder: "focus-history" },
+    });
+    expect((await loadAppSettingsFromStorage(deps)).tabCycleOrder).toBe("focus-history");
+    const invalid = makeDeps({
+      storage: createInMemoryKeyValueStorage({
+        [APP_SETTINGS_KEY]: JSON.stringify({ tabCycleOrder: "invalid", vimKeybindings: true }),
+      }),
+    });
+    const settings = await loadAppSettingsFromStorage(invalid);
+    expect(settings.tabCycleOrder).toBe("tab-order");
+    expect(settings.vimKeybindings).toBe(true);
+  });
+
   it("persists file panel associations, including panels absent from this host", async () => {
     const deps = makeDeps();
     const queryClient = new QueryClient();

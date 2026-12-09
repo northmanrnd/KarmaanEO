@@ -50,6 +50,7 @@ const PASSTHROUGH_DISPATCH: Record<string, KeyboardActionDefinition> = {
   "workspace.archive": { id: "workspace.archive", scope: "sidebar" },
   "workspace.pin": { id: "workspace.pin", scope: "sidebar" },
   "worktree.new": { id: "worktree.new", scope: "sidebar" },
+  "workspace.tab.reopen": { id: "workspace.tab.reopen", scope: "workspace" },
   "workspace.terminal.new": { id: "workspace.terminal.new", scope: "workspace" },
   "workspace.tab.close.current": { id: "workspace.tab.close-current", scope: "workspace" },
   "sidebar.toggle.right": { id: "sidebar.toggle.right", scope: "sidebar" },
@@ -105,6 +106,11 @@ function routeWorkspaceTabNavigateIndex(payload: KeyboardShortcutPayload): Short
     scope: "workspace",
     index: payload.index,
   });
+}
+
+function routeWorkspaceTabCycle(payload: KeyboardShortcutPayload): ShortcutAction {
+  if (!hasPayloadKey(payload, "delta")) return NONE;
+  return dispatch({ id: "workspace.tab.cycle", scope: "workspace", delta: payload.delta });
 }
 
 function routeWorkspaceTabNavigateRelative(payload: KeyboardShortcutPayload): ShortcutAction {
@@ -195,6 +201,8 @@ export function routeKeyboardShortcut(
   switch (input.action) {
     case "workspace.tab.navigate.index":
       return routeWorkspaceTabNavigateIndex(input.payload);
+    case "workspace.tab.cycle":
+      return routeWorkspaceTabCycle(input.payload);
     case "workspace.tab.navigate.relative":
       return routeWorkspaceTabNavigateRelative(input.payload);
     case "workspace.navigate.index":

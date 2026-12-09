@@ -173,7 +173,7 @@ export const SHORTCUT_HELP_ROW_ORDER: Record<ShortcutSectionId, readonly string[
   "tabs-panes": [
     "workspace-tab-new",
     "workspace-tab-target-agent",
-    "workspace-terminal-new",
+    "workspace-tab-reopen",
     "workspace-tab-target-browser",
     "workspace-tab-target-changes",
     "workspace-tab-target-files",
@@ -181,6 +181,8 @@ export const SHORTCUT_HELP_ROW_ORDER: Record<ShortcutSectionId, readonly string[
     "workspace-tab-jump-index",
     "workspace-tab-prev",
     "workspace-tab-next",
+    "workspace-tab-cycle-next",
+    "workspace-tab-cycle-prev",
     "workspace-pane-split-right",
     "workspace-pane-split-down",
     "workspace-pane-focus-left",
@@ -220,6 +222,8 @@ const SHORTCUT_HELP_LABEL_KEYS: Record<string, string> = {
   "workspace-prev": "settings.shortcuts.help.previousWorkspace",
   "workspace-next": "settings.shortcuts.help.nextWorkspace",
   "workspace-tab-prev": "settings.shortcuts.help.previousTab",
+  "workspace-tab-cycle-next": "settings.shortcuts.help.nextTab",
+  "workspace-tab-cycle-prev": "settings.shortcuts.help.previousTab",
   "workspace-tab-next": "settings.shortcuts.help.nextTab",
   "workspace-pane-split-right": "settings.shortcuts.help.splitPaneRight",
   "workspace-pane-split-down": "settings.shortcuts.help.splitPaneDown",
@@ -232,7 +236,7 @@ const SHORTCUT_HELP_LABEL_KEYS: Record<string, string> = {
   "workspace-pane-move-tab-up": "settings.shortcuts.help.moveTabUp",
   "workspace-pane-move-tab-down": "settings.shortcuts.help.moveTabDown",
   "workspace-pane-close": "settings.shortcuts.help.closePane",
-  "workspace-terminal-new": "settings.shortcuts.help.newTerminal",
+  "workspace-tab-reopen": "settings.shortcuts.help.reopenTab",
   "search-files": "settings.shortcuts.help.searchFiles",
   "toggle-command-center": "settings.shortcuts.help.toggleCommandCenter",
   "show-shortcuts": "settings.shortcuts.help.showKeyboardShortcuts",
@@ -688,6 +692,23 @@ const SHORTCUT_BINDINGS: readonly ShortcutBinding[] = [
     },
   },
 
+  // Ctrl+Tab cycles tabs even while a terminal or embedded browser owns focus.
+  {
+    id: "workspace-tab-cycle-forward",
+    action: "workspace.tab.cycle",
+    combo: "Ctrl+Tab",
+    when: { commandCenter: false },
+    payload: { type: "delta", delta: 1 },
+    help: { id: "workspace-tab-cycle-next", section: "tabs-panes", label: "Cycle to next tab" },
+  },
+  {
+    id: "workspace-tab-cycle-backward",
+    action: "workspace.tab.cycle",
+    combo: "Ctrl+Shift+Tab",
+    when: { commandCenter: false },
+    payload: { type: "delta", delta: -1 },
+    help: { id: "workspace-tab-cycle-prev", section: "tabs-panes", label: "Cycle to previous tab" },
+  },
   // --- Tab relative navigation ---
   {
     id: "workspace-tab-navigate-relative-alt-shift-left",
@@ -836,27 +857,28 @@ const SHORTCUT_BINDINGS: readonly ShortcutBinding[] = [
       label: "Close pane",
     },
   },
-  // --- New terminal ---
+  // --- Reopen closed tab ---
+  // Keep the former terminal binding ids so saved keyboard overrides survive.
   {
     id: "workspace-terminal-new-cmd-shift-t-mac",
-    action: "workspace.terminal.new",
+    action: "workspace.tab.reopen",
     combo: "Cmd+Shift+T",
     when: { mac: true, commandCenter: false },
     help: {
-      id: "workspace-terminal-new",
+      id: "workspace-tab-reopen",
       section: "tabs-panes",
-      label: "New terminal",
+      label: "Reopen closed tab",
     },
   },
   {
     id: "workspace-terminal-new-ctrl-shift-t-non-mac",
-    action: "workspace.terminal.new",
+    action: "workspace.tab.reopen",
     combo: "Ctrl+Shift+T",
     when: { mac: false, commandCenter: false, terminal: false },
     help: {
-      id: "workspace-terminal-new",
+      id: "workspace-tab-reopen",
       section: "tabs-panes",
-      label: "New terminal",
+      label: "Reopen closed tab",
     },
   },
 
