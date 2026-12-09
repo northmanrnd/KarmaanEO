@@ -1,7 +1,5 @@
 # KarmaanEO 0.4.0
 
-# KarmaanEO 0.4.0
-
 Recover closed tabs, navigate faster with the keyboard, and organize work across workspaces.
 
 ## Changes
