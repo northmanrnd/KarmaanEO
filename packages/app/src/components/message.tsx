@@ -1,3 +1,5 @@
+import { UserMessagePinAction } from "@/agent-stream/message-pins/button";
+import type { StreamItem } from "@/types/stream";
 import { restoreMessageAttachments } from "@/attachments/restored-message";
 import { MessagePreview, MessageSender } from "@/components/user-message";
 import { useStableEvent } from "@/hooks/use-stable-event";
@@ -92,6 +94,7 @@ export type { InlinePathTarget } from "@/assistant-file-links";
 export type { AssistantForkTarget };
 
 interface UserMessageProps {
+  pinItem?: StreamItem;
   sender?: AgentMessage["sender"];
   serverId?: string;
   agentId?: string;
@@ -388,9 +391,14 @@ function UserMessageImagePill({ image, onOpen, accessibilityLabel }: UserMessage
   );
 }
 
+function hasUserMessageActions(hasText: boolean, pinItem?: StreamItem): boolean {
+  return hasText || pinItem !== undefined;
+}
+
 const MESSAGE_TEXT_DATASET = { messageText: "true" };
 
 export const UserMessage = memo(function UserMessage({
+  pinItem,
   sender,
   serverId,
   agentId,
@@ -417,6 +425,7 @@ export const UserMessage = memo(function UserMessage({
   );
   const resolvedDisableOuterSpacing = useDisableOuterSpacing(disableOuterSpacing);
   const hasText = message.trim().length > 0;
+  const hasTrailingActions = hasUserMessageActions(hasText, pinItem);
   const hasImages = images.length > 0;
   const hasAttachments = attachments.length > 0;
   const showTrailingRow =
@@ -522,7 +531,7 @@ export const UserMessage = memo(function UserMessage({
             ) : null}
           </MessagePreview>
         </View>
-        {hasText ? (
+        {hasTrailingActions ? (
           <View
             style={trailingRowStyle}
             pointerEvents={showTrailingRow ? "auto" : "none"}
@@ -539,6 +548,7 @@ export const UserMessage = memo(function UserMessage({
                 onRewind={handleRewind}
               />
             ) : null}
+            <UserMessagePinAction item={pinItem} serverId={serverId} agentId={agentId} />
             <TurnCopyButton
               getContent={getMessageContent}
               containerStyle={userMessageStylesheet.copyButton}

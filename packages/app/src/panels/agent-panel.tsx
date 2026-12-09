@@ -1,3 +1,4 @@
+import { hasRightViewer } from "@/agent-stream/message-pins/layout";
 import { AgentBrowserPreview } from "@/desktop/browser/agent-preview";
 import { AgentContinuations } from "@/continuations/agent-continuations";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
@@ -1401,6 +1402,15 @@ const AgentStreamSection = memo(function AgentStreamSection({
   onOpenWorkspaceFile?: (request: WorkspaceFileOpenRequest) => void;
 }) {
   const isCompactFormFactor = useIsCompactFormFactor();
+  const pinPane = usePaneContext();
+  const pinWorkspaceKey = buildWorkspaceTabPersistenceKey({ serverId, workspaceId });
+  const pinRailObscured = useWorkspaceLayoutStore(
+    (state) =>
+      pinPane.host === "sheet" ||
+      (pinWorkspaceKey !== null &&
+        ((state.sheetsByWorkspace[pinWorkspaceKey]?.length ?? 0) > 0 ||
+          hasRightViewer(state.layoutByWorkspace[pinWorkspaceKey]?.root, pinPane.tabId))),
+  );
   const hasWorkspaceDiffStat = useWorkspaceHasDiffStat(serverId, workspaceId);
   const hasVisibleComposerTracks =
     hasActiveComposer && (hasVisibleAgentTracks || hasWorkspaceDiffStat);
@@ -1456,6 +1466,7 @@ const AgentStreamSection = memo(function AgentStreamSection({
   return (
     <AgentStreamView
       ref={streamViewRef}
+      pinRailObscured={pinRailObscured}
       agentId={agent.id}
       serverId={serverId}
       context={agent}

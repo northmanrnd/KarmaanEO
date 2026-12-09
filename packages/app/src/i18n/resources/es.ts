@@ -3,6 +3,7 @@ import { pluginSettings } from "./plugin-settings";
 
 export const es: TranslationResources = {
   continuations: en.continuations,
+  messagePins: en.messagePins,
   tabNavigation: en.tabNavigation,
   paneFind: {
     connectionFailure:

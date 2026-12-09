@@ -3,6 +3,7 @@ import { pluginSettings } from "./plugin-settings";
 
 export const zhCN: TranslationResources = {
   continuations: en.continuations,
+  messagePins: en.messagePins,
   tabNavigation: en.tabNavigation,
   paneFind: {
     connectionFailure: "无法搜索此聊天。请检查主机连接后重试。",
