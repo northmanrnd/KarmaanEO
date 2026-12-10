@@ -1556,7 +1556,9 @@ function ComposerContentImpl({
   }, [focusInput, onFocusInput]);
 
   const auditAgent = useSessionStore((state) => state.sessions[serverId]?.agents?.get(agentId));
+  const auditKeyboardScope = useComposerKeyboardScope();
   const audits = useAudits({
+    active: auditKeyboardScope.isActiveComposer,
     host: serverId,
     cwd,
     workspaceId: workspaceId ?? undefined,

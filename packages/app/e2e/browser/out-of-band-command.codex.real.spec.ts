@@ -27,3 +27,93 @@ test.describe("Codex out-of-band commands", () => {
     }
   });
 });
+
+import { writeFile } from "node:fs/promises";
+import { seedWorkspace } from "../support/helpers/seed-client";
+import { openAgentRoute } from "../support/helpers/mock-agent";
+import { installLocalDesktopHost } from "../support/helpers/local-desktop-host";
+
+test("inline audit mini chat preserves the parent draft without opening a tab", async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(300_000);
+  test.skip(process.env.E2E_DESKTOP_RUNTIME !== "1", "The inline editor uses the Electron bundle.");
+  const workspace = await seedWorkspace({ repoPrefix: "audit-mini-chat-" });
+  try {
+    await writeFile(
+      path.join(workspace.repoPath, "deployment-fixture.txt"),
+      "Synthetic service: image builds run in CI. Deployment registration is manual on staging. Production deployment is not verified. The exact historical command was not recorded.\n",
+    );
+    const parent = await workspace.client.createAgent({
+      provider: "codex",
+      cwd: workspace.repoPath,
+      workspaceId: workspace.workspaceId,
+      title: "Deployment planning",
+    });
+    await installLocalDesktopHost(page, workspace.repoPath);
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await openAgentRoute(page, { workspaceId: workspace.workspaceId, agentId: parent.id });
+    const composer = page.getByTestId("composer-input").filter({ visible: true }).first();
+    await expect(composer).toBeVisible({ timeout: 60000 });
+    await composer.fill("Plan the deployment using this evidence: /audit");
+    await composer.press("Enter");
+    const scope = page.getByTestId("audit-scope-form");
+    await expect(scope).toBeVisible();
+    await scope
+      .getByRole("textbox", { name: "What should this audit answer?", exact: true })
+      .fill("How is the service deployed?");
+    await scope
+      .getByRole("textbox", { name: "Sources and boundaries", exact: true })
+      .fill(
+        "Read only deployment-fixture.txt in this directory. Do not inspect other files or use the network.",
+      );
+    await scope
+      .getByRole("textbox", { name: "Exclude", exact: true })
+      .fill("Do not change files, deploy, or send messages.");
+    if (process.env.E2E_RECORD_VIDEO === "1") await page.waitForTimeout(1200);
+    await scope.getByRole("button", { name: "Run audit", exact: true }).click();
+    await expect(scope).toHaveCount(0);
+    const pill = page.locator('[data-testid^="audit-pill-"]').filter({ visible: true });
+    await expect(pill).toHaveCount(1);
+    await page.keyboard.type(" Then outline the remaining work.", { delay: 50 });
+    await expect(composer).toContainText("Then outline the remaining work.");
+    await expect(pill).toHaveAccessibleName(/complete|partial/, { timeout: 180000 });
+    await pill.click();
+    const popover = page.getByTestId("audit-popover");
+    await expect(popover).toBeVisible();
+    await expect(popover.getByTestId("user-message")).toHaveCount(1);
+    await expect(popover).toContainText(/staging/i);
+    const close = popover.getByRole("button", { name: "Close audit", exact: true });
+    const panelBox = await popover.boundingBox();
+    const closeBox = await close.boundingBox();
+    expect(closeBox!.x).toBeGreaterThan(panelBox!.x + panelBox!.width - 80);
+    const followup = popover.getByPlaceholder("Follow up in this audit…");
+    await followup.fill("What remains unknown about production? Keep the answer concise.");
+    await popover.getByRole("button", { name: "Send audit follow-up", exact: true }).click();
+    await expect(popover.getByTestId("user-message")).toHaveCount(2);
+    await expect(pill).toHaveAccessibleName(/complete|partial/, { timeout: 180000 });
+    await expect(popover).toContainText(/production/i);
+    await page.screenshot({ path: testInfo.outputPath("audit-mini-chat.png") });
+    if (process.env.E2E_RECORD_VIDEO === "1") await page.waitForTimeout(2500);
+    await followup.fill("Keep this follow-up for later");
+    await close.click();
+    await expect(popover).toHaveCount(0);
+    await expect(composer).toContainText("Then outline the remaining work.");
+    await pill.click();
+    await expect(popover.getByPlaceholder("Follow up in this audit…")).toHaveValue(
+      "Keep this follow-up for later",
+    );
+    await page.keyboard.press("Escape");
+    await expect(popover).toHaveCount(0);
+    await expect(
+      page.getByTestId(`workspace-tab-agent_${parent.id}`).filter({ visible: true }),
+    ).toBeVisible();
+    await expect(
+      page.locator('[data-testid^="workspace-tab-agent_"]').filter({ visible: true }),
+    ).toHaveCount(1);
+    await expect(composer).toBeFocused();
+    if (process.env.E2E_RECORD_VIDEO === "1") await page.waitForTimeout(1500);
+  } finally {
+    await workspace.cleanup();
+  }
+});

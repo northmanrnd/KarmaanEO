@@ -16,11 +16,13 @@ import {
   type AuditScope,
 } from "./model";
 import type { AuditEditorActions } from "./context";
+import type { Rect } from "@/components/ui/anchor";
+import { AuditPopover } from "./popover";
 
 type Panel =
   | { kind: "closed" }
-  | { kind: "scope"; insert: (record: AuditRecord) => void }
-  | { kind: "result"; id: string };
+  | { kind: "scope"; anchor: Rect; insert: (record: AuditRecord) => void }
+  | { kind: "result"; anchor: Rect; id: string };
 export function useAudits(input: {
   host: string;
   cwd: string;
@@ -30,6 +32,7 @@ export function useAudits(input: {
   client: DaemonClient | null;
   focus: () => void;
   reportError: (message: string) => void;
+  active: boolean;
 }) {
   const model = useMemo(() => getAuditModel(input.host), [input.host]);
   const state = useSyncExternalStore(model.subscribe, model.getSnapshot);
@@ -38,6 +41,9 @@ export function useAudits(input: {
     [input.client],
   );
   const [panel, setPanel] = useState<Panel>({ kind: "closed" });
+  useEffect(() => {
+    if (!input.active) setPanel({ kind: "closed" });
+  }, [input.active, input.host]);
   const enabled =
     getIsElectron() && Boolean(input.provider && input.client?.supportsBackgroundWorkspaces());
   useEffect(() => {
@@ -85,16 +91,16 @@ export function useAudits(input: {
   const actions: AuditEditorActions = {
     model,
     enabled: enabled && state.loaded && !state.error,
-    openScope: (insert) => {
+    openScope: (insert, anchor) => {
       if (!enabled || !state.loaded || state.error) {
         input.reportError(
           state.error ?? "Connect an updated host and select a provider to run an audit.",
         );
         return;
       }
-      setPanel({ kind: "scope", insert });
+      setPanel({ kind: "scope", insert, anchor });
     },
-    openResult: (id) => setPanel({ kind: "result", id }),
+    openResult: (id, anchor) => setPanel({ kind: "result", id, anchor }),
   };
   const record = panel.kind === "result" ? state.records[panel.id] : null;
   let content = null;
@@ -116,7 +122,16 @@ export function useAudits(input: {
     if (!input.client) throw new Error("Connect the audit’s host before sending.");
     return resolveAuditPrompt({ text, host: input.host, model, client: input.client });
   }
-  return { actions, panel: content, resolve };
+  return {
+    actions,
+    panel:
+      panel.kind !== "closed" && input.active ? (
+        <AuditPopover anchor={panel.anchor} onClose={close}>
+          {content}
+        </AuditPopover>
+      ) : null,
+    resolve,
+  };
 }
 
 function BoundResultPanel({
@@ -142,6 +157,12 @@ function BoundResultPanel({
   );
   const refresh = useCallback(() => model.watch(record.id, runner), [model, record.id, runner]);
   const stop = useCallback(() => model.stop(record.id, runner), [model, record.id, runner]);
+  const draft = useCallback(
+    (text: string) => {
+      void model.setFollowupDraft(record.id, text).catch(() => {});
+    },
+    [model, record.id],
+  );
   const permissionQuery = useFetchQuery({
     dataShape: "value",
     staleTimeMs: 1000,
@@ -171,6 +192,7 @@ function BoundResultPanel({
         onConfigure={configure}
         onRefresh={refresh}
         onStop={stop}
+        onDraftChange={draft}
       />
     </View>
   );

@@ -300,6 +300,7 @@ describe("audit prompt resolution", () => {
 
 import {
   AuditModel,
+  auditMessages,
   buildAuditPrompt,
   isAuditTrigger,
   parseAuditResult,
@@ -333,6 +334,42 @@ function readyAudit(id: string, content = "Verified answer with source."): Audit
   };
 }
 describe("audit lifecycle and expansion", () => {
+  it("retains a mini-chat draft and transcript across reopening and reports failed follow-ups", async () => {
+    let saved: AuditRecords = { a: readyAudit("a") };
+    const storage = {
+      read: async () => saved,
+      write: async (records: AuditRecords) => {
+        saved = structuredClone(records);
+      },
+    };
+    const model = new AuditModel(storage);
+    await model.load();
+    await model.setFollowupDraft("a", "What remains unknown?");
+    const restored = new AuditModel(storage);
+    await restored.load();
+    expect(restored.getSnapshot().records.a?.followupDraft).toBe("What remains unknown?");
+    const runner: AuditRunner = {
+      create: async () => {},
+      stop: async () => {},
+      wait: () => new Promise(() => {}),
+      followup: async () => {
+        throw new Error("Host disconnected");
+      },
+    };
+    await expect(restored.followup("a", "What remains unknown?", runner)).rejects.toThrow(
+      "Host disconnected",
+    );
+    expect(restored.getSnapshot().records.a?.followupDraft).toBe("What remains unknown?");
+    runner.followup = async () => {};
+    await restored.followup("a", "What remains unknown?", runner);
+    const current = restored.getSnapshot().records.a!;
+    expect(current.followupDraft).toBe("");
+    expect(auditMessages(current).map((message) => message.role)).toEqual([
+      "user",
+      "assistant",
+      "user",
+    ]);
+  });
   it("recognizes prose commands while leaving URLs and Markdown code alone", () => {
     expect(isAuditTrigger("Investigate this /audit")).toBe(true);
     for (const text of ["https://example.com/audit", "` /audit", "```ts\n/audit", "~~~\n/audit"])

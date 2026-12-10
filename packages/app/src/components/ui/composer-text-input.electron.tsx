@@ -25,6 +25,7 @@ import { Button } from "./button";
 import { StatusBadge } from "./status-badge";
 import { LoadingSpinner } from "./loading-spinner";
 import { useAuditEditor, type AuditEditorActions } from "@/composer/audits/context";
+import type { Rect } from "./anchor";
 import { auditToken, findAudits, isAuditTrigger, type AuditRecord } from "@/composer/audits/model";
 
 const refresh = StateEffect.define<null>();
@@ -35,10 +36,15 @@ function isProgrammatic(transaction: Transaction) {
 const SPINNER = <LoadingSpinner color="currentColor" />;
 class AuditWidget extends WidgetType {
   private root: Root | null = null;
+  private element: HTMLElement | null = null;
+  private openPanel = () => {
+    const rect = this.element?.getBoundingClientRect();
+    if (rect) this.open({ x: rect.left, y: rect.top, width: rect.width, height: rect.height });
+  };
   constructor(
     private record: AuditRecord | undefined,
     private id: string,
-    private open: () => void,
+    private open: (anchor: Rect) => void,
   ) {
     super();
   }
@@ -47,6 +53,7 @@ class AuditWidget extends WidgetType {
   }
   toDOM() {
     const element = document.createElement("span");
+    this.element = element;
     element.style.display = "inline-flex";
     element.style.verticalAlign = "middle";
     element.contentEditable = "false";
@@ -65,7 +72,7 @@ class AuditWidget extends WidgetType {
           variant="ghost"
           size="xs"
           accessibilityLabel={label}
-          onPress={this.open}
+          onPress={this.openPanel}
           testID={`audit-pill-${this.id}`}
         >
           <StatusBadge size="xs" label={label} leading={leading} />
@@ -77,6 +84,7 @@ class AuditWidget extends WidgetType {
   destroy() {
     const root = this.root;
     this.root = null;
+    this.element = null;
     queueMicrotask(() => root?.unmount());
   }
   ignoreEvent() {
@@ -111,7 +119,9 @@ function makePills(actions: () => AuditEditorActions) {
     const records = actions().model.getSnapshot().records;
     const ranges = findAudits(view.state.doc.toString()).map((token) =>
       Decoration.replace({
-        widget: new AuditWidget(records[token.id], token.id, () => actions().openResult(token.id)),
+        widget: new AuditWidget(records[token.id], token.id, (anchor) =>
+          actions().openResult(token.id, anchor),
+        ),
       }).range(token.from, token.to),
     );
     return Decoration.set(ranges);
@@ -260,20 +270,30 @@ const AuditTextInput = forwardRef<
                 ) {
                   event.preventDefault();
                   insertion.current = { from: selection.head - 6, to: selection.head };
-                  latest.current.audit.openScope((record) => {
-                    const range = insertion.current;
-                    if (!range) throw new Error("Run /audit again to choose an insertion point.");
-                    const from = range.from;
-                    if (current.state.doc.sliceString(range.from, range.to) !== "/audit")
-                      throw new Error("The audit insertion point changed. Run /audit again.");
-                    insertion.current = null;
-                    const token = auditToken(record.id);
-                    current.dispatch({
-                      changes: { from, to: from + 6, insert: `${token} ` },
-                      selection: { anchor: from + token.length + 1 },
-                    });
-                    current.focus();
-                  });
+                  const rect = current.coordsAtPos(selection.head);
+                  if (!rect) return true;
+                  latest.current.audit.openScope(
+                    (record) => {
+                      const range = insertion.current;
+                      if (!range) throw new Error("Run /audit again to choose an insertion point.");
+                      const from = range.from;
+                      if (current.state.doc.sliceString(range.from, range.to) !== "/audit")
+                        throw new Error("The audit insertion point changed. Run /audit again.");
+                      insertion.current = null;
+                      const token = auditToken(record.id);
+                      current.dispatch({
+                        changes: { from, to: from + 6, insert: `${token} ` },
+                        selection: { anchor: from + token.length + 1 },
+                      });
+                      current.focus();
+                    },
+                    {
+                      x: rect.left,
+                      y: rect.top,
+                      width: rect.right - rect.left,
+                      height: rect.bottom - rect.top,
+                    },
+                  );
                   return true;
                 }
                 if (native.current)
@@ -352,6 +372,10 @@ const AuditTextInput = forwardRef<
     [],
   );
   const style = RNStyleSheet.flatten(props.style);
+  const containerStyle = useMemo(() => {
+    const { cursor: _cursor, ...layout } = style ?? {};
+    return layout;
+  }, [style]);
   const domStyle = useMemo(
     () => ({
       color: typeof style?.color === "string" ? style.color : undefined,
@@ -362,7 +386,7 @@ const AuditTextInput = forwardRef<
     [style?.color, style?.fontFamily, style?.fontSize],
   );
   return (
-    <View ref={native} style={props.style}>
+    <View ref={native} style={containerStyle}>
       <div ref={host} style={domStyle} />
     </View>
   );

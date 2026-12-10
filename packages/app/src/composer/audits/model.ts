@@ -13,6 +13,15 @@ export const AuditResultSchema = z.object({
   fullContext: z.string().min(1),
 });
 export type AuditResult = z.infer<typeof AuditResultSchema>;
+const AuditChatMessageSchema = z.discriminatedUnion("role", [
+  z.object({ role: z.literal("user"), id: z.string(), text: z.string(), at: z.string() }),
+  z.object({
+    role: z.literal("assistant"),
+    id: z.string(),
+    result: AuditResultSchema,
+    at: z.string(),
+  }),
+]);
 export const AuditRecordSchema = z.object({
   id: z.string(),
   host: z.string(),
@@ -28,11 +37,31 @@ export const AuditRecordSchema = z.object({
   error: z.string().nullable(),
   includePartial: z.boolean(),
   createdAt: z.string(),
+  messages: z.array(AuditChatMessageSchema).optional(),
+  followupDraft: z.string().optional(),
 });
 export type AuditRecord = z.infer<typeof AuditRecordSchema>;
 export type AuditMode = AuditRecord["mode"];
 export const AuditRecordsSchema = z.record(z.string(), AuditRecordSchema);
 export type AuditRecords = z.infer<typeof AuditRecordsSchema>;
+
+export function auditMessages(record: AuditRecord): z.infer<typeof AuditChatMessageSchema>[] {
+  return (
+    record.messages ?? [
+      { role: "user", id: "scope", text: record.scope.question, at: record.createdAt },
+      ...(record.result
+        ? [
+            {
+              role: "assistant" as const,
+              id: `result-${record.generation}`,
+              result: record.result,
+              at: record.createdAt,
+            },
+          ]
+        : []),
+    ]
+  );
+}
 
 export interface AuditToken {
   id: string;
@@ -216,6 +245,10 @@ export class AuditModel {
     if (!record) throw new Error("Audit not found.");
     await this.save({ ...record, mode, includePartial });
   }
+  async setFollowupDraft(id: string, text: string) {
+    const record = this.state.records[id];
+    if (record) await this.save({ ...record, followupDraft: text });
+  }
   async watch(id: string, runner: AuditRunner) {
     const record = this.state.records[id];
     if (!record) return;
@@ -237,7 +270,15 @@ export class AuditModel {
       if (result.status !== "idle" || !result.lastMessage)
         throw new Error(result.error ?? "Audit returned no result.");
       const parsed = parseAuditResult(result.lastMessage);
-      await this.save({ ...current, result: parsed, status: "ready", error: null });
+      const messageId = `result-${generation}`;
+      const messages = auditMessages(current).filter((message) => message.id !== messageId);
+      messages.push({
+        role: "assistant",
+        id: messageId,
+        result: parsed,
+        at: new Date().toISOString(),
+      });
+      await this.save({ ...current, messages, result: parsed, status: "ready", error: null });
     } catch (error) {
       const current = this.state.records[id];
       if (current?.generation === generation)
@@ -268,9 +309,18 @@ export class AuditModel {
         id,
         `${text}\nReturn the updated complete audit as JSON with coverage, references, and fullContext, preserving evidence and scope qualifications.`,
       );
+      await this.save({
+        ...this.state.records[id]!,
+        followupDraft: "",
+        messages: [
+          ...auditMessages(record),
+          { role: "user", id: `followup-${next.generation}`, text, at: new Date().toISOString() },
+        ],
+      });
       void this.watch(id, runner);
     } catch (error) {
       await this.save({ ...next, status: "error", error: String(error) });
+      throw error;
     }
   }
   async stop(id: string, runner: AuditRunner) {

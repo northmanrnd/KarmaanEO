@@ -1,11 +1,20 @@
-import type { EditingTextInputHandle } from "@/components/ui/text-input";
-import { useCallback, useRef, useState, useSyncExternalStore } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { AgentStreamView } from "@/agent-stream/view";
+import { MessageInput, type MessageInputRef } from "@/composer/input/input";
+import { ComposerEditingSession } from "@/composer/editing-session";
+import type { TextReplacement, MessagePayload } from "@/composer/types";
+import type { StreamItem } from "@/types/stream";
+import type { PendingPermission } from "@/types/shared";
+import type { AgentScreenAgent } from "@/hooks/use-agent-screen-state-machine";
+import type { TurnPresentation } from "@/timeline/turn-liveness";
+import { AuditEditorContext } from "./context";
+import { auditMessages } from "./model";
+import { X } from "lucide-react-native";
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Text, View, useWindowDimensions } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import { MarkdownRenderer } from "@/components/markdown/renderer";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { openAuditForm } from "./form";
 import type { AuditMode, AuditRecord, AuditScope } from "./model";
@@ -30,7 +39,16 @@ export function AuditScopeForm(props: {
   const run = useCallback(() => props.onRun(state.scope), [props, state.scope]);
   return (
     <View style={styles.panel} testID="audit-scope-form">
-      <Text style={styles.text}>Audit · {props.provider}</Text>
+      <View style={styles.header}>
+        <Text style={styles.title}>Audit · {props.provider}</Text>
+        <Button
+          variant="ghost"
+          size="xs"
+          leftIcon={X}
+          accessibilityLabel="Close audit"
+          onPress={props.onClose}
+        />
+      </View>
       {FIELDS.map((field) => (
         <ScopeField key={field.key} field={field} model={model} />
       ))}
@@ -72,9 +90,21 @@ export function AuditResultPanel(props: {
   onConfigure: (mode: AuditMode, includePartial: boolean) => Promise<void>;
   onRefresh: () => Promise<void>;
   onStop: () => Promise<void>;
+  onDraftChange?: (text: string) => void;
 }) {
-  const [question, setQuestion] = useState("");
-  const followupInput = useRef<EditingTextInputHandle>(null);
+  const [question, setQuestion] = useState(props.record.followupDraft ?? "");
+  const [editingSession] = useState(() => new ComposerEditingSession());
+  const [textReplacement] = useState<TextReplacement>(() => ({
+    kind: "initial",
+    key: props.record.id,
+    text: props.record.followupDraft ?? "",
+  }));
+  const followupInput = useRef<MessageInputRef>(null);
+  const { height } = useWindowDimensions();
+  const frameStyle = useMemo(
+    () => [styles.panel, { height: Math.min(560, height - 64) }],
+    [height],
+  );
   const [operation, setOperation] = useState<{ pending: boolean; error: string | null }>({
     pending: false,
     error: null,
@@ -100,101 +130,151 @@ export function AuditResultPanel(props: {
   const refresh = useCallback(() => void run(props.onRefresh), [props.onRefresh, run]);
   const stop = useCallback(() => void run(props.onStop), [props.onStop, run]);
   const followup = useCallback(
-    () =>
+    (payload: MessagePayload) =>
       void run(async () => {
-        await props.onFollowup(question);
+        await props.onFollowup(payload.text);
+        props.onDraftChange?.("");
         setQuestion("");
         followupInput.current?.replaceText("");
       }),
-    [props, question, run],
+    [props, run],
   );
   const running =
     record.status === "starting" || record.status === "running" || record.status === "permission";
+  const changeDraft = useCallback(
+    (text: string) => {
+      setQuestion(text);
+      props.onDraftChange?.(text);
+    },
+    [props],
+  );
+  const items = useMemo<StreamItem[]>(
+    () =>
+      auditMessages(record).map((message) => ({
+        kind: message.role === "user" ? "user_message" : "assistant_message",
+        id: `${record.id}:${message.id}`,
+        timestamp: new Date(message.at),
+        text: message.role === "user" ? message.text : message.result[record.mode],
+      })),
+    [record],
+  );
+  const context = useMemo<AgentScreenAgent>(
+    () => ({
+      serverId: record.host,
+      id: record.id,
+      cwd: record.cwd,
+      status: running ? "running" : "idle",
+    }),
+    [record.host, record.id, record.cwd, running],
+  );
+  const turn = useMemo<TurnPresentation>(
+    () => ({ isActive: running, isCancelling: false, startedAt: null, turnId: null }),
+    [running],
+  );
   return (
-    <View style={styles.panel} testID="audit-result-panel">
-      <View style={styles.actions}>
-        <Text style={styles.text}>{record.scope.question}</Text>
+    <View style={frameStyle} testID="audit-result-panel">
+      <View style={styles.header}>
+        <Text style={styles.title} numberOfLines={1}>
+          {record.scope.question}
+        </Text>
         <StatusBadge
           label={record.status === "ready" ? (record.result?.coverage ?? "ready") : record.status}
         />
-        <Button size="xs" onPress={props.onClose}>
-          Close
-        </Button>
-      </View>
-      <Text style={styles.text}>
-        {[
-          record.scope.context,
-          record.scope.sources,
-          record.scope.exclusions && `Exclusions: ${record.scope.exclusions}`,
-        ]
-          .filter(Boolean)
-          .join("\n")}
-      </Text>
-      <SegmentedControl size="sm" options={MODES} value={record.mode} onValueChange={changeMode} />
-      <ScrollView style={styles.result}>
-        {record.result ? (
-          <MarkdownRenderer text={record.result[record.mode]} compact />
-        ) : (
-          <Text style={styles.text}>
-            {record.status === "permission"
-              ? "This audit needs permission. Respond through the host’s existing permission request, then check status."
-              : "The audit runs independently. You can keep writing."}
-          </Text>
-        )}
-        {record.error ? (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {record.error}
-          </Text>
-        ) : null}
-        {operation.error ? (
-          <Text accessibilityRole="alert" style={styles.error}>
-            {operation.error}
-          </Text>
-        ) : null}
-      </ScrollView>
-      {record.result && record.result.coverage !== "complete" ? (
-        <Button size="sm" disabled={operation.pending} onPress={togglePartial}>
-          {record.includePartial ? "Exclude partial result" : "Include partial result with gaps"}
-        </Button>
-      ) : null}
-      <Field label="Follow up within this audit">
-        <FormTextInput
-          ref={followupInput}
-          size="sm"
-          multiline
-          initialValue=""
-          onChangeText={setQuestion}
-          accessibilityLabel="Audit follow-up"
+        <Button
+          variant="ghost"
+          size="xs"
+          leftIcon={X}
+          accessibilityLabel="Close audit"
+          onPress={props.onClose}
         />
-      </Field>
+      </View>
       <View style={styles.actions}>
-        <Button size="sm" disabled={operation.pending} onPress={refresh}>
+        <SegmentedControl
+          size="xs"
+          options={MODES}
+          value={record.mode}
+          onValueChange={changeMode}
+        />
+        {record.result && record.result.coverage !== "complete" ? (
+          <Button size="xs" variant="ghost" disabled={operation.pending} onPress={togglePartial}>
+            {record.includePartial ? "Exclude partial result" : "Include partial result"}
+          </Button>
+        ) : null}
+      </View>
+      <View style={styles.transcript}>
+        <AgentStreamView
+          agentId={record.id}
+          serverId={record.host}
+          context={context}
+          streamItems={items}
+          streamHead={EMPTY_ITEMS}
+          pendingPermissions={EMPTY_PERMISSIONS}
+          turnPresentation={turn}
+          readOnly
+          pinRailObscured
+        />
+      </View>
+      {record.error || operation.error ? (
+        <Text accessibilityRole="alert" style={styles.error}>
+          {operation.error ?? record.error}
+        </Text>
+      ) : null}
+      {record.status === "error" || record.status === "interrupted" ? (
+        <Button size="xs" disabled={operation.pending} onPress={refresh}>
           Check status
         </Button>
-        {running ? (
-          <Button size="sm" disabled={operation.pending} onPress={stop}>
+      ) : null}
+      {running ? (
+        <View style={styles.actions}>
+          <Text style={styles.text}>
+            {record.status === "permission" ? "Permission needed" : "Auditing…"}
+          </Text>
+          <Button size="xs" variant="ghost" disabled={operation.pending} onPress={stop}>
             Stop audit
           </Button>
-        ) : (
-          <Button size="sm" disabled={operation.pending || !question.trim()} onPress={followup}>
-            Send follow-up
-          </Button>
-        )}
-      </View>
+        </View>
+      ) : null}
+      <AuditEditorContext.Provider value={null}>
+        <MessageInput
+          ref={followupInput}
+          editingSession={editingSession}
+          inputMode="audit"
+          value={question}
+          onChangeText={changeDraft}
+          textReplacement={textReplacement}
+          onSubmit={followup}
+          attachments={EMPTY_ATTACHMENTS}
+          attachmentMenuItems={EMPTY_MENU_ITEMS}
+          cwd={record.cwd}
+          client={null}
+          defaultSendBehavior="steer"
+          sendShortcut="enter"
+          placeholder="Follow up in this audit…"
+          submitButtonAccessibilityLabel="Send audit follow-up"
+          isSubmitDisabled={running || operation.pending}
+          disabled={operation.pending}
+          preserveHeightOnSubmit
+        />
+      </AuditEditorContext.Provider>
     </View>
   );
 }
+const EMPTY_ITEMS: StreamItem[] = [];
+const EMPTY_PERMISSIONS = new Map<string, PendingPermission>();
+const EMPTY_ATTACHMENTS: import("@/attachments/types").ComposerAttachment[] = [];
+const EMPTY_MENU_ITEMS: import("@/composer/input/input").AttachmentMenuItem[] = [];
+
 const styles = StyleSheet.create((theme) => ({
   panel: {
     gap: theme.spacing[2],
     padding: theme.spacing[3],
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.borderRadius.md,
+    minHeight: 0,
     backgroundColor: theme.colors.surface2,
   },
+  header: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  title: { flex: 1, minWidth: 0, color: theme.colors.foreground, fontSize: theme.fontSize.sm },
+  transcript: { flex: 1, minHeight: 0 },
   actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
   text: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
   error: { color: theme.colors.statusDanger, fontSize: theme.fontSize.sm },
-  result: { maxHeight: 320 },
 }));
