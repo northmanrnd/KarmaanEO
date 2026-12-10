@@ -5,7 +5,7 @@ import { PermissionRequestCard } from "@/agent-stream/view";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { getIsElectron } from "@/constants/platform";
-import { AuditResultPanel, AuditScopeForm } from "./panel";
+import { AuditResultPanel, AuditPromptPanel } from "./panel";
 import { getAuditModel, resolveAuditPrompt } from "./runtime";
 import {
   findAudits,
@@ -13,7 +13,6 @@ import {
   type AuditMode,
   type AuditRunner,
   type AuditRecord,
-  type AuditScope,
 } from "./model";
 import type { AuditEditorActions } from "./context";
 import type { Rect } from "@/components/ui/anchor";
@@ -53,13 +52,15 @@ export function useAudits(input: {
         void model.watch(record.id, runner);
     }
   }, [model, runner, state.loaded]);
+  const dismiss = useCallback(() => setPanel({ kind: "closed" }), []);
   const close = useCallback(() => {
-    setPanel({ kind: "closed" });
+    dismiss();
     input.focus();
-  }, [input]);
+  }, [dismiss, input]);
   const start = useCallback(
-    (scope: AuditScope) => {
+    (prompt: string) => {
       if (panel.kind !== "scope" || !input.provider || !runner) return;
+      if (!prompt.trim()) return;
       const record: AuditRecord = {
         id: crypto.randomUUID(),
         host: input.host,
@@ -67,7 +68,7 @@ export function useAudits(input: {
         cwd: input.cwd,
         provider: input.provider,
         model: input.model,
-        scope,
+        scope: { question: prompt.trim(), context: "", sources: "", exclusions: "" },
         mode: "references",
         status: "starting",
         generation: 0,
@@ -105,7 +106,7 @@ export function useAudits(input: {
   const record = panel.kind === "result" ? state.records[panel.id] : null;
   let content = null;
   if (panel.kind === "scope")
-    content = <AuditScopeForm provider={input.provider ?? ""} onRun={start} onClose={close} />;
+    content = <AuditPromptPanel cwd={input.cwd} onRun={start} onClose={close} />;
   if (record && runner)
     content = (
       <BoundResultPanel
@@ -124,6 +125,7 @@ export function useAudits(input: {
   }
   return {
     actions,
+    dismiss,
     panel:
       panel.kind !== "closed" && input.active ? (
         <AuditPopover anchor={panel.anchor} onClose={close}>

@@ -257,16 +257,16 @@ it("inserts an audit at the caret, keeps surrounding draft text, and restores it
   await act(async () =>
     root.render(
       <AuditEditorContext.Provider value={actions}>
-        <AuditTextInput ref={ref} initialValue="Before /audit" />
+        <AuditTextInput ref={ref} initialValue="Before " />
       </AuditEditorContext.Provider>,
     ),
   );
   try {
     act(() => {
-      ref.current?.setSelection({ start: 13, end: 13 });
+      ref.current?.setSelection({ start: 7, end: 7 });
       ref.current?.focus();
     });
-    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard("/audit");
     expect(insert).not.toBeNull();
     const record: AuditRecord = {
       id: "test-audit",

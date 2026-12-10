@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, useMemo } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useMemo, type RefObject } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { StyleSheet as RNStyleSheet, View, type NativeSyntheticEvent } from "react-native";
 import {
@@ -150,6 +150,37 @@ function makePills(actions: () => AuditEditorActions) {
   );
 }
 
+function isTypedInput(transaction: Transaction) {
+  return transaction.isUserEvent("input.type");
+}
+
+function openAuditAtCaret(
+  view: EditorView,
+  actions: AuditEditorActions,
+  insertion: RefObject<{ from: number; to: number } | null>,
+) {
+  const selection = view.state.selection.main;
+  if (!selection.empty || !isAuditTrigger(view.state.doc.sliceString(0, selection.head))) return;
+  const rect = view.coordsAtPos(selection.head);
+  if (!rect) return;
+  insertion.current = { from: selection.head - 6, to: selection.head };
+  actions.openScope(
+    (record) => {
+      const range = insertion.current;
+      if (!range || view.state.doc.sliceString(range.from, range.to) !== "/audit")
+        throw new Error("The audit insertion point changed. Type /audit again.");
+      insertion.current = null;
+      const token = auditToken(record.id);
+      view.dispatch({
+        changes: { from: range.from, to: range.to, insert: `${token} ` },
+        selection: { anchor: range.from + token.length + 1 },
+      });
+      view.focus();
+    },
+    { x: rect.left, y: rect.top, width: rect.right - rect.left, height: rect.bottom - rect.top },
+  );
+}
+
 const AuditTextInput = forwardRef<
   EditingTextInputHandle,
   EditingTextInputProps & { audit: AuditEditorActions }
@@ -164,6 +195,9 @@ const AuditTextInput = forwardRef<
   const insertion = useRef<{ from: number; to: number } | null>(null);
   useEffect(() => {
     if (!host.current) return;
+    const openTypedAudit = () => {
+      if (editor.current) openAuditAtCaret(editor.current, latest.current.audit, insertion);
+    };
     const view = new EditorView({
       parent: host.current,
       state: EditorState.create({
@@ -206,6 +240,13 @@ const AuditTextInput = forwardRef<
               !update.transactions.some(isProgrammatic)
             )
               latest.current.onChangeText?.(update.state.doc.toString());
+            if (
+              update.docChanged &&
+              !update.view.composing &&
+              update.transactions.some(isTypedInput)
+            ) {
+              queueMicrotask(openTypedAudit);
+            }
             if ((update.selectionSet || update.docChanged) && native.current) {
               const selection = update.state.selection.main;
               latest.current.onSelectionChange?.(
@@ -228,7 +269,11 @@ const AuditTextInput = forwardRef<
                   latest.current.onBlur?.(nativeEvent(event, { target: 0 }, native.current));
               },
               compositionend: () => {
-                queueMicrotask(() => latest.current.onChangeText?.(view.state.doc.toString()));
+                queueMicrotask(() => {
+                  if (editor.current !== view) return;
+                  latest.current.onChangeText?.(view.state.doc.toString());
+                  openAuditAtCaret(view, latest.current.audit, insertion);
+                });
               },
               copy: (event, current) => {
                 const selected = current.state.sliceDoc(
@@ -269,31 +314,7 @@ const AuditTextInput = forwardRef<
                   isAuditTrigger(before)
                 ) {
                   event.preventDefault();
-                  insertion.current = { from: selection.head - 6, to: selection.head };
-                  const rect = current.coordsAtPos(selection.head);
-                  if (!rect) return true;
-                  latest.current.audit.openScope(
-                    (record) => {
-                      const range = insertion.current;
-                      if (!range) throw new Error("Run /audit again to choose an insertion point.");
-                      const from = range.from;
-                      if (current.state.doc.sliceString(range.from, range.to) !== "/audit")
-                        throw new Error("The audit insertion point changed. Run /audit again.");
-                      insertion.current = null;
-                      const token = auditToken(record.id);
-                      current.dispatch({
-                        changes: { from, to: from + 6, insert: `${token} ` },
-                        selection: { anchor: from + token.length + 1 },
-                      });
-                      current.focus();
-                    },
-                    {
-                      x: rect.left,
-                      y: rect.top,
-                      width: rect.right - rect.left,
-                      height: rect.bottom - rect.top,
-                    },
-                  );
+                  openAuditAtCaret(current, latest.current.audit, insertion);
                   return true;
                 }
                 if (native.current)

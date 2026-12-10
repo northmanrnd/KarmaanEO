@@ -1570,6 +1570,7 @@ function ComposerContentImpl({
   });
 
   const resolveAudits = audits.resolve;
+  const dismissAudits = audits.dismiss;
 
   const submitMessage = useCallback(
     async (text: string, submitAttachments: ComposerAttachment[]) => {
@@ -1741,6 +1742,7 @@ function ComposerContentImpl({
         failedToSendMessage: t("composer.errors.failedToSend"),
       });
       setIsProcessing(false);
+      if (result === "submitted" || result === "queued") dismissAudits();
       completeSubmit({
         result,
         outgoingAttachments,
@@ -1748,6 +1750,7 @@ function ComposerContentImpl({
     },
     [
       resolveAudits,
+      dismissAudits,
       allowEmptySubmit,
       beginSubmit,
       clearDraft,
@@ -2049,6 +2052,7 @@ function ComposerContentImpl({
       void resolveAudits(payload.text)
         .then((resolved) => {
           queueMessage(resolved.text, [...outgoingAttachments, ...resolved.attachments]);
+          dismissAudits();
           return undefined;
         })
         .catch((error) => {
@@ -2060,6 +2064,7 @@ function ComposerContentImpl({
     [
       replaceUserInput,
       resolveAudits,
+      dismissAudits,
       attachments,
       buildOutgoingAttachments,
       pluginClientSlashCommands,

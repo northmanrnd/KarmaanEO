@@ -4,6 +4,6 @@
 
  Test Files  1 passed (1)
       Tests  8 passed (8)
-   Start at  19:02:32
-   Duration  1.79s (transform 0ms, setup 0ms, import 134ms, tests 214ms, environment 0ms)
+   Start at  19:12:47
+   Duration  2.37s (transform 0ms, setup 0ms, import 165ms, tests 233ms, environment 0ms)
 

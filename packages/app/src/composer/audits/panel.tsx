@@ -9,38 +9,42 @@ import type { TurnPresentation } from "@/timeline/turn-liveness";
 import { AuditEditorContext } from "./context";
 import { auditMessages } from "./model";
 import { X } from "lucide-react-native";
-import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
-import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { openAuditForm } from "./form";
-import type { AuditMode, AuditRecord, AuditScope } from "./model";
+import type { AuditMode, AuditRecord } from "./model";
 
 const MODES: { value: AuditMode; label: string }[] = [
   { value: "references", label: "References" },
   { value: "fullContext", label: "Full context" },
 ];
-const FIELDS: { key: keyof AuditScope; label: string }[] = [
-  { key: "question", label: "What should this audit answer?" },
-  { key: "context", label: "Context for this audit" },
-  { key: "sources", label: "Sources and boundaries" },
-  { key: "exclusions", label: "Exclude" },
-];
-export function AuditScopeForm(props: {
-  provider: string;
-  onRun: (scope: AuditScope) => void;
+const INITIAL_PROMPT: TextReplacement = { kind: "initial", key: "new-audit", text: "" };
+
+export function AuditPromptPanel(props: {
+  cwd: string;
+  onRun: (prompt: string) => void;
   onClose: () => void;
 }) {
-  const [model] = useState(openAuditForm);
-  const state = useSyncExternalStore(model.subscribe, model.getSnapshot);
-  const run = useCallback(() => props.onRun(state.scope), [props, state.scope]);
+  const [prompt, setPrompt] = useState("");
+  const [editingSession] = useState(() => new ComposerEditingSession());
+  const { height } = useWindowDimensions();
+  const frameStyle = useMemo(
+    () => [styles.panel, { height: Math.min(560, height - 64) }],
+    [height],
+  );
+  const run = useCallback(
+    (payload: MessagePayload) => {
+      if (payload.text.trim()) props.onRun(payload.text.trim());
+    },
+    [props],
+  );
   return (
-    <View style={styles.panel} testID="audit-scope-form">
+    <View style={frameStyle} testID="audit-prompt-panel">
       <View style={styles.header}>
-        <Text style={styles.title}>Audit · {props.provider}</Text>
+        <Text style={styles.title}>Audit</Text>
         <Button
           variant="ghost"
           size="xs"
@@ -49,38 +53,29 @@ export function AuditScopeForm(props: {
           onPress={props.onClose}
         />
       </View>
-      {FIELDS.map((field) => (
-        <ScopeField key={field.key} field={field} model={model} />
-      ))}
-      <View style={styles.actions}>
-        <Button size="sm" onPress={props.onClose}>
-          Cancel
-        </Button>
-        <Button size="sm" variant="default" disabled={!state.canSubmit} onPress={run}>
-          Run audit
-        </Button>
-      </View>
+      <View style={styles.transcript} />
+      <AuditEditorContext.Provider value={null}>
+        <MessageInput
+          editingSession={editingSession}
+          inputMode="audit"
+          value={prompt}
+          onChangeText={setPrompt}
+          textReplacement={INITIAL_PROMPT}
+          onSubmit={run}
+          attachments={EMPTY_ATTACHMENTS}
+          attachmentMenuItems={EMPTY_MENU_ITEMS}
+          cwd={props.cwd}
+          client={null}
+          defaultSendBehavior="steer"
+          sendShortcut="enter"
+          placeholder="Message audit…"
+          submitButtonAccessibilityLabel="Send audit prompt"
+          autoFocus
+          autoFocusKey="new-audit"
+          preserveHeightOnSubmit
+        />
+      </AuditEditorContext.Provider>
     </View>
-  );
-}
-function ScopeField({
-  field,
-  model,
-}: {
-  field: (typeof FIELDS)[number];
-  model: ReturnType<typeof openAuditForm>;
-}) {
-  const change = useCallback((value: string) => model.set(field.key, value), [model, field.key]);
-  return (
-    <Field label={field.label}>
-      <FormTextInput
-        size="sm"
-        multiline
-        accessibilityLabel={field.label}
-        initialValue=""
-        onChangeText={change}
-      />
-    </Field>
   );
 }
 export function AuditResultPanel(props: {

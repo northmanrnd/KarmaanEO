@@ -79,7 +79,7 @@ Ctrl commits the selection.
 
 ## Mid-prompt audits
 
-The [mid-prompt audit feature](mid-prompt-audits.md) adds `/audit` plus Enter in the Electron composer: scoped background agents, inline pills, review and follow-up, references/full-context modes, and file handoff for large results. It reuses the existing daemon agent and upload APIs.
+The [mid-prompt audit feature](mid-prompt-audits.md) adds `/audit` in the Electron composer, followed by a blank chat input that submits with Enter: scoped background agents, inline pills, review and follow-up, references/full-context modes, and file handoff for large results. It reuses the existing daemon agent and upload APIs.
 
 ## Message attachments and link preferences
 

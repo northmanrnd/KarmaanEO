@@ -1,21 +1,21 @@
-(node:21045) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:31587) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 [metro] Skipping web setup: EXPO_NO_WEB_SETUP is enabled.
 [metro] Using src/app as the root directory for Expo Router.
-[metro] Waiting on http://localhost:62915
+[metro] Waiting on http://localhost:64416
 [metro] Logs for your project will appear below.
-[metro] Web Bundled 1851ms packages/app/index.ts (5780 modules)
-[e2e] Metro warmed on port 62915
+[metro] Web Bundled 1920ms packages/app/index.ts (5779 modules)
+[e2e] Metro warmed on port 64416
 
 Running 1 test using 1 worker
 
-(node:21358) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:31675) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:21358) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
-(node:21358) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:31675) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:31675) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-[e2e] Worker 0 daemon started on port 62935, home: /var/folders/c2/pnsdxfms0jndy7866wky01zc0000gn/T/paseo-e2e-worker-0-MdWqSp
-[metro] Web Bundled 75ms packages/app/index.ts (1 module)
+[e2e] Worker 0 daemon started on port 64436, home: /var/folders/c2/pnsdxfms0jndy7866wky01zc0000gn/T/paseo-e2e-worker-0-xiUnki
+[metro] Web Bundled 96ms packages/app/index.ts (1 module)
 [metro] Web  INFO  %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
 [metro] Web  LOG  Running application "main" with appParams:
 [metro]  {"hydrate": undefined, "rootTag": "#root"} 
@@ -40,8 +40,8 @@ Running 1 test using 1 worker
 [metro] Web  WARN  props.pointerEvents is deprecated. Use style.pointerEvents
 [metro] Web  WARN  [DesktopUpdater] Silent update check failed Unexpected response while checking desktop updates.
 [metro] Web  WARN  Animated: `useNativeDriver` is not supported because the native animated module is missing. Falling back to JS-based animation. To resolve this, add `RCTAnimation` module to this app, or remove `useNativeDriver`. Make sure to run `bundle exec pod install` first. Read more about autolinking: https://github.com/react-native-community/cli/blob/master/docs/autolinking.md
-[metro] Web Bundled 25ms packages/app/src/desktop/attachments/desktop-attachment-store.ts (1 module)
-[metro] Web Bundled 27ms packages/app/src/desktop/attachments/desktop-attachment-bridge.ts (1 module)
+[metro] Web Bundled 56ms packages/app/src/desktop/attachments/desktop-attachment-store.ts (1 module)
+[metro] Web Bundled 42ms packages/app/src/desktop/attachments/desktop-attachment-bridge.ts (1 module)
 [metro] Web  WARN  [DesktopIdle] Invalid system idle time null
 [metro] Web  WARN  [DesktopWindow] Chrome bridge unavailable; window controls may overlap UI
 [metro] Web  WARN  [DesktopIdle] Invalid system idle time null
@@ -50,8 +50,8 @@ Running 1 test using 1 worker
 [metro] Web  WARN  [DesktopIdle] Invalid system idle time null
 [metro] Web  WARN  [DesktopIdle] Invalid system idle time null
 [metro] Web  WARN  [DesktopIdle] Invalid system idle time null
-  ✓  1 [real-provider] › e2e/browser/out-of-band-command.codex.real.spec.ts:36:5 › inline audit mini chat preserves the parent draft without opening a tab (41.7s)
+  ✓  1 [real-provider] › e2e/browser/out-of-band-command.codex.real.spec.ts:36:5 › inline audit mini chat preserves the parent draft without opening a tab (42.3s)
 [e2e] Worker 0 daemon stopped
 [e2e] Metro stopped
 
-  1 passed (57.0s)
+  1 passed (56.2s)

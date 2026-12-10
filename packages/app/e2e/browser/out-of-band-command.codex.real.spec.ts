@@ -55,27 +55,30 @@ test("inline audit mini chat preserves the parent draft without opening a tab", 
     await openAgentRoute(page, { workspaceId: workspace.workspaceId, agentId: parent.id });
     const composer = page.getByTestId("composer-input").filter({ visible: true }).first();
     await expect(composer).toBeVisible({ timeout: 60000 });
-    await composer.fill("Plan the deployment using this evidence: /audit");
-    await composer.press("Enter");
-    const scope = page.getByTestId("audit-scope-form");
-    await expect(scope).toBeVisible();
-    await scope
-      .getByRole("textbox", { name: "What should this audit answer?", exact: true })
-      .fill("How is the service deployed?");
-    await scope
-      .getByRole("textbox", { name: "Sources and boundaries", exact: true })
-      .fill(
-        "Read only deployment-fixture.txt in this directory. Do not inspect other files or use the network.",
-      );
-    await scope
-      .getByRole("textbox", { name: "Exclude", exact: true })
-      .fill("Do not change files, deploy, or send messages.");
+    await composer.fill("Plan the deployment using this evidence: ");
+    await composer.pressSequentially("/audit");
+    const promptPanel = page.getByTestId("audit-prompt-panel");
+    await expect(promptPanel).toBeVisible();
+    const auditPrompt = promptPanel.getByPlaceholder("Message audit…");
+    await expect(auditPrompt).toBeFocused();
+    await expect(auditPrompt).toHaveValue("");
+    await expect(promptPanel.getByRole("textbox")).toHaveCount(1);
+    await expect(promptPanel.getByTestId("user-message")).toHaveCount(0);
+    await auditPrompt.fill(
+      "How is the service deployed? Read only deployment-fixture.txt in this directory. Do not inspect other files, use the network, change files, deploy, or send messages.",
+    );
     if (process.env.E2E_RECORD_VIDEO === "1") await page.waitForTimeout(1200);
-    await scope.getByRole("button", { name: "Run audit", exact: true }).click();
-    await expect(scope).toHaveCount(0);
+    await auditPrompt.press("Enter");
+    await expect(promptPanel).toHaveCount(0);
+    await expect(composer).toBeFocused();
     const pill = page.locator('[data-testid^="audit-pill-"]').filter({ visible: true });
     await expect(pill).toHaveCount(1);
     await page.keyboard.type(" Then outline the remaining work.", { delay: 50 });
+    await expect(composer).toContainText("Then outline the remaining work.");
+    await composer.press("Enter");
+    await expect(
+      page.getByText(/is not ready\. Inspect or remove it before sending/),
+    ).toBeVisible();
     await expect(composer).toContainText("Then outline the remaining work.");
     await expect(pill).toHaveAccessibleName(/complete|partial/, { timeout: 180000 });
     await pill.click();
@@ -113,6 +116,26 @@ test("inline audit mini chat preserves the parent draft without opening a tab", 
     ).toHaveCount(1);
     await expect(composer).toBeFocused();
     if (process.env.E2E_RECORD_VIDEO === "1") await page.waitForTimeout(1500);
+    await page.keyboard.type(
+      " Reply in one sentence using only this supplied evidence; do not use tools or make changes.",
+    );
+    await pill.click();
+    await popover.getByRole("button", { name: "Include partial result", exact: true }).click();
+    await expect(
+      popover.getByRole("button", { name: "Exclude partial result", exact: true }),
+    ).toBeVisible();
+    // The existing overlay owns keyboard input: returning to the main composer dismisses it.
+    await composer.press("Enter");
+    await expect(popover).toHaveCount(0);
+    await expect(composer).toContainText("Plan the deployment using this evidence:");
+    await page.getByRole("button", { name: "Send message", exact: true }).click();
+    const submitted = page
+      .getByTestId("user-message")
+      .filter({ hasText: "Plan the deployment using this evidence:" });
+    await expect(submitted).toContainText("Coverage: partial");
+    await expect(submitted).toContainText(/production/i);
+    await expect(submitted).not.toContainText("Keep this follow-up for later");
+    await expect(composer.locator(".cm-placeholder")).toBeVisible();
   } finally {
     await workspace.cleanup();
   }
