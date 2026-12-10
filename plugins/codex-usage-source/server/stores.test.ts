@@ -90,7 +90,9 @@ test("Pi uses its own OAuth identity and re-reads rotated tokens without writing
   });
   const inputs = await logins(lookup());
   expect(inputs).toHaveLength(1);
-  expect(await accountIdentity(inputs[0]!)).toEqual({ key: "pi-account" });
+  expect(await accountIdentity(inputs[0]!)).toEqual({
+    key: expect.stringMatching(/^[a-f0-9]{64}$/),
+  });
   await json(path, {
     "openai-codex": { type: "oauth", access: "fixture-rotated", accountId: "pi-account" },
   });
@@ -175,7 +177,9 @@ for (const location of ["default", "profile", "xdg", "override", "config"]) {
       { route: { store: "omp", path, credentialId: 1 } },
       { route: { store: "omp", path, credentialId: 2 } },
     ]);
-    expect(await accountIdentity(inputs[0]!, env)).toEqual({ key: "omp-account" });
+    expect(await accountIdentity(inputs[0]!, env)).toEqual({
+      key: expect.stringMatching(/^[a-f0-9]{64}$/),
+    });
     expect(
       (
         await fetchUsage(
@@ -222,7 +226,10 @@ test("Codex and OpenCode discover accounts in preference order with XDG and CODE
   });
   const inputs = await logins(lookup(env));
   expect(inputs.map((input) => input.route.store)).toEqual(["codex", "codex", "opencode"]);
-  for (const input of inputs) expect(await accountIdentity(input, env)).toEqual({ key: "same" });
+  for (const input of inputs)
+    expect(await accountIdentity(input, env)).toEqual({
+      key: expect.stringMatching(/^[a-f0-9]{64}$/),
+    });
   await json(join(data, "opencode", "auth.json"), { openai: { type: "api", key: "fixture-key" } });
   expect(await logins(lookup(env))).toHaveLength(2);
 });

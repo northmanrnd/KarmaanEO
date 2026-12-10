@@ -312,14 +312,22 @@ function resolvedAccountId(auth: Auth): string | null {
 function accountIdentity(auth: Auth, input: CodexUsageInput): { key: string; label?: string } {
   const access = jwtClaims(auth.token);
   const id = jwtClaims(auth.idToken);
-  const key = resolvedAccountId(auth);
+  const workspaceId = resolvedAccountId(auth);
+  const userId =
+    claimString(claimObject(access, "https://api.openai.com/auth")?.["chatgpt_user_id"]) ??
+    claimString(claimObject(id, "https://api.openai.com/auth")?.["chatgpt_user_id"]);
+  // Workspace IDs are shared by members; quota belongs to a member, not an email
+  // label attached to the first login. Unknown users stay isolated by login route.
+  const key = hashAccountKey(
+    JSON.stringify([workspaceId, userId ? { userId } : { route: input.route }]),
+  );
 
   const label =
     claimString(claimObject(access, "https://api.openai.com/profile")?.["email"]) ??
     claimString(access?.["email"]) ??
     claimString(claimObject(id, "https://api.openai.com/profile")?.["email"]) ??
     claimString(id?.["email"]);
-  return { key: key ?? hashAccountKey(JSON.stringify(input.route)), ...(label ? { label } : {}) };
+  return { key, ...(label ? { label } : {}) };
 }
 
 function harnessLabel(input: CodexUsageInput): string {
