@@ -1,0 +1,9 @@
+
+
+---
+
+{
+  "coverage": "partial",
+  "references": "The synthetic service’s images are built in CI, and deployment registration is manual on staging. Production deployment has not been verified, and the exact historical registration command was not recorded. These are statements in the synthetic fixture, not independently verified code or live state. The fixture supplies no service identity, implementation paths, build or deployment commands, detailed sequence, or operational prerequisites, so it does not support a complete build-and-deploy explanation. [Evidence](deployment-fixture.txt). The audit read only this file; no network access, changes, or messages were performed.",
+  "fullContext": "CONTEXT:\nTask: Explain how the synthetic service is built and deployed.\nScope and evidence: Only deployment-fixture.txt in the current directory was read. This synthetic fixture is the sole source; its statements are not independent verification of code or live state. Evidence: [deployment-fixture.txt](deployment-fixture.txt).\nSupported process: Service images are built in CI. Deployment registration is manual on staging. The fixture does not establish a more detailed sequence.\nQualifications and gaps: Production deployment has not been verified. The exact historical registration command was not recorded and must remain unknown. No service identity, implementation paths, build or deployment commands, detailed sequence, or operational prerequisites are supplied.\nOperational constraints: Read-only audit; no network access, changes, messages, or other sources. Only the permitted file was read.\nImplication: Coverage is partial. Another agent can describe CI image builds and manual staging registration, but cannot reconstruct commands or establish production deployment from this evidence."
+}

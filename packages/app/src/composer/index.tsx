@@ -1,3 +1,5 @@
+import { AuditEditorContext } from "@/composer/audits/context";
+import { useAudits } from "@/composer/audits/use-audits";
 import { RestoredAttachmentPill } from "@/components/restored-attachment-pill";
 import { selectAgentIsCompacting } from "@/stores/session-store";
 import { getDesktopHost } from "@/desktop/host";
@@ -1553,6 +1555,23 @@ function ComposerContentImpl({
     onFocusInput?.(focusInput);
   }, [focusInput, onFocusInput]);
 
+  const auditAgent = useSessionStore((state) => state.sessions[serverId]?.agents?.get(agentId));
+  const auditKeyboardScope = useComposerKeyboardScope();
+  const audits = useAudits({
+    active: auditKeyboardScope.isActiveComposer,
+    host: serverId,
+    cwd,
+    workspaceId: workspaceId ?? undefined,
+    provider: agentControls?.selectedProvider ?? auditAgent?.provider ?? null,
+    model: agentControls?.selectedModel ?? auditAgent?.model ?? null,
+    client,
+    focus: focusInput,
+    reportError: setSendError,
+  });
+
+  const resolveAudits = audits.resolve;
+  const dismissAudits = audits.dismiss;
+
   const submitMessage = useCallback(
     async (text: string, submitAttachments: ComposerAttachment[]) => {
       onMessageSent?.();
@@ -1679,6 +1698,16 @@ function ComposerContentImpl({
       outgoingAttachments: ComposerAttachment[],
       forceSend?: boolean,
     ) => {
+      setIsProcessing(true);
+      let resolved;
+      try {
+        resolved = await resolveAudits(outgoingMessage);
+      } catch (error) {
+        setSendError(String(error));
+        setIsProcessing(false);
+        return;
+      }
+      const resolvedAttachments = [...outgoingAttachments, ...resolved.attachments];
       const result = await submitAgentInput({
         message: outgoingMessage,
         attachments: outgoingAttachments,
@@ -1691,14 +1720,14 @@ function ComposerContentImpl({
         // Parent-managed submits are still valid submit paths even when the
         // transport is disconnected, because the parent decides the failure mode.
         canSubmit: Boolean(sendAgentMessageRef.current || onSubmitMessageRef.current),
-        queueMessage: ({ message: queuedText, attachments: queuedAttachments }) => {
-          queueMessage(queuedText, queuedAttachments);
+        queueMessage: () => {
+          queueMessage(resolved.text, resolvedAttachments);
         },
-        submitMessage: async ({ message: submitText, attachments: submitAttachments }) => {
+        submitMessage: async ({ attachments: submitAttachments }) => {
           if (submitBehavior !== "preserve-and-lock") {
             beginSubmit(submitAttachments);
           }
-          await submitMessage(submitText, submitAttachments);
+          await submitMessage(resolved.text, resolvedAttachments);
         },
         clearDraft,
         setUserInput: replaceUserInput,
@@ -1712,12 +1741,16 @@ function ComposerContentImpl({
         },
         failedToSendMessage: t("composer.errors.failedToSend"),
       });
+      setIsProcessing(false);
+      if (result === "submitted" || result === "queued") dismissAudits();
       completeSubmit({
         result,
         outgoingAttachments,
       });
     },
     [
+      resolveAudits,
+      dismissAudits,
       allowEmptySubmit,
       beginSubmit,
       clearDraft,
@@ -2015,9 +2048,23 @@ function ComposerContentImpl({
         commands: pluginClientSlashCommands,
       });
       if (pluginSlashCommand && runPluginClientSlashCommand(pluginSlashCommand)) return;
-      queueMessage(payload.text, outgoingAttachments);
+      setIsProcessing(true);
+      void resolveAudits(payload.text)
+        .then((resolved) => {
+          queueMessage(resolved.text, [...outgoingAttachments, ...resolved.attachments]);
+          dismissAudits();
+          return undefined;
+        })
+        .catch((error) => {
+          replaceUserInput(payload.text);
+          setSendError(String(error));
+        })
+        .finally(() => setIsProcessing(false));
     },
     [
+      replaceUserInput,
+      resolveAudits,
+      dismissAudits,
       attachments,
       buildOutgoingAttachments,
       pluginClientSlashCommands,
@@ -2456,7 +2503,7 @@ function ComposerContentImpl({
     : t("composer.github.noResults");
 
   return (
-    <>
+    <AuditEditorContext.Provider value={audits.actions}>
       <ComposerKeyboardRegistration
         handlerId={keyboardHandlerIdRef.current}
         messageInputRef={messageInputRef}
@@ -2478,6 +2525,7 @@ function ComposerContentImpl({
           <View style={inputAreaContentStyle}>
             {isFullscreen ? null : queueList}
             {!isFullscreen && sendErrorNode}
+            {audits.panel}
 
             <ComposerAutocompleteBinding
               text={textSource}
@@ -2524,7 +2572,7 @@ function ComposerContentImpl({
                   placeholder={messagePlaceholder}
                   autoFocus={messageInputAutoFocus}
                   autoFocusKey={`${serverId}:${agentId}:${autoFocusKey ?? ""}`}
-                  disabled={isSubmitLoading}
+                  disabled={isSubmitLoadingVisible}
                   leftContent={leftContent}
                   beforeVoiceContent={beforeVoiceContent}
                   rightContent={rightContent}
@@ -2573,7 +2621,7 @@ function ComposerContentImpl({
           </View>
         </View>
       </View>
-    </>
+    </AuditEditorContext.Provider>
   );
 }
 
