@@ -24,10 +24,15 @@ const authSchema = z.object({
     })
     .optional(),
 });
-const number = z.coerce.number().finite();
+// Only numeric strings and numbers are measurements. null, blanks and booleans
+// must not turn into fabricated zero usage, zero credits or an epoch reset.
+const number = z
+  .union([z.number(), z.string().trim().min(1)])
+  .transform(Number)
+  .pipe(z.number().finite());
 const windowSchema = z.object({
-  used_percent: number.optional(),
-  reset_at: number.optional(),
+  used_percent: number.nullish(),
+  reset_at: number.nullish(),
   limit_window_seconds: number.nullish(),
 });
 const rateLimitSchema = z.object({
@@ -35,6 +40,7 @@ const rateLimitSchema = z.object({
   secondary_window: windowSchema.nullish(),
 });
 const responseSchema = z.object({
+  account_id: z.string().nullish(),
   plan_type: z.string().optional(),
   email: z.string().optional(),
   rate_limit: rateLimitSchema.nullish(),
@@ -48,7 +54,7 @@ const responseSchema = z.object({
     )
     .nullish(),
   code_review_rate_limit: rateLimitSchema.nullish(),
-  credits: z.object({ balance: number.optional() }).nullish(),
+  credits: z.object({ balance: number.nullish(), unlimited: z.boolean().optional() }).nullish(),
 });
 
 interface Auth {
@@ -72,8 +78,14 @@ export async function discover(
   const present: UsageAccount[] = [];
   for (const input of candidates) {
     const auth = await readAuth(input, lookup);
-    if (auth)
-      present.push({ ...accountIdentity(auth, input), harness: harnessLabel(input), input });
+    if (auth) {
+      const identity = accountIdentity(auth, input);
+      present.push({
+        ...identity,
+        harness: harnessLabel(input),
+        input: { ...input, expectedAccountKey: identity.key },
+      });
+    }
   }
   return present;
 }
@@ -176,9 +188,9 @@ function usageWindows({
         },
         scope,
         summary,
-        utilizationPct: value.used_percent,
+        utilizationPct: value.used_percent ?? undefined,
         resetsAt: value.reset_at != null ? new Date(value.reset_at * 1000).toISOString() : null,
-        tone: toneFromUsedPct(value.used_percent),
+        tone: toneFromUsedPct(value.used_percent ?? undefined),
       }),
     ];
   });
@@ -191,6 +203,8 @@ export async function fetchUsage(
 ): Promise<UsageReport> {
   const auth = await readAuth(input, lookup);
   if (!auth) throw new Error("Codex login store no longer exists");
+  if (input.expectedAccountKey && accountIdentity(auth, input).key !== input.expectedAccountKey)
+    throw new Error("Codex login account changed; refresh the account list before fetching usage");
   const refreshedBy = input.route.store;
   if (auth.expires !== undefined && auth.expires <= (lookup.now ?? Date.now)())
     return unavailable({
@@ -203,7 +217,8 @@ export async function fetchUsage(
     Accept: "application/json",
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
   };
-  if (auth.accountId) headers["ChatGPT-Account-Id"] = auth.accountId;
+  const accountId = resolvedAccountId(auth);
+  if (accountId) headers["ChatGPT-Account-Id"] = accountId;
   const response = await fetchApi("https://chatgpt.com/backend-api/wham/usage", {
     headers,
     signal: AbortSignal.timeout(15_000),
@@ -214,6 +229,12 @@ export async function fetchUsage(
   const text = await response.text();
   if (text.trim().startsWith("<")) throw new Error("Codex usage API returned HTML");
   const usage = responseSchema.parse(JSON.parse(text));
+  if (usage.account_id && accountId && usage.account_id !== accountId)
+    throw new Error("Codex usage response belongs to a different account; sign in again");
+  return usageReport(usage);
+}
+
+function usageReport(usage: z.infer<typeof responseSchema>): UsageReport {
   const windows = [
     ...usageWindows({ rateLimit: usage.rate_limit, summary: true }),
     ...(usage.additional_rate_limits ?? []).flatMap((limit) => {
@@ -238,7 +259,7 @@ export async function fetchUsage(
     planLabel: usage.plan_type,
     windows,
     balances:
-      balance === undefined
+      balance == null || usage.credits?.unlimited
         ? []
         : [
             {
@@ -277,16 +298,21 @@ function claimString(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
+function resolvedAccountId(auth: Auth): string | null {
+  const access = jwtClaims(auth.token);
+  const id = jwtClaims(auth.idToken);
+  return (
+    claimString(auth.accountId) ??
+    claimString(claimObject(access, "https://api.openai.com/auth")?.["chatgpt_account_id"]) ??
+    claimString(access?.["chatgpt_account_id"]) ??
+    claimString(claimObject(id, "https://api.openai.com/auth")?.["chatgpt_account_id"])
+  );
+}
+
 function accountIdentity(auth: Auth, input: CodexUsageInput): { key: string; label?: string } {
   const access = jwtClaims(auth.token);
   const id = jwtClaims(auth.idToken);
-  const accessAuth = claimObject(access, "https://api.openai.com/auth");
-  const idAuth = claimObject(id, "https://api.openai.com/auth");
-  const key =
-    auth.accountId ??
-    claimString(accessAuth?.["chatgpt_account_id"]) ??
-    claimString(access?.["chatgpt_account_id"]) ??
-    claimString(idAuth?.["chatgpt_account_id"]);
+  const key = resolvedAccountId(auth);
 
   const label =
     claimString(claimObject(access, "https://api.openai.com/profile")?.["email"]) ??

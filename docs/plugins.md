@@ -552,6 +552,8 @@ Register a usage source from `index.server.ts` with `server.registerUsageSource(
 
 When the host’s **Check usage** switch is off, the daemon rejects usage requests before discovery, without reading logins or calling vendors. Otherwise, the daemon calls discovery for `usage.list_reports`; the client gates this RPC on `server_info.features.usageSources`. The old `provider.usage.list` RPC maps discovered reports for older clients.
 
+The Codex usage source uses the same resolved ChatGPT account identity for discovery and the usage request header. Discovered routes carry an expected account key: a login switched to another account must be rediscovered, never silently attributed to the old card. An explicit account ID in a usage response must match the requested account. Missing numeric measurements remain unknown; null credit balances and unlimited credit pools are not displayed as exhausted balances. Quota values and reset timestamps come from the backend, not from inferred weekly periods. Comparing with ChatGPT requires the same selected workspace/account and a fresh successful fetch, not just a matching email label.
+
 ## Contribute sidebar items
 
 Sidebar header and footer items are plugin components, not descriptors. The

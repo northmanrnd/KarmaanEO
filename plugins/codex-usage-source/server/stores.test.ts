@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { inputSchema } from "../shared/input.js";
 import { discover, fetchUsage } from "./usage.js";
 
 let home: string;
@@ -25,15 +26,16 @@ async function accountIdentity(
 ) {
   const accounts = await discover({ kind: "global" }, lookup(env));
   const account = accounts.find(
-    (candidate) => JSON.stringify(candidate.input) === JSON.stringify(input),
+    (candidate) =>
+      JSON.stringify(inputSchema.parse(candidate.input).route) === JSON.stringify(input.route),
   );
   if (!account) throw new Error("Expected discovered login");
   return { key: account.key, ...(account.label ? { label: account.label } : {}) };
 }
 async function logins(options: Parameters<typeof discover>[1]) {
-  return (await discover({ kind: "global" }, options)).map(
-    (account) => account.input as Parameters<typeof fetchUsage>[0],
-  );
+  return (await discover({ kind: "global" }, options)).map((account) => ({
+    route: inputSchema.parse(account.input).route,
+  }));
 }
 async function database(path: string) {
   await mkdir((await import("node:path")).dirname(path), { recursive: true });
