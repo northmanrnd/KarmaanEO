@@ -1,3 +1,4 @@
+import { readHermes } from "./hermes.js";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -123,6 +124,7 @@ export async function readHarness(
   lookup: StoreLookup = {},
 ) {
   if (route.store === "omp") return readOmp(route, lookup);
+  if (route.store === "hermes") return readHermes(route);
   const provider = route.store === "opencode" ? "openai" : "openai-codex";
   const parsed = z.record(z.string(), z.unknown()).safeParse(await readJson(route.path));
   if (!parsed.success) return null;
