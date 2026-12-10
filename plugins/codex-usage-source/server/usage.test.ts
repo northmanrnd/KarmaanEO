@@ -88,7 +88,9 @@ test("discovery returns a key when fetch finds Codex token credentials", async (
   await fetchUsage(authInput(fixtureHome), (_url, init) =>
     response(init?.headers ?? {}, "account-supplied"),
   );
-  expect(await accountFor(authInput(fixtureHome))).toEqual({ key: "account-supplied" });
+  expect(await accountFor(authInput(fixtureHome))).toEqual({
+    key: expect.stringMatching(/^[a-f0-9]{64}$/),
+  });
 });
 
 test("coerces credit balance and marks a 96 percent window dangerous", async () => {
@@ -179,9 +181,13 @@ test("auth account claim survives token rotation", async () => {
   const token = (suffix: string) =>
     `header.${Buffer.from(JSON.stringify({ "https://api.openai.com/auth": { chatgpt_account_id: "work-id" }, suffix })).toString("base64url")}.signature`;
   await writeAuth(token("first"));
-  expect(await accountFor(authInput(fixtureHome))).toEqual({ key: "work-id" });
+  expect(await accountFor(authInput(fixtureHome))).toEqual({
+    key: expect.stringMatching(/^[a-f0-9]{64}$/),
+  });
   await writeAuth(token("second"));
-  expect(await accountFor(authInput(fixtureHome))).toEqual({ key: "work-id" });
+  expect(await accountFor(authInput(fixtureHome))).toEqual({
+    key: expect.stringMatching(/^[a-f0-9]{64}$/),
+  });
   await writeAuth("opaque-token");
   expect(await accountFor(authInput(fixtureHome))).toEqual({
     key: expect.stringMatching(/^[a-f0-9]{64}$/),
@@ -200,7 +206,7 @@ test("discovery reads an email label from auth id_token when access token has no
       }),
     );
     expect(await accountFor(authInput(home))).toEqual({
-      key: "account-id",
+      key: expect.stringMatching(/^[a-f0-9]{64}$/),
       label: "id-owner@example.test",
     });
   } finally {
@@ -223,6 +229,7 @@ test("discovers a Pi OAuth login independently of the CLI login", async () => {
       { home: directory, env: {}, platform: "linux" },
     );
     expect(inputs.map((account) => account.input)).toContainEqual({
+      expectedAccountKey: expect.stringMatching(/^[a-f0-9]{64}$/),
       route: { store: "pi", path: join(directory, ".pi", "agent", "auth.json") },
     });
   } finally {
@@ -245,7 +252,8 @@ async function accountFor(input: CodexUsageInput) {
     },
   );
   const account = accounts.find(
-    (candidate) => JSON.stringify(candidate.input) === JSON.stringify(input),
+    (candidate) =>
+      JSON.stringify(inputSchema.parse(candidate.input).route) === JSON.stringify(input.route),
   );
   if (!account) throw new Error("Expected discovered login");
   return { key: account.key, ...(account.label ? { label: account.label } : {}) };
@@ -401,7 +409,10 @@ test("session discovery isolates CODEX_HOME and excludes foreign routes", async 
     };
     const accounts = await discover(scope, { home: "/unused-default-home", env: {} });
     expect(accounts).toHaveLength(1);
-    expect(accounts[0]?.input).toEqual(authInput(home));
+    expect(accounts[0]?.input).toEqual({
+      ...authInput(home),
+      expectedAccountKey: expect.stringMatching(/^[a-f0-9]{64}$/),
+    });
     expect(
       await discover({ ...scope, env: { ...scope.env, OPENAI_BASE_URL: "https://other.test" } }),
     ).toEqual([]);
@@ -415,13 +426,14 @@ test("session discovery isolates CODEX_HOME and excludes foreign routes", async 
 });
 
 test("#6155: real Codex and OpenCode stores share an account but keep agent failures separate", async () => {
-  await writeAuth("fixture-codex", "same-account");
+  const memberToken = jwt({ "https://api.openai.com/auth": { chatgpt_user_id: "same-user" } });
+  await writeAuth(memberToken, "same-account");
   const data = join(fixtureHome, "data");
   await mkdir(join(data, "opencode"), { recursive: true });
   await writeFile(
     join(data, "opencode", "auth.json"),
     JSON.stringify({
-      openai: { type: "oauth", access: "fixture-opencode", accountId: "same-account", expires: 0 },
+      openai: { type: "oauth", access: memberToken, accountId: "same-account", expires: 0 },
     }),
   );
   const env = { HOME: fixtureHome, CODEX_HOME: fixtureHome, XDG_DATA_HOME: data };
@@ -464,4 +476,122 @@ test("#6155: real Codex and OpenCode stores share an account but keep agent fail
     problem: { kind: "rejected", status: 401, refreshedBy: "codex" },
   });
   expect(agent?.loginErrors).toEqual([host!.loginErrors![0]]);
+});
+
+const jwt = (claims: Record<string, unknown>) =>
+  `header.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.signature`;
+
+test("usage requests use the same claim-derived account as discovery", async () => {
+  await writeAuth(jwt({ "https://api.openai.com/auth": { chatgpt_account_id: "work" } }));
+  expect(await accountFor(authInput(fixtureHome))).toEqual({
+    key: expect.stringMatching(/^[a-f0-9]{64}$/),
+  });
+  await fetchUsage(authInput(fixtureHome), async (_url, init) => {
+    expect(new Headers(init?.headers).get("ChatGPT-Account-Id")).toBe("work");
+    return Response.json({ account_id: "work", rate_limit: {} });
+  });
+});
+
+test("explicit account selection wins over token claims for both discovery and requests", async () => {
+  await writeAuth(jwt({ chatgpt_account_id: "personal" }), "work");
+  expect(await accountFor(authInput(fixtureHome))).toEqual({
+    key: expect.stringMatching(/^[a-f0-9]{64}$/),
+  });
+  await fetchUsage(authInput(fixtureHome), async (_url, init) => {
+    expect(new Headers(init?.headers).get("ChatGPT-Account-Id")).toBe("work");
+    return Response.json({ account_id: "work" });
+  });
+});
+
+test("rejects another account's usage instead of attributing it to the selected card", async () => {
+  await writeAuth("fixture-token", "work");
+  await expect(
+    fetchUsage(authInput(fixtureHome), async () => Response.json({ account_id: "personal" })),
+  ).rejects.toThrow("different account");
+});
+
+test("null measurements stay unknown rather than becoming zeros or epoch resets", async () => {
+  const report = await fetchUsage(authInput(fixtureHome), async () =>
+    Response.json({
+      rate_limit: {
+        primary_window: { used_percent: null, reset_at: null, limit_window_seconds: 604800 },
+      },
+      credits: { balance: null },
+    }),
+  );
+  expect(report.balances).toEqual([]);
+  expect(report.windows[0]).toMatchObject({ usedPct: null, resetsAt: null });
+});
+
+test("unlimited credits are not displayed as an exhausted zero balance", async () => {
+  const report = await fetchUsage(authInput(fixtureHome), async () =>
+    Response.json({
+      credits: { balance: "0", unlimited: true },
+    }),
+  );
+  expect(report.balances).toEqual([]);
+});
+
+test.each(["", " ", false, true])("rejects nonmeasurement credit balance %j", async (balance) => {
+  await expect(
+    fetchUsage(authInput(fixtureHome), async () => Response.json({ credits: { balance } })),
+  ).rejects.toThrow();
+});
+
+test("a discovered login cannot attribute a switched account to an old card", async () => {
+  await writeAuth("fixture-old", "old-account");
+  const accounts = await discover(
+    { kind: "global" },
+    { home: fixtureHome, env: { CODEX_HOME: fixtureHome } },
+  );
+  const input = inputSchema.parse(accounts[0]?.input);
+  await writeAuth("fixture-new", "new-account");
+  let called = false;
+  await expect(
+    fetchUsage(input, async () => {
+      called = true;
+      return Response.json({});
+    }),
+  ).rejects.toThrow("login account changed");
+  expect(called).toBe(false);
+});
+
+test("different members of the same workspace never share usage or login fallback", async () => {
+  const token = (user: string) =>
+    jwt({
+      "https://api.openai.com/auth": { chatgpt_account_id: "workspace", chatgpt_user_id: user },
+      "https://api.openai.com/profile": { email: `${user}@example.test` },
+    });
+  await writeAuth(token("wyler"), "workspace");
+  const first = await accountFor(authInput(fixtureHome));
+  const discovered = await discover(
+    { kind: "global" },
+    { home: fixtureHome, env: { CODEX_HOME: fixtureHome } },
+  );
+  await writeAuth(token("shared"), "workspace");
+  const second = await accountFor(authInput(fixtureHome));
+  expect(first.key).not.toBe(second.key);
+  await expect(
+    fetchUsage(inputSchema.parse(discovered[0]?.input), async () => Response.json({})),
+  ).rejects.toThrow("login account changed");
+});
+
+test("same workspace member is deduplicated across harnesses", async () => {
+  const token = jwt({
+    "https://api.openai.com/auth": { chatgpt_account_id: "workspace", chatgpt_user_id: "member" },
+  });
+  await writeAuth(token, "workspace");
+  await mkdir(join(fixtureHome, ".pi", "agent"), { recursive: true });
+  await writeFile(
+    join(fixtureHome, ".pi", "agent", "auth.json"),
+    JSON.stringify({
+      "openai-codex": { type: "oauth", access: token, accountId: "workspace" },
+    }),
+  );
+  const accounts = await discover(
+    { kind: "global" },
+    { home: fixtureHome, env: { CODEX_HOME: fixtureHome } },
+  );
+  expect(accounts).toHaveLength(2);
+  expect(accounts[0]?.key).toBe(accounts[1]?.key);
 });

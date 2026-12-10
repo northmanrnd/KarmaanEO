@@ -552,6 +552,10 @@ Register a usage source from `index.server.ts` with `server.registerUsageSource(
 
 When the host’s **Check usage** switch is off, the daemon rejects usage requests before discovery, without reading logins or calling vendors. Otherwise, the daemon calls discovery for `usage.list_reports`; the client gates this RPC on `server_info.features.usageSources`. The old `provider.usage.list` RPC maps discovered reports for older clients.
 
+Hermes ChatGPT subscriptions are discovered from the OAuth credential pool or legacy provider tokens in `$HERMES_HOME/auth.json` (default `~/.hermes/auth.json`). Exhausted accounts remain visible; dead pool entries are excluded. Credentials are read without mutation, and expired logins must be refreshed by Hermes. Discovery reads the selected Hermes home, not all profiles. The same workspace member deduplicates across Hermes, Codex and OMP.
+
+Codex usage cards group by workspace **and user**, never workspace ID alone: different members share the workspace but have separate quotas. If the user claim is absent, logins remain isolated by route rather than falling back across unknown members. Changing this identity can require re-pinning existing usage windows. The Codex usage source uses the same resolved ChatGPT account identity for discovery and the usage request header. Discovered routes carry an expected account key: a login switched to another account must be rediscovered, never silently attributed to the old card. An explicit account ID in a usage response must match the requested account. Missing numeric measurements remain unknown; null credit balances and unlimited credit pools are not displayed as exhausted balances. Quota values and reset timestamps come from the backend, not from inferred weekly periods. Comparing with ChatGPT requires the same selected workspace/account and a fresh successful fetch, not just a matching email label.
+
 ## Contribute sidebar items
 
 Sidebar header and footer items are plugin components, not descriptors. The
