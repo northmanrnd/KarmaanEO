@@ -63,7 +63,7 @@ const COMMAND_MANIFEST: readonly CommandManifestEntry[] = [
   {
     name: "clone",
     args: ["<repo>"],
-    description: "Clone a GitHub repo and register it as a Paseo workspace",
+    description: "Clone a GitHub repo and register it as a KarmaanEO workspace",
     load: async () => {
       const { runCloneCommand } = await import("./commands/clone.js");
       return addJsonAndDaemonHostOptions(
