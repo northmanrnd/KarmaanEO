@@ -53,13 +53,16 @@ it("rejects optimistic messages and bounds saved preview text", () => {
     text: " a\n".repeat(500),
   };
   expect(pinFromMessage(item)).toBeNull();
-  expect(pinFromMessage({ ...item, timelineCursor: { epoch: "epoch", seq: 2 } })).toMatchObject({
+  expect(
+    pinFromMessage({ ...item, timelineCursor: { epoch: "epoch", seq: 2, anchorSeq: 2 } }),
+  ).toMatchObject({
     role: "user",
     messageId: "one",
     seq: 2,
     preview: expect.any(String),
   });
   expect(
-    pinFromMessage({ ...item, timelineCursor: { epoch: "epoch", seq: 2 } })?.preview.length,
+    pinFromMessage({ ...item, timelineCursor: { epoch: "epoch", seq: 2, anchorSeq: 2 } })?.preview
+      .length,
   ).toBeLessThanOrEqual(400);
 });

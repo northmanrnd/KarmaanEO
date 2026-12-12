@@ -16,15 +16,19 @@ import type { AssistantFileLinkContext, GetDirectorySuggestions } from "./resolv
 export interface AssistantFileLinkDaemonClient {
   readFile?: import("@getpaseo/client/internal/daemon-client").DaemonClient["readFile"];
   getDirectorySuggestions: GetDirectorySuggestions;
+  /** Without it, a link to a folder is taken for a file. */
+  listDirectory?: (root: string, path: string) => Promise<unknown>;
 }
 
 export interface AssistantFileLinkResolverConfig {
   client?: AssistantFileLinkDaemonClient | null;
   serverId?: string;
+  /** The workspace the Markdown belongs to, for actions that change its panes. */
   workspaceId?: string;
   workspaceRoot?: string;
   relativePathBase?: string;
   onOpenWorkspaceFile?: (target: InlinePathTarget, disposition: OpenFileDisposition) => void;
+  onOpenBrowserUrl?: (url: string) => void;
   toast?: ToastApi | null;
 }
 
@@ -59,6 +63,7 @@ export function AssistantFileLinkResolverProvider({
   workspaceRoot,
   relativePathBase,
   onOpenWorkspaceFile,
+  onOpenBrowserUrl,
   toast,
   children,
 }: AssistantFileLinkResolverProviderProps) {
@@ -71,6 +76,7 @@ export function AssistantFileLinkResolverProvider({
     workspaceRoot,
     relativePathBase,
     onOpenWorkspaceFile,
+    onOpenBrowserUrl,
     toast,
   });
   configRef.current = {
@@ -80,6 +86,7 @@ export function AssistantFileLinkResolverProvider({
     workspaceRoot,
     relativePathBase,
     onOpenWorkspaceFile,
+    onOpenBrowserUrl,
     toast,
   };
 

@@ -62,7 +62,7 @@ describe("restored message attachments", () => {
       messageId: id,
       text: "Read",
       timestamp: new Date(0),
-      timelineCursor: { epoch: "e", seq },
+      timelineCursor: { epoch: "e", seq, anchorSeq: seq },
       attachments: [file],
     });
     const first = user("first", 1);

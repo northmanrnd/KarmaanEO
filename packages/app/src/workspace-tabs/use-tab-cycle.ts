@@ -23,6 +23,19 @@ export function useTabCycle(input: {
     [cycle, input.tabIds, input.activeTabId],
   );
   useLayoutEffect(() => cycle.finish(), [cycle, input.mode]);
+  useLayoutEffect(() => {
+    if (typeof window === "undefined") return;
+    const finish = (event: KeyboardEvent) => {
+      if (event.key === "Control") cycle.finish();
+    };
+    const blur = () => cycle.finish();
+    window.addEventListener("keyup", finish);
+    window.addEventListener("blur", blur);
+    return () => {
+      window.removeEventListener("keyup", finish);
+      window.removeEventListener("blur", blur);
+    };
+  }, [cycle]);
   return {
     handle: useStableEvent(
       (

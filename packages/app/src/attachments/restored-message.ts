@@ -1,17 +1,33 @@
 import { buildAbsoluteExplorerPath } from "@/utils/explorer-paths";
 import { getAttachmentStore } from "./store";
 import type { AgentAttachment } from "@getpaseo/protocol/messages";
-import type { AttachmentMetadata, UserComposerAttachment } from "./types";
-import type { StreamItem } from "@/types/stream";
+import type { UserComposerAttachment } from "./types";
+import type { UserMessageImageAttachment, StreamItem } from "@/types/stream";
 
 /** Retain exact submitted payloads; provider transcripts cannot reconstruct every resource. */
 export function restoreMessageAttachments(
-  images: readonly AttachmentMetadata[] = [],
+  images: readonly UserMessageImageAttachment[] = [],
   attachments: readonly AgentAttachment[] = [],
   sourceRoot?: string,
 ): UserComposerAttachment[] {
   return [
-    ...images.map((metadata): UserComposerAttachment => ({ kind: "image", metadata })),
+    ...images.map(
+      (metadata): UserComposerAttachment =>
+        metadata.storageType === "daemon-upload"
+          ? {
+              kind: "agent_attachment",
+              attachment: {
+                type: "uploaded_file",
+                id: metadata.id,
+                fileName: metadata.fileName,
+                mimeType: metadata.mimeType,
+                size: metadata.size,
+                path: metadata.path,
+                role: "image",
+              },
+            }
+          : { kind: "image", metadata },
+    ),
     ...attachments.map((attachment): UserComposerAttachment => {
       if (
         sourceRoot &&

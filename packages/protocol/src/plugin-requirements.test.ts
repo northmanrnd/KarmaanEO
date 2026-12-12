@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  assertPluginCompatibility,
-  validatePluginRequirements,
-  PASEO_PLUGIN_API_VERSION,
-} from "./plugin-requirements.js";
+import { assertPluginCompatibility, validatePluginRequirements } from "./plugin-requirements.js";
 
 describe.each(["daemon", "app"] as const)("plugin requirements on %s", (runtime) => {
   it("rejects legacy manifests on the first breaking release with migration instructions", () => {
@@ -59,17 +55,28 @@ describe.each(["daemon", "app"] as const)("plugin requirements on %s", (runtime)
   });
 });
 
-describe("KarmaanEO plugin API compatibility", () => {
-  it("accepts the retained provider API while rejecting newer and legacy APIs", () => {
-    for (const runtime of ["daemon", "app"] as const) {
-      const input = { id: "provider", version: PASEO_PLUGIN_API_VERSION, runtime };
-      expect(() =>
-        assertPluginCompatibility({ ...input, requirements: { paseo: ">=0.10.0" } }),
-      ).not.toThrow();
-      expect(() =>
-        assertPluginCompatibility({ ...input, requirements: { paseo: ">=0.16.0" } }),
-      ).toThrow();
-      expect(() => assertPluginCompatibility(input)).toThrow(/migration/);
-    }
+describe("requirements.app", () => {
+  const requirements = { paseo: ">=0.18.2", app: ">=0.10.0" };
+
+  it("is the range the app checks when both keys are set", () => {
+    const check = (version: string) =>
+      assertPluginCompatibility({ id: "test", requirements, version, runtime: "app" });
+    expect(() => check("0.10.0")).not.toThrow();
+    expect(() => check("0.9.0")).toThrow(
+      'Plugin "test" requires Paseo app >=0.10.0. Your app is 0.9.0.',
+    );
+  });
+
+  it("is ignored by the daemon, which checks requirements.paseo", () => {
+    const check = (version: string) =>
+      assertPluginCompatibility({ id: "test", requirements, version, runtime: "daemon" });
+    expect(() => check("0.18.2")).not.toThrow();
+    expect(() => check("0.10.0")).toThrow("requires Paseo >=0.18.2");
+  });
+
+  it("rejects a malformed range", () => {
+    expect(() => validatePluginRequirements({ paseo: ">=0.8.0", app: "latest" })).toThrow(
+      "Invalid requirements.app",
+    );
   });
 });

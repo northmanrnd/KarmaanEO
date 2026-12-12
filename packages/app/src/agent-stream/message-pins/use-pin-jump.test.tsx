@@ -20,7 +20,7 @@ function bindings() {
       current: {
         scrollToBottom: vi.fn(),
         prepareForViewportChange: vi.fn(),
-        holdReadingPosition: vi.fn(),
+        holdRow: vi.fn(),
         scrollToMessage: vi.fn(),
       },
     },

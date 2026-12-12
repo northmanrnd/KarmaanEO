@@ -1,6 +1,6 @@
 # KarmaanEO
 
-KarmaanEO is a history-preserving fork of getpaseo/paseo. The default branch is `karmaaneo`; upstream `main` remains separate. The initial fork uses Paseo v0.15.1 (`c4dc362`) plus the original My Paseo commit (`a3107e6`). Newer upstream changes require an explicit integration and validation pass.
+KarmaanEO is a history-preserving fork of getpaseo/paseo. The default branch is `karmaaneo`; upstream `main` remains separate. The initial fork uses Paseo v0.15.1 (`c4dc362`) plus the original My Paseo commit (`a3107e6`). The current integration candidate targets Paseo v0.21.1; see the [integration decisions, validation and maintenance policy](karmaaneo-upstream-integration.md).
 
 ## Desktop identity and state
 
@@ -42,14 +42,14 @@ Updating the desktop bundle alone cannot add these server APIs to an already-run
 
 ## Repository and Linear workflow
 
-Track work in the [KarmaanEO project](https://linear.app/karmaan/project/karmaaneo-15e9b8a2c1cb), Ops team. Assign issues to Wyler. Include the issue identifier in feature branch names and `Linear: OPS-123` in commit messages and PR bodies. Avoid automatic closing keywords; use In Review while review remains outstanding, and Done only after verification and merge.
+Track work in the [KarmaanEO project](https://linear.app/karmaan/project/karmaaneo-15e9b8a2c1cb), KarmaanEO team (`KAR`). Assign issues to Wyler. Include the issue identifier in feature branch names and `Linear: KAR-123` in commit messages and PR bodies. Avoid automatic closing keywords. Use In Review where available; this team currently has no review state, so leave In Progress with a review comment while anything waits on review. Use Done only after verification and merge.
 
 The Linear GitHub App must have access to northmanrnd/KarmaanEO for automatic PR linking. A project resource link alone does not enable this integration.
 
 ```sh
 git remote add upstream https://github.com/getpaseo/paseo.git # if missing
 git fetch upstream
-git switch -c wyler/OPS-123-description karmaaneo
+git switch -c wyler/KAR-123-description karmaaneo
 # Integrate selected upstream changes or merge upstream/main, then validate.
 git push -u origin HEAD
 ```

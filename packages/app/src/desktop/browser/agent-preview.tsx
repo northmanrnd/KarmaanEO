@@ -39,12 +39,15 @@ export function AgentBrowserPreview({
     let timer: ReturnType<typeof setTimeout>;
     const capture = async () => {
       try {
-        const result = await execute({
-          type: "browser.automation.execute.request",
-          requestId: `preview-${browserId}-${Date.now()}`,
-          workspaceId,
-          command: { command: "screenshot", args: { browserId, fullPage: false } },
-        });
+        const result = await execute(
+          {
+            type: "browser.automation.execute.request",
+            requestId: `preview-${browserId}-${Date.now()}`,
+            workspaceId,
+            command: { command: "screenshot", args: { browserId, fullPage: false } },
+          },
+          { serverId, uploadRoot: null },
+        );
         if (!active) return;
         if (result.ok && result.result.command === "screenshot") {
           setFrame({ browserId, uri: `data:image/png;base64,${result.result.dataBase64}` });
@@ -61,7 +64,7 @@ export function AgentBrowserPreview({
       active = false;
       clearTimeout(timer);
     };
-  }, [browserId, workspaceId, visible, expanded]);
+  }, [browserId, serverId, workspaceId, visible, expanded]);
   const source = useMemo(() => (frame ? { uri: frame.uri } : undefined), [frame]);
   const toggleExpanded = useCallback(() => setExpanded((value) => !value), []);
   const togglePaused = useCallback(() => {
@@ -84,13 +87,13 @@ export function AgentBrowserPreview({
         <Text style={styles.title} numberOfLines={1}>
           {browser.title || browser.url}
         </Text>
-        <Button size="xs" variant="ghost" onPress={toggleExpanded}>
+        <Button size="sm" variant="ghost" onPress={toggleExpanded}>
           {expanded ? "Hide preview" : "Show preview"}
         </Button>
-        <Button size="xs" variant="ghost" onPress={togglePaused}>
+        <Button size="sm" variant="ghost" onPress={togglePaused}>
           {paused ? "Resume automation" : "Pause automation"}
         </Button>
-        <Button size="xs" variant="ghost" onPress={open}>
+        <Button size="sm" variant="ghost" onPress={open}>
           Open tab
         </Button>
       </View>

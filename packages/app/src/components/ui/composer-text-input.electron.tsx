@@ -70,12 +70,12 @@ class AuditWidget extends WidgetType {
       root.render(
         <Button
           variant="ghost"
-          size="xs"
+          size="sm"
           accessibilityLabel={label}
           onPress={this.openPanel}
           testID={`audit-pill-${this.id}`}
         >
-          <StatusBadge size="xs" label={label} leading={leading} />
+          <StatusBadge size="sm" label={label} leading={leading} />
         </Button>,
       );
     });

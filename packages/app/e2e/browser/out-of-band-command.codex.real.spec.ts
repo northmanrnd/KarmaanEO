@@ -49,6 +49,7 @@ test("inline audit mini chat preserves the parent draft without opening a tab", 
       cwd: workspace.repoPath,
       workspaceId: workspace.workspaceId,
       title: "Deployment planning",
+      modeId: "auto-review",
     });
     await installLocalDesktopHost(page, workspace.repoPath);
     await page.setViewportSize({ width: 1440, height: 1000 });

@@ -1,169 +1,61 @@
-# Paseo 0.21.1 integration plan
+# Paseo 0.21.1 integration
 
-Tracking: [KAR-111](https://linear.app/karmaan/issue/KAR-111). Target upstream tag: `v0.21.1`, commit `f875f2c70fde210cd9ebd0e89cd81665f5983523`. Fork baseline: `d024206f24b1234ab586a0856c8e1516f6bfbffe` (KarmaanEO 0.3.0 plus merged custom work).
+Tracking: [KAR-111](https://linear.app/karmaan/issue/KAR-111). Review: [PR #20](https://github.com/northmanrnd/KarmaanEO/pull/20). Target: upstream `v0.21.1`, commit `f875f2c70fde210cd9ebd0e89cd81665f5983523`. The fork started at Paseo v0.15.1; KarmaanEO product versions remain independent.
 
-## Decisions
+## Integration decisions
 
-Adopt upstream security, reliability, performance, provider switching, persistent host queues and status improvements. Preserve configurable tab navigation, reopen-closed-tab behavior, message pins, workspace placement and order, originating-workspace links, browser/document previews, local attachments, Finder actions and visualization paths. Include Brian’s inline audit mini chats from PR #18 / OPS-5393. Preview sidebar redesign before deciding its final presentation. No live app or daemon replacement during development.
+The candidate combines the full tagged upstream release with the fork's existing behavior, including Brian's inline audit chats from PR #18 / OPS-5393. Related implementation work is tracked in [KAR-112](https://linear.app/karmaan/issue/KAR-112), [KAR-113](https://linear.app/karmaan/issue/KAR-113) and [KAR-114](https://linear.app/karmaan/issue/KAR-114).
 
-A trial full merge found 112 conflicted paths (see actual count in the inventory below). The common ancestor predates the original release branch; some conflicts are release-backport history, but many are genuine semantic changes. A conflict-free textual merge alone is insufficient. The trial was aborted; no upstream merge ancestry has been recorded in the candidate.
+| Area                  | Candidate behavior                                                                                                                                                                                                                                                                                                     |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| History and providers | Upstream canonical host history and provider switching; retain linked continuation drafts and stored-history handoffs without waking the source provider.                                                                                                                                                              |
+| Queued messages       | Upstream persistent host queue owns delivery; retain fork compaction gating, draft revision guards and attachment restoration.                                                                                                                                                                                         |
+| Navigation            | Register fork tab actions in upstream's action registry. Ctrl+Tab / Ctrl+Shift+Tab retain configurable tab order and focus history; Cmd/Ctrl+Shift+T reopens closed tabs. Workspace switching uses Alt+backquote / Alt+Shift+backquote. New terminal remains available through actions and can be assigned a shortcut. |
+| Sidebar               | Upstream sections, archive drawer, status and subagent metadata, with fork workspace history controls, cross-project moves and persistent ordering. Presentation still needs a retained visual review artifact.                                                                                                        |
+| Composer and timeline | Port audit mini chats, consent and handoff onto the new composer; preserve pins, editable rewind attachments, Finder references and local file actions.                                                                                                                                                                |
+| Browser and documents | Preserve browser previews and pause/resume, link preferences, PDF and spreadsheet panels, CSV source editing, citations and visualizations. Upstream remote proxy routing takes precedence where needed.                                                                                                               |
+| Identity and releases | Keep KarmaanEO identity, independent 0.3.0 product metadata, private workspaces, existing profile/state paths and fork release destinations. Plugin API baseline advances to 0.21.1 with the integrated API.                                                                                                           |
 
-## Execution sequence
+## What changed upstream
 
-1. **Foundation candidate:** integrate Brian’s feature branch without modifying the open source branch; backport the isolated large-Claude-transcript import fix from upstream `3e83f433da29b87a73da2550e34898e070b9856a` (#8457). Validate existing custom submission and editor behavior. This stage is a reviewable partial integration, not a 0.21.1 upgrade.
-2. **Host/runtime integration:** port placement and continuation graph invariants onto upstream lifecycle serialization; preserve stored-history handoffs using the new history APIs. Adopt canonical host history, persistent queues, provider switching, authentication and upload security as coherent changes. Remove local queue ownership only after compaction, reconnect, reload, Stop and cross-provider continuation tests establish equivalent behavior.
-3. **Navigation/action integration:** register fork actions in upstream’s new action system (the old keyboard dispatcher and route-shortcut modules are deleted upstream). Port configurable tab cycling and reopen semantics, visited-workspace history, originating-workspace links and browser/pane restoration. Keep Ctrl+Tab configurable rather than replacing it with upstream’s workspace switcher.
-4. **Composer and transcript integration:** port audit widgets, expansion, file spill, blocked/pending states, pins and rewind attachments onto the upstream composer and canonical timeline. Verify existing drafts and unsent mini-chat text, multiple pills, permission cards and partial-result consent.
-5. **Sidebar and preview integration:** preserve cross-project placement wrappers and persistent workspace order around upstream sections, archive drawer, status and subagent metadata. Produce before/after screenshots for the sidebar decision. Preserve browser preview ownership, pause/resume automation, PDF and spreadsheet rendering, CSV editing and file context menus.
-6. **Release candidate:** preserve independent KarmaanEO versions, private packages, plugin API baseline, fork destinations, profile directory and disabled upstream updater. Rebuild dependencies, run typecheck/lint and focused regressions, build macOS arm64 and check isolated app/daemon behavior. Open the integration PR with migration and rollback notes. Do not tag, publish or install until the reviewed candidate passes its gates.
+The repository's [changelog](../CHANGELOG.md) contains the release-by-release detail. The major architectural changes affecting this fork are:
 
-## Tracked ports
+- **0.16–0.18:** substantial chat, transcript, connection, provider, plugin and workspace improvements. These touch the same surfaces as fork pins, previews and composer changes, so preserving old files wholesale would discard upstream fixes.
+- **0.19:** switch providers within a chat; host-owned conversation history and queues that persist across reloads and restarts; plugin approvals, connected-device controls and browser profiles. CLI and daemon now require the newer upstream Node baseline from `.tool-versions`.
+- **0.20:** math rendering, workspace switching, live daemon passwords, action/plugin shortcuts, compressed connections and startup improvements. Security changes cover tool lineage, permission ceilings, browser/workspace boundaries, links and verified model downloads. Claude MCP sessions require Claude Code 2.1.326 or later.
+- **0.21:** revised sidebar, waiting/heartbeat status, archive behavior and performance improvements.
+- **0.21.1:** corrects local credential/password admission for non-loopback daemon listening addresses; this is why the candidate targets the patch release rather than 0.21.0.
 
-- [KAR-112](https://linear.app/karmaan/issue/KAR-112): host lifecycle, history, queues, provider switching and security.
-- [KAR-113](https://linear.app/karmaan/issue/KAR-113): replacement actions, tab navigation, placement and sidebar review.
-- [KAR-114](https://linear.app/karmaan/issue/KAR-114): audit pills, pins, attachments and previews on the upstream composer/timeline.
+## Validation — December 12, 2026
 
-## Foundation candidate verification — December 11, 2026
+Completed against the full integration working tree:
 
-- Fresh locked dependency install: passed.
-- App dependency and server builds: passed.
-- Complete workspace typecheck: passed (including final commit hooks after packaging finished).
-- Targeted lint: zero errors/warnings; formatting and diff checks passed.
-- Composer submission: 16 tests passed.
-- Real-browser text input and audit-pill editing: 8 tests passed using installed Google Chrome through a temporary config, removed after the run. The initial attempt could not launch because the pinned Chromium 1208 binary was missing.
-- Claude session import titles: 14 tests passed, including the upstream large-transcript regressions.
-- macOS arm64 desktop packaging: passed, local ad-hoc signature verified; packaged executable reported Electron 44.2.0 in Node mode.
-- No installed-app interaction, daemon migration, fresh real-provider audit, full regression suite or sidebar redesign preview was performed for this candidate. Existing PR #18 evidence covers prior isolated real-provider and mini-chat runs; those results are not new verification of this build.
-- A commit-hook typecheck overlapped the desktop build’s clean step and failed on missing generated declarations. Repeating the normal hook after the build finished passed; no checks were bypassed.
+- Fresh locked dependency installation, generated app dependencies and server build passed.
+- Final workspace typecheck, lint (zero errors/warnings) and repository formatting check passed.
+- Focused composer, pins, attachment, navigation, placement and link tests passed. Real-browser input/pill, pin rail and browser-preview unit tests passed (10 tests).
+- Host placement, continuation serialization and stored-history regressions passed; client workspace move regression passed.
+- CI workflow contracts passed (50 tests); fork release framework passed (15 tests); release metadata check passed. Fork release contracts replace upstream public npm publication expectations; all workspace packages remain private.
+- Isolated browser end-to-end checks passed for continuation draft persistence and send, linking/cycle rejection/unlink, reopening the same agent on macOS/Linux bindings, Finder references, cross-project workspace moves and reload, moved-file-tab ownership, reasoning expansion and turn collapse, and editable rewind attachment replacement.
+- Additional browser checks passed for tab cycling in both modes, host queue delivery, queued image editing/reload/exactly-once delivery, and staging/canceling/provider switching/rewind/reload (4 tests).
+- A fresh real Codex audit end-to-end run passed: inline pill activation, preserved main draft, request and follow-up, partial-result consent and file handoff, without opening another tab. The parent agent explicitly used Auto-review.
+- Final close-owner regression passed (21 tests), including saved terminal directory/name recovery and waiting for pane archives before reopening an agent.
 
-The full v0.21.1 integration remains unfinished. The foundation does not claim its API baseline or record its ancestry as merged. Existing release PR #17 and usage PR #19 remain separate.
+Browser verification used installed Google Chrome through temporary configs because the pinned Playwright browser/video binaries were absent. Temporary configs are removed before committing. No full local suite was run; broader checks belong in CI. Mobile, Windows and a live-state upgrade were not exercised. The installed app and live daemon on port 6767 were untouched.
 
-## Verification gates
+### Remaining gate and current blocker
 
-- Build generated workspace declarations before diagnosing types.
-- Run targeted test files, not the entire local suite. Use existing CI for broader checks.
-- Run audit submit unit and real-browser editor tests; check main-draft retention, inline activation, follow-up, result modes, no extra tabs and blocked Send/Queue.
-- Check tab cycling, Cmd+Shift+T, pane restoration, visited-workspace history and cross-project moves.
-- Check compaction queues, host restarts, reconnects, source-session preservation and provider switching with a temporary daemon only.
-- Check Markdown spaces, Codex citations, visualization output, Finder drops, attachment rewind and document previews.
-- Check pins and audit pills in the same chat, including collapsed turns and scrolling.
-- Preserve live `~/.paseo` and port 6767. Record actual checks, failures and skipped coverage.
+The full merge is resolved in working-tree source but has not been committed or pushed. PR #20 still points to the earlier foundation. Desktop packaging, isolated packaged startup, CI on the final commit and a retained sidebar preview are required before landing.
 
-## Trial conflict inventory
+Automatic approval review rejected the packaging attempt before execution because its access token could not refresh after an account change. This is an approval-service authentication failure, not a safety determination. Sign in again before retrying elevated packaging or Git operations; do not bypass review. The shared Git directory is outside the writable workspace, so staging and completing the merge also require functioning approval review. A Linear milestone/blocker comment was rejected by the same approval-service error and must be replayed; the Linear CLI also has no usable keyring credential. No Linear update was made for this milestone.
 
-Total: 112 paths. These are unresolved in the full-upgrade trial, not conflicts in the foundation candidate.
+## Maintaining the fork
 
-```text
-.github/workflows/ci.yml
-.github/workflows/desktop-release.yml
-.github/workflows/nix-update-hash.yml
-CHANGELOG.md
-CHANGELOG.zh-CN.md
-docs/agent-lifecycle.md
-docs/data-model.md
-docs/release.md
-nix/npm-deps.hash
-package-lock.json
-package.json
-packages/app/e2e/browser/agent-message-rewind.spec.ts
-packages/app/e2e/browser/direct-terminal-shortcut-pane-placement.spec.ts
-packages/app/e2e/browser/model-search-across-providers.spec.ts
-packages/app/e2e/browser/plugin-file-panel-settings.spec.ts
-packages/app/e2e/browser/provider-settings-refresh.spec.ts
-packages/app/e2e/browser/settings-host-page.spec.ts
-packages/app/e2e/support/helpers/plugin-provider-icons.ts
-packages/app/package.json
-packages/app/src/agent-stream/view.tsx
-packages/app/src/app/_layout.tsx
-packages/app/src/assistant-file-links/parse.ts
-packages/app/src/assistant-file-links/provider.tsx
-packages/app/src/assistant-file-links/use-file-link.ts
-packages/app/src/attachments/service.ts
-packages/app/src/components/floating-header/index.tsx
-packages/app/src/components/left-sidebar.tsx
-packages/app/src/components/markdown/renderers.web.tsx
-packages/app/src/components/markdown/source.ts
-packages/app/src/components/message.tsx
-packages/app/src/components/rewind/composer-restore.tsx
-packages/app/src/components/rewind/use-rewind-agent-mutation.ts
-packages/app/src/components/sidebar-workspace-list.tsx
-packages/app/src/components/terminal-emulator.tsx
-packages/app/src/components/terminal-pane.tsx
-packages/app/src/components/toast-host.tsx
-packages/app/src/components/workspace-tab-drag-scope.web.tsx
-packages/app/src/composer/dock/index.native.tsx
-packages/app/src/composer/dock/overlay-placement.test.ts
-packages/app/src/composer/draft/workspace-tab.tsx
-packages/app/src/composer/index.tsx
-packages/app/src/composer/submit.ts
-packages/app/src/desktop/browser/automation/handler.test.ts
-packages/app/src/hooks/use-keyboard-shortcuts.ts
-packages/app/src/i18n/resources/ar.ts
-packages/app/src/i18n/resources/en.ts
-packages/app/src/i18n/resources/es.ts
-packages/app/src/i18n/resources/fr.ts
-packages/app/src/i18n/resources/ja.ts
-packages/app/src/i18n/resources/ko.ts
-packages/app/src/i18n/resources/pt-BR.ts
-packages/app/src/i18n/resources/ru.ts
-packages/app/src/i18n/resources/zh-CN.ts
-packages/app/src/keyboard/actions.ts
-packages/app/src/keyboard/internal/sources/electron-browser.test.ts
-packages/app/src/keyboard/internal/sources/electron-browser.ts
-packages/app/src/keyboard/keyboard-action-dispatcher.ts
-packages/app/src/keyboard/keyboard-shortcuts.test.ts
-packages/app/src/keyboard/keyboard-shortcuts.ts
-packages/app/src/keyboard/route-shortcut.test.ts
-packages/app/src/keyboard/route-shortcut.ts
-packages/app/src/panels/agent-panel.tsx
-packages/app/src/runtime/directory-sync/index.test.ts
-packages/app/src/runtime/directory-sync/internal/agent-store.ts
-packages/app/src/runtime/host-runtime.test.ts
-packages/app/src/runtime/host-runtime.ts
-packages/app/src/runtime/replica-cache/index.ts
-packages/app/src/screens/settings/plugins-page.test.tsx
-packages/app/src/screens/workspace/workspace-screen.tsx
-packages/app/src/screens/workspace/workspace-tab-presentation.tsx
-packages/app/src/stores/draft-store/state.ts
-packages/app/src/stores/workspace-layout-storage.ts
-packages/app/src/stores/workspace-layout-store.test.ts
-packages/app/src/stores/workspace-layout-store.ts
-packages/app/src/timeline/session-stream-reducers.ts
-packages/app/src/utils/explorer-paths.ts
-packages/app/src/utils/open-service-url.ts
-packages/app/test-stubs/lucide-react-native.ts
-packages/cli/package.json
-packages/client/package.json
-packages/client/src/daemon-client.test.ts
-packages/client/src/daemon-client.ts
-packages/desktop/bin/paseo
-packages/desktop/electron-builder.yml
-packages/desktop/package.json
-packages/desktop/src/daemon/desktop-packaging.test.ts
-packages/desktop/src/features/auto-updater.test.ts
-packages/expo-two-way-audio/package.json
-packages/highlight/package.json
-packages/plugin/package.json
-packages/protocol/package.json
-packages/protocol/src/messages.ts
-packages/protocol/src/plugin-requirements.test.ts
-packages/relay/package.json
-packages/server/package.json
-packages/server/src/server/agent/agent-manager.test.ts
-packages/server/src/server/agent/agent-manager.ts
-packages/server/src/server/agent/providers/mock-load-test-agent.ts
-packages/server/src/server/authorization/operation-permissions.ts
-packages/server/src/server/bootstrap.ts
-packages/server/src/server/plugins/runtime.posix.test.ts
-packages/server/src/server/session.ts
-packages/server/src/server/session.workspaces.test.ts
-packages/server/src/server/test-utils/paseo-daemon.ts
-packages/server/src/terminal/worker-terminal-manager.test.ts
-packages/server/src/terminal/worker-terminal-manager.ts
-packages/website/package.json
-plugins/package.json
-scripts/ci-workflow.test.mjs
-scripts/push-current-release-tag.mjs
-scripts/release-version-utils.test.mjs
-scripts/set-release-version.mjs
-```
+Keep `origin` pointed at `northmanrnd/KarmaanEO`, `upstream` at `getpaseo/paseo`, and `karmaaneo` as the product branch. Preserve shared history: integrate a pinned upstream release in a separate branch and worktree, resolve architectural changes coherently, then validate the fork behaviors above before landing. Never rebase published fork history or reset the product branch to upstream.
+
+Use cherry-picks with `-x` for isolated fixes needed ahead of a release, recording the upstream commit and dependencies. Use a real merge for a coherent release upgrade so Git records the integrated ancestry; otherwise the ahead count keeps including already-ported work. A commit count alone is not a feature or risk measure. Review release notes and affected subsystems first. Keep fork changes focused and register extensions through upstream APIs where possible.
+
+Use separate product and API versions. Keep upstream automatic app updates disabled; only ship a validated KarmaanEO build. Existing release PR #17 and usage PR #19 remain separate from this integration.
+
+## Activation and rollback
+
+This integration does not authorize rewriting live registry files or copying a development profile over existing state. Build and inspect the isolated candidate first. At installation, quit the packaged app, take a private backup of its profile and daemon state, and replace the bundle deliberately. The new host owns canonical history and queues; do not assume an older host understands every file written by the newer host. Roll back the app and the matching pre-upgrade state together while the daemon is stopped. A Git revert alone does not roll back runtime data.

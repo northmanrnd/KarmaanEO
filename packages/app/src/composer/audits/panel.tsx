@@ -8,7 +8,7 @@ import type { AgentScreenAgent } from "@/hooks/use-agent-screen-state-machine";
 import type { TurnPresentation } from "@/timeline/turn-liveness";
 import { AuditEditorContext } from "./context";
 import { auditMessages } from "./model";
-import { X } from "lucide-react-native";
+import X from "lucide-react-native/icons/x";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Text, View, useWindowDimensions } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -47,7 +47,7 @@ export function AuditPromptPanel(props: {
         <Text style={styles.title}>Audit</Text>
         <Button
           variant="ghost"
-          size="xs"
+          size="sm"
           leftIcon={X}
           accessibilityLabel="Close audit"
           onPress={props.onClose}
@@ -177,7 +177,7 @@ export function AuditResultPanel(props: {
         />
         <Button
           variant="ghost"
-          size="xs"
+          size="sm"
           leftIcon={X}
           accessibilityLabel="Close audit"
           onPress={props.onClose}
@@ -185,13 +185,13 @@ export function AuditResultPanel(props: {
       </View>
       <View style={styles.actions}>
         <SegmentedControl
-          size="xs"
+          size="sm"
           options={MODES}
           value={record.mode}
           onValueChange={changeMode}
         />
         {record.result && record.result.coverage !== "complete" ? (
-          <Button size="xs" variant="ghost" disabled={operation.pending} onPress={togglePartial}>
+          <Button size="sm" variant="ghost" disabled={operation.pending} onPress={togglePartial}>
             {record.includePartial ? "Exclude partial result" : "Include partial result"}
           </Button>
         ) : null}
@@ -215,7 +215,7 @@ export function AuditResultPanel(props: {
         </Text>
       ) : null}
       {record.status === "error" || record.status === "interrupted" ? (
-        <Button size="xs" disabled={operation.pending} onPress={refresh}>
+        <Button size="sm" disabled={operation.pending} onPress={refresh}>
           Check status
         </Button>
       ) : null}
@@ -224,7 +224,7 @@ export function AuditResultPanel(props: {
           <Text style={styles.text}>
             {record.status === "permission" ? "Permission needed" : "Auditing…"}
           </Text>
-          <Button size="xs" variant="ghost" disabled={operation.pending} onPress={stop}>
+          <Button size="sm" variant="ghost" disabled={operation.pending} onPress={stop}>
             Stop audit
           </Button>
         </View>
