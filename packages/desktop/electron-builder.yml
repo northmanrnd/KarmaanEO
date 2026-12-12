@@ -49,6 +49,7 @@ mac:
   # Installed builds must retain a stable Developer ID identity across upgrades.
   hardenedRuntime: true
   notarize: true
+  sign: ./scripts/mac-sign.js
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.inherit.plist
   extraResources:

@@ -78,14 +78,31 @@ vi.mock("electron-updater", () => ({
 }));
 
 import {
-  checkForAppUpdate,
+  checkForAppUpdate as checkForForkAppUpdate,
+  createDesktopAppUpdateService,
   createAppUpdateLifecycleLogger,
-  downloadAndInstallUpdate,
+  downloadAndInstallUpdate as downloadForkUpdate,
   resolveStagingUserId,
   runElectronQuitAndInstall,
   shouldInstallAppUpdateOnQuit,
   shouldUseWindowProgressBar,
 } from "./auto-updater";
+
+const { checkForAppUpdate, downloadAndInstallUpdate } = createDesktopAppUpdateService(() => true);
+
+it("never checks or installs upstream updates in the packaged fork", async () => {
+  autoUpdaterMock.checkForUpdates.mockClear();
+  const result = await checkForForkAppUpdate({
+    currentVersion: "0.4.0",
+    releaseChannel: "stable",
+    intent: "manual",
+  });
+  expect(result).toMatchObject({ hasUpdate: false, latestVersion: "0.4.0", errorMessage: null });
+  expect(
+    await downloadForkUpdate({ currentVersion: "0.4.0", releaseChannel: "stable" }),
+  ).toMatchObject({ installed: false });
+  expect(autoUpdaterMock.checkForUpdates).not.toHaveBeenCalled();
+});
 
 describe("checkForAppUpdate", () => {
   it("treats an unpublished channel manifest as an unavailable update", async () => {

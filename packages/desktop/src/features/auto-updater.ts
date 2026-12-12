@@ -390,34 +390,39 @@ const appUpdatePacing = createAppUpdatePacing({
   },
 });
 
-const appUpdateService = createAppUpdateService({
-  runtime: new ElectronAppUpdateRuntime(),
-  // Local fork: upstream updates would replace the local Markdown fix.
-  isPackaged: () => false,
-  now: () => Date.now(),
-  bucket: async (version) => rolloutBucket(await getStagingUserId(), version),
-  pacing: appUpdatePacing,
-  updateMode: async () => (await getDesktopSettingsStore().get()).updates.mode,
-  onDownloadProgress: broadcastDownloadProgress,
-  reportSettingsError: (error) => {
-    console.warn(
-      "[auto-updater] Failed to read desktop update mode, defaulting to automatic:",
-      error,
-    );
-  },
-  reportCheckError: (error) => {
-    console.error("[auto-updater] Failed to check for updates:", error);
-  },
-  reportAdmissionError: (error) => {
-    console.warn("[auto-updater] Failed to place this install in the rollout, admitting:", error);
-  },
-  reportRuntimeError: (error) => {
-    console.error("[auto-updater] Updater event failed:", error);
-  },
-  reportInstallError: (message) => {
-    console.error("[auto-updater] Failed to download/install update:", message);
-  },
-});
+export function createDesktopAppUpdateService(isPackaged: () => boolean) {
+  return createAppUpdateService({
+    runtime: new ElectronAppUpdateRuntime(),
+    isPackaged,
+    now: () => Date.now(),
+    bucket: async (version) => rolloutBucket(await getStagingUserId(), version),
+    pacing: appUpdatePacing,
+    updateMode: async () => (await getDesktopSettingsStore().get()).updates.mode,
+    onDownloadProgress: broadcastDownloadProgress,
+    reportSettingsError: (error) => {
+      console.warn(
+        "[auto-updater] Failed to read desktop update mode, defaulting to automatic:",
+        error,
+      );
+    },
+    reportCheckError: (error) => {
+      console.error("[auto-updater] Failed to check for updates:", error);
+    },
+    reportAdmissionError: (error) => {
+      console.warn("[auto-updater] Failed to place this install in the rollout, admitting:", error);
+    },
+    reportRuntimeError: (error) => {
+      console.error("[auto-updater] Updater event failed:", error);
+    },
+    reportInstallError: (message) => {
+      console.error("[auto-updater] Failed to download/install update:", message);
+    },
+  });
+}
+
+// KarmaanEO releases are installed through the verified upgrade path. Upstream updates
+// must never replace the fork, even when Electron reports a packaged app.
+const appUpdateService = createDesktopAppUpdateService(() => false);
 
 // ---------------------------------------------------------------------------
 // Public API

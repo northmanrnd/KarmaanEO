@@ -42,26 +42,26 @@ function createFakeMacBundle(options: {
   shimPath: string;
 } {
   const root = mkdtempSync(join(tmpdir(), "paseo-cli-shim-test-"));
-  const appPath = join(root, "Paseo.app");
+  const appPath = join(root, "KarmaanEO.app");
   const contentsPath = join(appPath, "Contents");
   const resourcesPath = join(contentsPath, "Resources");
   const shimPath = join(resourcesPath, "bin", "paseo");
-  const mainPath = join(contentsPath, "MacOS", "Paseo");
+  const mainPath = join(contentsPath, "MacOS", "KarmaanEO");
   const genericHelperPath = join(
     contentsPath,
     "Frameworks",
-    "Paseo Helper.app",
+    "KarmaanEO Helper.app",
     "Contents",
     "MacOS",
-    "Paseo Helper",
+    "KarmaanEO Helper",
   );
   const pluginHelperPath = join(
     contentsPath,
     "Frameworks",
-    "Paseo Helper (Plugin).app",
+    "KarmaanEO Helper (Plugin).app",
     "Contents",
     "MacOS",
-    "Paseo Helper (Plugin)",
+    "KarmaanEO Helper (Plugin)",
   );
 
   mkdirSync(dirname(shimPath), { recursive: true });
@@ -149,10 +149,10 @@ describe("desktop packaging", () => {
     expect(runtimeTrace).toContain('"packages/server/dist/server/skills/**"');
   });
 
-  it("registers Paseo agent links with the operating system", () => {
+  it("registers KarmaanEO agent links with the operating system", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
 
-    expect(config).toContain("name: Paseo agent link");
+    expect(config).toContain("name: KarmaanEO agent link");
     expect(config).toContain("- paseo");
   });
 
@@ -207,7 +207,7 @@ describe("desktop packaging", () => {
       const result = spawnSync(bundle.shimPath, ["--version"], { encoding: "utf8" });
 
       expect(result.status).toBe(1);
-      expect(result.stderr).toContain("Bundled Paseo Helper (Plugin) executable not found");
+      expect(result.stderr).toContain("Bundled KarmaanEO Helper (Plugin) executable not found");
       expect(result.stdout).not.toContain("main-executable");
       expect(result.stdout).not.toContain("generic-helper-executable");
     } finally {
@@ -274,7 +274,7 @@ describe("desktop packaging", () => {
 
     expect(macSign.default).toBe(macSign.sign);
 
-    const appPath = "/tmp/release/mac-arm64/Paseo.app";
+    const appPath = "/tmp/release/mac-arm64/KarmaanEO.app";
     const appPlist = join(packageRoot, "build", "entitlements.mac.plist");
     const inheritPlist = join(packageRoot, "build", "entitlements.mac.inherit.plist");
     const loginHelperPlist = join(packageRoot, "build", "entitlements.mac.login.plist");
@@ -328,31 +328,32 @@ describe("desktop packaging", () => {
       entitlements: appPlist,
     });
 
-    expect(forFile("Contents/Frameworks/Paseo Helper (Plugin).app")).toEqual({
+    expect(forFile("Contents/Frameworks/KarmaanEO Helper (Plugin).app")).toEqual({
       hardenedRuntime: true,
       timestamp: "http://timestamp.apple.com/ts01",
       additionalArguments: ["--strict"],
       entitlements: macSign.PLUGIN_HELPER_ENTITLEMENTS_PATH,
     });
     expect(
-      forFile("Contents/Frameworks/Paseo Helper (Plugin).app/Contents/MacOS/Paseo Helper (Plugin)")
-        .entitlements,
+      forFile(
+        "Contents/Frameworks/KarmaanEO Helper (Plugin).app/Contents/MacOS/KarmaanEO Helper (Plugin)",
+      ).entitlements,
     ).toBe(macSign.PLUGIN_HELPER_ENTITLEMENTS_PATH);
 
     for (const libraryValidatedPath of [
-      "Contents/Frameworks/Paseo Helper.app",
-      "Contents/Frameworks/Paseo Helper.app/Contents/MacOS/Paseo Helper",
-      "Contents/Frameworks/Paseo Helper (GPU).app",
-      "Contents/Frameworks/Paseo Helper (GPU).app/Contents/MacOS/Paseo Helper (GPU)",
-      "Contents/Frameworks/Paseo Helper (Renderer).app",
-      "Contents/Frameworks/Paseo Helper (Renderer).app/Contents/MacOS/Paseo Helper (Renderer)",
+      "Contents/Frameworks/KarmaanEO Helper.app",
+      "Contents/Frameworks/KarmaanEO Helper.app/Contents/MacOS/KarmaanEO Helper",
+      "Contents/Frameworks/KarmaanEO Helper (GPU).app",
+      "Contents/Frameworks/KarmaanEO Helper (GPU).app/Contents/MacOS/KarmaanEO Helper (GPU)",
+      "Contents/Frameworks/KarmaanEO Helper (Renderer).app",
+      "Contents/Frameworks/KarmaanEO Helper (Renderer).app/Contents/MacOS/KarmaanEO Helper (Renderer)",
       "Contents/Frameworks/Squirrel.framework/Versions/A/Resources/ShipIt",
-      "Contents/Resources/app.asar.unpacked/Paseo Helper (Plugin).app/Contents/MacOS/fake",
+      "Contents/Resources/app.asar.unpacked/KarmaanEO Helper (Plugin).app/Contents/MacOS/fake",
     ]) {
       expect(forFile(libraryValidatedPath).entitlements, libraryValidatedPath).toBe(inheritPlist);
     }
 
-    expect(forFile("Contents/Library/LoginItems/Paseo Login Helper.app").entitlements).toBe(
+    expect(forFile("Contents/Library/LoginItems/KarmaanEO Login Helper.app").entitlements).toBe(
       loginHelperPlist,
     );
 
@@ -385,24 +386,24 @@ describe("desktop packaging", () => {
 
     const root = mkdtempSync(join(tmpdir(), "paseo-darwin-smoke-test-"));
     try {
-      const appPath = join(root, "Paseo.app");
+      const appPath = join(root, "KarmaanEO.app");
       const pluginHelperExe = join(
         appPath,
         "Contents",
         "Frameworks",
-        "Paseo Helper (Plugin).app",
+        "KarmaanEO Helper (Plugin).app",
         "Contents",
         "MacOS",
-        "Paseo Helper (Plugin)",
+        "KarmaanEO Helper (Plugin)",
       );
       const genericHelperExe = join(
         appPath,
         "Contents",
         "Frameworks",
-        "Paseo Helper.app",
+        "KarmaanEO Helper.app",
         "Contents",
         "MacOS",
-        "Paseo Helper",
+        "KarmaanEO Helper",
       );
       const bundledAddon = join(
         appPath,
@@ -428,19 +429,19 @@ describe("desktop packaging", () => {
       const entitlementsByPath = new Map<string, string>([
         [appPath, readFileSync(join(packageRoot, "build", "entitlements.mac.plist"), "utf8")],
         [
-          join(appPath, "Contents", "Frameworks", "Paseo Helper.app"),
+          join(appPath, "Contents", "Frameworks", "KarmaanEO Helper.app"),
           readFileSync(join(packageRoot, "build", "entitlements.mac.inherit.plist"), "utf8"),
         ],
         [
-          join(appPath, "Contents", "Frameworks", "Paseo Helper (GPU).app"),
+          join(appPath, "Contents", "Frameworks", "KarmaanEO Helper (GPU).app"),
           readFileSync(join(packageRoot, "build", "entitlements.mac.inherit.plist"), "utf8"),
         ],
         [
-          join(appPath, "Contents", "Frameworks", "Paseo Helper (Renderer).app"),
+          join(appPath, "Contents", "Frameworks", "KarmaanEO Helper (Renderer).app"),
           readFileSync(join(packageRoot, "build", "entitlements.mac.inherit.plist"), "utf8"),
         ],
         [
-          join(appPath, "Contents", "Frameworks", "Paseo Helper (Plugin).app"),
+          join(appPath, "Contents", "Frameworks", "KarmaanEO Helper (Plugin).app"),
           readFileSync(join(packageRoot, "build", "entitlements.mac.plugin.plist"), "utf8"),
         ],
       ]);
@@ -551,10 +552,10 @@ describe("desktop packaging", () => {
           arch: "arm64",
           log: () => {},
           spawnSync: createFakeSpawn({
-            missingRuntimeFlagFor: join(appPath, "Contents", "Frameworks", "Paseo Helper.app"),
+            missingRuntimeFlagFor: join(appPath, "Contents", "Frameworks", "KarmaanEO Helper.app"),
           }),
         }),
-      ).toThrow(/Expected Hardened Runtime flag on Paseo Helper\.app/);
+      ).toThrow(/Expected Hardened Runtime flag on KarmaanEO Helper\.app/);
 
       const badEntitlements = new Map(entitlementsByPath);
       badEntitlements.set(
@@ -568,7 +569,7 @@ describe("desktop packaging", () => {
           log: () => {},
           spawnSync: createFakeSpawn({ entitlementsOverride: badEntitlements }),
         }),
-      ).toThrow(/Unexpected macOS entitlements on Paseo\.app/);
+      ).toThrow(/Unexpected macOS entitlements on KarmaanEO\.app/);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

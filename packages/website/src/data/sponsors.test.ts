@@ -7,7 +7,6 @@ const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 const WEBSITE_PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
 // Each README invites sponsors to the sponsor page in its own language, where the website has one.
 const READMES = [
-  { readme: "README.md", sponsorPage: "https://paseo.sh/sponsor" },
   { readme: "README.zh-CN.md", sponsorPage: "https://paseo.sh/zh-CN/sponsor" },
   { readme: "README.ja.md", sponsorPage: "https://paseo.sh/sponsor" },
   { readme: "README.ko.md", sponsorPage: "https://paseo.sh/sponsor" },
@@ -49,6 +48,14 @@ function readmeSponsorCells(readme: string) {
     return { invite: cell.match(/^<a href="([^"]+)">/)?.[1] };
   });
 }
+
+it("identifies the fork in the root README without claiming upstream sponsorship", () => {
+  const readme = readFileSync(`${REPO_ROOT}README.md`, "utf8");
+  expect(readme).toContain("# KarmaanEO");
+  expect(readme).toContain("getpaseo/paseo");
+  expect(readme).toContain("docs/karmaaneo.md");
+  expect(readmeSponsorCells("README.md")).toEqual([]);
+});
 
 describe("SPONSORS", () => {
   it.each(SPONSORS)("ships both logo inks for $name", (sponsor) => {
