@@ -77,6 +77,10 @@ Settings → Keyboard shortcuts → Tab navigation selects tab order (default) o
 focus history. In history mode, holding Ctrl walks a fixed recent-tab order; releasing
 Ctrl commits the selection.
 
+## Mid-prompt audits
+
+The [mid-prompt audit feature](mid-prompt-audits.md) adds `/audit` in the Electron composer, followed by a blank chat input that submits with Enter: scoped background agents, inline pills, review and follow-up, references/full-context modes, and file handoff for large results. It reuses the existing daemon agent and upload APIs.
+
 ## Message attachments and link preferences
 
 Branch drafts retain original image and structured attachment payloads available in the source chat's loaded history, up to the selected turn. Relative workspace file references resolve against the source agent directory before branching into another workspace. Provider transcripts often contain only rendered text: attachments absent from retained client history cannot be reconstructed. This includes unacknowledged prompts that the harness never recorded before a failed turn and that were discarded on reload. Local references continue to point to the original files, not a snapshot.

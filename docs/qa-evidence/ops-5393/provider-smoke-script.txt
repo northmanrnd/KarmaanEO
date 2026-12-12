@@ -1,0 +1,39 @@
+import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createTestPaseoDaemon } from './packages/server/src/server/test-utils/paseo-daemon.ts';
+import { DaemonClient } from './packages/server/src/server/test-utils/daemon-client.ts';
+import runnerModule from './packages/app/src/composer/audits/runner.ts';
+const { createAuditRunner } = runnerModule;
+import modelModule from './packages/app/src/composer/audits/model.ts';
+import type { AuditRecord } from './packages/app/src/composer/audits/model.ts';
+const { parseAuditResult } = modelModule;
+const cwd = await mkdtemp(join(tmpdir(), 'ops-5393-fixture-'));
+await writeFile(join(cwd, 'deployment-fixture.txt'), 'Synthetic audit fixture. Image builds run in CI. Deployment registration is manual on staging. Production deployment has not been verified. An exact historical registration command was not recorded.\n');
+const daemon = await createTestPaseoDaemon({agentClients:{},mcpEnabled:false,relayEnabled:false});
+const client = new DaemonClient({url:`ws://127.0.0.1:${daemon.port}/ws`,appVersion:'0.3.0'});
+let id: string | null = null;
+try {
+  await client.connect();
+  const runner=createAuditRunner(client);
+  id=crypto.randomUUID();
+  const record: AuditRecord={id,host:'test',workspaceId:null,cwd,provider:'codex',model:null,scope:{question:'Explain how the synthetic service is built and deployed.',context:'Read only deployment-fixture.txt in the current directory. This is a synthetic verification. Do not inspect any other file, service, or repository.',sources:'deployment-fixture.txt',exclusions:'No network access, no changes, no other sources.'},mode:'references',status:'starting',generation:0,result:null,error:null,includePartial:false,createdAt:new Date().toISOString()};
+  await runner.create(record);
+  let result=await client.waitForFinish(id,90_000);
+  if(result.status!=='idle'||!result.lastMessage) throw new Error(`Audit did not finish: ${result.status}: ${result.error}`);
+  await writeFile("/tmp/ops-5393-provider-response.txt", result.lastMessage);
+  const parsed=parseAuditResult(result.lastMessage);
+  if(!parsed.references.toLowerCase().includes('manual')||!parsed.fullContext.toLowerCase().includes('staging')) throw new Error('Audit omitted fixture facts.');
+  const uploaded=await client.uploadFile({fileName:'audit-smoke.md',mimeType:'text/markdown',bytes:new TextEncoder().encode(parsed.fullContext)});
+  if(!uploaded.file||uploaded.error) throw new Error(uploaded.error??'No uploaded audit file');
+  const artifact = await readFile(uploaded.file.path, 'utf8');
+  if (artifact !== parsed.fullContext) throw new Error('Uploaded artifact differs from audit output');
+  await runner.followup(id, 'Explain the production uncertainty in one sentence. Return the updated audit as JSON with coverage, references, and fullContext.');
+  const followup = await client.waitForFinish(id, 90_000);
+  if (followup.status !== 'idle' || !followup.lastMessage) throw new Error('Follow-up did not finish');
+  parseAuditResult(followup.lastMessage);
+  console.log(JSON.stringify({status:'passed',followup:'passed',artifactReadable:true,coverage:parsed.coverage,referenceLength:parsed.references.length,fullContextLength:parsed.fullContext.length,fileBytes:uploaded.file.size,backgroundWorkspaces:client.supportsBackgroundWorkspaces()}));
+} finally {
+  if(id) await client.cancelAgent(id).catch(()=>{});
+  await client.close(); await daemon.close(); await rm(cwd,{recursive:true,force:true});
+}
