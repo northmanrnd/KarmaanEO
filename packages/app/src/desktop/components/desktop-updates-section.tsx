@@ -417,9 +417,9 @@ export function LocalDaemonSection() {
         textStyle={settingsStyles.sectionHeaderLinkText}
         style={settingsStyles.sectionHeaderLink}
         onPress={handleOpenAdvancedSettings}
-        accessibilityLabel={t("desktop.daemon.openAdvancedSettings")}
+        accessibilityLabel={`${t("desktop.daemon.openAdvancedSettings")} · Paseo`}
       >
-        {t("desktop.daemon.advancedSettings")}
+        {`${t("desktop.daemon.advancedSettings")} · Paseo`}
       </Button>
     ),
     [advancedSettingsIcon, handleOpenAdvancedSettings, t],

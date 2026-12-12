@@ -287,7 +287,7 @@ export function HostPluginsPage({ serverId }: { serverId: string }) {
     () => (
       <ExternalLink
         href={PLUGIN_SOURCE_DOCS_URL}
-        label={t("settings.plugins.docs")}
+        label={`${t("settings.plugins.docs")} · Paseo`}
         testID="plugin-source-docs-link"
       />
     ),

@@ -9,6 +9,14 @@ The runtime app/window name is KarmaanEO. Its Electron profile stays in the exis
 
 Automatic upstream app updates remain disabled so upstream releases cannot overwrite fork changes. KarmaanEO versions start at `0.1.0`, independently of upstream. Releases target macOS Apple Silicon only; see the [release runbook](release.md) for versioning, beta promotion, immutable tags and release notes. All workspace packages are private.
 
+## Distribution and branding
+
+KarmaanEO distributes the macOS Apple Silicon app. The repository retains the
+upstream website, mobile apps, and other platform and publication configurations.
+Pairing, relay, the plugin registry, and hosted Hub can still use upstream Paseo
+services under their existing operators. See the [branding audit](whitelabel-audit.md)
+for the asset inventory, inherited services, and pending visual checks.
+
 ## Validate and build
 
 Use the Node version in `.tool-versions`, then:

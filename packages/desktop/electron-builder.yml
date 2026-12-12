@@ -3,7 +3,7 @@ appId: com.karmaan.karmaaneo
 productName: KarmaanEO
 executableName: KarmaanEO
 protocols:
-  - name: Paseo agent link
+  - name: KarmaanEO agent link
     schemes:
       - paseo
 afterPack: ./scripts/after-pack.js

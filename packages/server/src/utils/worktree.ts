@@ -1149,7 +1149,7 @@ async function assertWorktreeBelongsToRepo(cwd: string, worktreePath: string): P
     return;
   }
   if ((await getOwnershipRelativePath(callerRepoRoot, targetRepoRoot)) !== "") {
-    throw new Error("Refusing to delete non-Paseo worktree");
+    throw new Error("Refusing to delete non-KarmaanEO worktree");
   }
 }
 
@@ -1176,7 +1176,7 @@ export async function deletePaseoWorktree({
   } else if (cwd) {
     resolvedWorktreesRoot = await getPaseoWorktreesRoot(cwd, paseoHome, worktreesBaseRoot);
   } else {
-    throw new Error("cwd or worktreesRoot is required to delete a Paseo worktree");
+    throw new Error("cwd or worktreesRoot is required to delete a KarmaanEO worktree");
   }
 
   const requestedPath = worktreePath ?? join(resolvedWorktreesRoot, worktreeSlug!);
@@ -1194,7 +1194,7 @@ export async function deletePaseoWorktree({
   } else if (ownership.allowed && ownership.worktreePath) {
     resolvedWorktree = ownership.worktreePath;
   } else {
-    throw new Error("Refusing to delete non-Paseo worktree");
+    throw new Error("Refusing to delete non-KarmaanEO worktree");
   }
 
   if (cwd) {
@@ -1812,10 +1812,10 @@ async function validateGitBranchName(cwd: string, branchName: string): Promise<v
 function normalizeRequiredBaseBranch(baseBranch: string): string {
   const normalizedBaseBranch = normalizeBaseRefName(baseBranch);
   if (!normalizedBaseBranch) {
-    throw new Error("Base branch is required when creating a Paseo worktree");
+    throw new Error("Base branch is required when creating a KarmaanEO worktree");
   }
   if (normalizedBaseBranch === "HEAD") {
-    throw new Error("Base branch cannot be HEAD when creating a Paseo worktree");
+    throw new Error("Base branch cannot be HEAD when creating a KarmaanEO worktree");
   }
   return normalizedBaseBranch;
 }

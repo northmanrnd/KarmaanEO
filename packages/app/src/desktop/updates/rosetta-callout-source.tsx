@@ -3,15 +3,12 @@ import { useTranslation } from "react-i18next";
 import { SidebarCalloutDescriptionText } from "@/components/sidebar-callout";
 import { getIsElectronMac } from "@/constants/platform";
 import { useSidebarCallouts } from "@/contexts/sidebar-callout-context";
-import {
-  buildMacAppleSiliconDownloadUrl,
-  getDesktopRuntimeInfo,
-  type DesktopRuntimeInfo,
-} from "@/desktop/updates/desktop-updates";
+import { getDesktopRuntimeInfo, type DesktopRuntimeInfo } from "@/desktop/updates/desktop-updates";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { openExternalUrl } from "@/utils/open-external-url";
 
-const FALLBACK_DOWNLOAD_URL = "https://paseo.sh/download";
+const BUILD_INSTRUCTIONS_URL =
+  "https://github.com/northmanrnd/KarmaanEO/blob/karmaaneo/docs/karmaaneo.md";
 
 function RosettaCalloutDescription({ t }: { t: ReturnType<typeof useTranslation>["t"] }) {
   return (
@@ -30,10 +27,8 @@ export function RosettaCalloutSource() {
   const [runtimeInfo, setRuntimeInfo] = useState<DesktopRuntimeInfo | null>(null);
   const isElectronMac = getIsElectronMac();
 
-  const openDownload = useStableEvent(() => {
-    const downloadUrl =
-      buildMacAppleSiliconDownloadUrl(runtimeInfo?.appVersion) ?? FALLBACK_DOWNLOAD_URL;
-    void openExternalUrl(downloadUrl);
+  const openBuildInstructions = useStableEvent(() => {
+    void openExternalUrl(BUILD_INSTRUCTIONS_URL);
   });
 
   useEffect(() => {
@@ -73,14 +68,14 @@ export function RosettaCalloutSource() {
       dismissible: false,
       actions: [
         {
-          label: t("desktop.rosetta.download"),
-          onPress: openDownload,
+          label: t("desktop.rosetta.buildInstructions"),
+          onPress: openBuildInstructions,
           variant: "primary",
         },
       ],
       testID: "rosetta-callout",
     });
-  }, [callouts, isElectronMac, openDownload, runtimeInfo, t]);
+  }, [callouts, isElectronMac, openBuildInstructions, runtimeInfo, t]);
 
   return null;
 }

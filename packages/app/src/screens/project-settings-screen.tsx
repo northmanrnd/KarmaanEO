@@ -665,8 +665,8 @@ function ProjectConfigForm({
     () => (
       <ExternalLink
         href={WORKTREE_DOCS_URL}
-        label={t("settings.project.worktree.docs")}
-        tooltip={t("settings.project.worktree.docsTooltip")}
+        label={`${t("settings.project.worktree.docs")} · Paseo`}
+        tooltip={`${t("settings.project.worktree.docsTooltip")} · Paseo`}
         testID="worktree-setup-docs-link"
       />
     ),
@@ -676,8 +676,8 @@ function ProjectConfigForm({
     () => (
       <ExternalLink
         href={WORKTREE_DOCS_URL}
-        label={t("settings.project.worktree.docs")}
-        tooltip={t("settings.project.worktree.docsTooltip")}
+        label={`${t("settings.project.worktree.docs")} · Paseo`}
+        tooltip={`${t("settings.project.worktree.docsTooltip")} · Paseo`}
         testID="worktree-teardown-docs-link"
       />
     ),

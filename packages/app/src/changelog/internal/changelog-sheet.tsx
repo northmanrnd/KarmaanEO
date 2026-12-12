@@ -51,7 +51,7 @@ export function ChangelogSheet({ visible, onClose }: ChangelogSheetProps) {
 
   const header: SheetHeader = useMemo(
     () => ({
-      title: t("changelog.title"),
+      title: `${t("changelog.title")} · Paseo`,
       leading: sheetLeadingIcon,
       actions: (
         <Pressable
@@ -59,7 +59,7 @@ export function ChangelogSheet({ visible, onClose }: ChangelogSheetProps) {
           hitSlop={8}
           style={websiteButtonStyle}
           accessibilityRole="button"
-          accessibilityLabel={t("changelog.openWebsite")}
+          accessibilityLabel={`${t("changelog.openWebsite")} · Paseo`}
           testID="changelog-open-website"
         >
           <ThemedExternalLink

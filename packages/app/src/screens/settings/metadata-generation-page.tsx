@@ -93,7 +93,7 @@ export function MetadataGenerationPage({ serverId }: { serverId: string }) {
     () => (
       <ExternalLink
         href={METADATA_GENERATION_DOCS_URL}
-        label={t("settings.metadataGeneration.docs")}
+        label={`${t("settings.metadataGeneration.docs")} · Paseo`}
       />
     ),
     [t],

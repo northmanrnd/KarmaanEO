@@ -40,9 +40,9 @@ export function IntegrationsSection() {
         textStyle={settingsStyles.sectionHeaderLinkText}
         style={settingsStyles.sectionHeaderLink}
         onPress={handleOpenDocs}
-        accessibilityLabel={t("settings.integrations.docs.openCli")}
+        accessibilityLabel={`${t("settings.integrations.docs.openCli")} · Paseo`}
       >
-        {t("settings.integrations.docs.cli")}
+        {`${t("settings.integrations.docs.cli")} · Paseo`}
       </Button>
     ),
     [docsIcon, handleOpenDocs, t],

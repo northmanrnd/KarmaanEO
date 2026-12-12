@@ -1069,6 +1069,8 @@ function translateGitActionUnavailableMessage(
       "workspace.git.actions.unavailable.mergePrNoGithub",
     "Archive isn't available here because this workspace was not created as a Paseo worktree":
       "workspace.git.actions.unavailable.archiveNotWorktree",
+    "Archive isn't available here because this workspace was not created as a KarmaanEO worktree":
+      "workspace.git.actions.unavailable.archiveNotWorktree",
     "Merge PR isn't available because there isn't a pull request yet":
       "workspace.git.actions.unavailable.mergePrMissing",
     "Merge PR isn't available because the pull request is still a draft":

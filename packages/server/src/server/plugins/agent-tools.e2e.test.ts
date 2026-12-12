@@ -267,7 +267,7 @@ test.each([
     name: "Paseo",
     source: pluginSource.replace('name: "plugin_echo"', 'name: "list_agents"'),
     other: false,
-    message: /plugin tools-test.*Paseo tool list_agents/,
+    message: /plugin tools-test.*KarmaanEO tool list_agents/,
   },
   {
     name: "another plugin",

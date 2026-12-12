@@ -105,9 +105,9 @@ export function AgentSkillsSection({ serverId }: { serverId: string }) {
         textStyle={settingsStyles.sectionHeaderLinkText}
         style={settingsStyles.sectionHeaderLink}
         onPress={handleOpenDocs}
-        accessibilityLabel={t("settings.host.skills.openDocs")}
+        accessibilityLabel={`${t("settings.host.skills.openDocs")} · Paseo`}
       >
-        {t("settings.host.skills.docs")}
+        {`${t("settings.host.skills.docs")} · Paseo`}
       </Button>
     ),
     [docsIcon, handleOpenDocs, t],

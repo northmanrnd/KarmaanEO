@@ -32,7 +32,7 @@ export function CommunityLinks() {
         onPress={handleOpenGitHub}
         testID="community-links-github-star"
       >
-        Star
+        Star Paseo
       </Button>
       <Button
         variant="ghost"
@@ -41,7 +41,7 @@ export function CommunityLinks() {
         onPress={handleOpenSponsor}
         testID="community-links-sponsor"
       >
-        Sponsor
+        Sponsor Paseo
       </Button>
       <Button
         variant="ghost"
@@ -50,7 +50,7 @@ export function CommunityLinks() {
         onPress={handleOpenDiscord}
         testID="community-links-discord"
       >
-        Community
+        Paseo community
       </Button>
     </View>
   );

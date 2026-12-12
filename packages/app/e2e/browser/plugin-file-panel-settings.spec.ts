@@ -17,7 +17,7 @@ import { seedWorkspace } from "../support/helpers/seed-client";
 import { openSettingsSection } from "../support/helpers/settings";
 
 const ASK_EVERY_TIME = "Ask every time";
-const SOURCE_OPTION = "Source — Paseo";
+const SOURCE_OPTION = "Source — KarmaanEO";
 
 function markdownRow(page: Page) {
   return page.getByTestId("file-panel-settings-row-ext:md");
@@ -142,9 +142,9 @@ test("Settings > Files offers the built-in PDF preview in place of a missing pan
   const dropdown = row.getByRole("button", { name: ".pdf: Not on a connected host" });
   await expect(dropdown).toBeEnabled({ timeout: 30_000 });
   await dropdown.click();
-  await expect(page.getByRole("menuitem", { name: "PDF — Paseo" })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "PDF — KarmaanEO" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("menuitem", { name: "PDF — Paseo" })).toBeHidden();
+  await expect(page.getByRole("menuitem", { name: "PDF — KarmaanEO" })).toBeHidden();
   await row.getByRole("button", { name: "Ask again for .pdf", exact: true }).click();
   await expect(page.getByTestId("file-panel-settings-empty")).toBeVisible();
 });
