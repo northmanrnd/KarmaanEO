@@ -17,6 +17,27 @@ A trial full merge found 112 conflicted paths (see actual count in the inventory
 5. **Sidebar and preview integration:** preserve cross-project placement wrappers and persistent workspace order around upstream sections, archive drawer, status and subagent metadata. Produce before/after screenshots for the sidebar decision. Preserve browser preview ownership, pause/resume automation, PDF and spreadsheet rendering, CSV editing and file context menus.
 6. **Release candidate:** preserve independent KarmaanEO versions, private packages, plugin API baseline, fork destinations, profile directory and disabled upstream updater. Rebuild dependencies, run typecheck/lint and focused regressions, build macOS arm64 and check isolated app/daemon behavior. Open the integration PR with migration and rollback notes. Do not tag, publish or install until the reviewed candidate passes its gates.
 
+## Tracked ports
+
+- [KAR-112](https://linear.app/karmaan/issue/KAR-112): host lifecycle, history, queues, provider switching and security.
+- [KAR-113](https://linear.app/karmaan/issue/KAR-113): replacement actions, tab navigation, placement and sidebar review.
+- [KAR-114](https://linear.app/karmaan/issue/KAR-114): audit pills, pins, attachments and previews on the upstream composer/timeline.
+
+## Foundation candidate verification — December 11, 2026
+
+- Fresh locked dependency install: passed.
+- App dependency and server builds: passed.
+- Complete workspace typecheck: passed (including final commit hooks after packaging finished).
+- Targeted lint: zero errors/warnings; formatting and diff checks passed.
+- Composer submission: 16 tests passed.
+- Real-browser text input and audit-pill editing: 8 tests passed using installed Google Chrome through a temporary config, removed after the run. The initial attempt could not launch because the pinned Chromium 1208 binary was missing.
+- Claude session import titles: 14 tests passed, including the upstream large-transcript regressions.
+- macOS arm64 desktop packaging: passed, local ad-hoc signature verified; packaged executable reported Electron 44.2.0 in Node mode.
+- No installed-app interaction, daemon migration, fresh real-provider audit, full regression suite or sidebar redesign preview was performed for this candidate. Existing PR #18 evidence covers prior isolated real-provider and mini-chat runs; those results are not new verification of this build.
+- A commit-hook typecheck overlapped the desktop build’s clean step and failed on missing generated declarations. Repeating the normal hook after the build finished passed; no checks were bypassed.
+
+The full v0.21.1 integration remains unfinished. The foundation does not claim its API baseline or record its ancestry as merged. Existing release PR #17 and usage PR #19 remain separate.
+
 ## Verification gates
 
 - Build generated workspace declarations before diagnosing types.
