@@ -237,3 +237,88 @@ describe("ComposerTextInput web IME composition", () => {
     expect(mounted.textarea.value).toBe("");
   });
 });
+
+import { EditingTextInput as AuditTextInput } from "@/components/ui/composer-text-input.electron";
+import { AuditEditorContext, type AuditEditorActions } from "@/composer/audits/context";
+import { AuditModel, type AuditRecord } from "@/composer/audits/model";
+import { page, userEvent } from "vitest/browser";
+
+it("inserts an audit at the caret, keeps surrounding draft text, and restores its pill through undo", async () => {
+  const model = new AuditModel({ read: async () => ({}), write: async () => {} });
+  await model.load();
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  const ref = React.createRef<ComposerTextInputHandle>();
+  let insert: ((record: AuditRecord) => void) | null = null;
+  const actions = auditTestActions(model, (callback) => {
+    insert = callback;
+  });
+  await act(async () =>
+    root.render(
+      <AuditEditorContext.Provider value={actions}>
+        <AuditTextInput ref={ref} initialValue="Before " />
+      </AuditEditorContext.Provider>,
+    ),
+  );
+  try {
+    act(() => {
+      ref.current?.setSelection({ start: 7, end: 7 });
+      ref.current?.focus();
+    });
+    await userEvent.keyboard("/audit");
+    expect(insert).not.toBeNull();
+    const record: AuditRecord = {
+      id: "test-audit",
+      host: "host",
+      workspaceId: null,
+      cwd: "/repo",
+      provider: "codex",
+      model: null,
+      scope: { question: "Deployment", context: "", sources: "repo", exclusions: "" },
+      mode: "references",
+      status: "starting",
+      generation: 0,
+      result: null,
+      error: null,
+      includePartial: false,
+      createdAt: "2026-12-09T00:00:00Z",
+    };
+    await act(async () => {
+      if (insert) insert(record);
+    });
+    await act(async () =>
+      model.create(record, {
+        create: async () => {},
+        wait: () => new Promise(() => {}),
+        followup: async () => {},
+        stop: async () => {},
+      }),
+    );
+    expect(ref.current?.getText()).toBe("Before [[audit:test-audit]] ");
+    await expect
+      .poll(() => container.querySelector('[data-testid="audit-pill-test-audit"]'))
+      .not.toBeNull();
+    await userEvent.keyboard("continue writing");
+    expect(ref.current?.getText()).toContain("continue writing");
+    await page.screenshot({ element: container });
+    act(() => {
+      ref.current?.setSelection({ start: 27, end: 27 });
+    });
+    await userEvent.keyboard("{Backspace}{Backspace}");
+    expect(ref.current?.getText()).not.toContain("[[audit:test-audit]]");
+    const undo = navigator.platform.includes("Mac") ? "{Meta>}z{/Meta}" : "{Control>}z{/Control}";
+    await userEvent.keyboard(undo);
+    expect(ref.current?.getText()).toContain("[[audit:test-audit]]");
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
+
+function auditTestActions(
+  model: AuditModel,
+  openScope: AuditEditorActions["openScope"],
+): AuditEditorActions {
+  return { model, enabled: true, openScope, openResult: () => {} };
+}
