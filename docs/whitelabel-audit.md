@@ -2,7 +2,7 @@
 
 KarmaanEO ships for macOS Apple Silicon. The app bundle, executable, Electron display name and desktop bundle ID already use KarmaanEO. The repository also contains upstream website, mobile, Linux, Windows, Nix and container surfaces. They describe inherited projects or build targets and are outside the current distribution.
 
-This is a source audit. The [match inventory](whitelabel-audit-inventory.txt) records case-insensitive matches in tracked text by area and source line. Lines can contain both branding and compatibility identifiers. The asset inventory below covers artwork that a text search misses. Bundle rendering and installed behavior still need verification.
+This is a source audit. The [match inventory](whitelabel-audit-inventory.txt) records case-insensitive matches in tracked text by area and source line. Lines can contain both branding and compatibility identifiers. The asset inventory below covers artwork that a text search misses. The source inventory predates the v0.21.1 port; the [combined integration record](karmaaneo-upstream-integration.md) tracks current validation. Bundle rendering and installed behavior still need verification.
 
 ## macOS branding
 

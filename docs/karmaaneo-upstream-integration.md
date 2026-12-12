@@ -14,7 +14,7 @@ The candidate combines the full tagged upstream release with the fork's existing
 | Sidebar               | Upstream sections, archive drawer, status and subagent metadata, with fork workspace history controls, cross-project moves and persistent ordering. Presentation still needs a retained visual review artifact.                                                                                                        |
 | Composer and timeline | Port audit mini chats, consent and handoff onto the new composer; preserve pins, editable rewind attachments, Finder references and local file actions.                                                                                                                                                                |
 | Browser and documents | Preserve browser previews and pause/resume, link preferences, PDF and spreadsheet panels, CSV source editing, citations and visualizations. Upstream remote proxy routing takes precedence where needed.                                                                                                               |
-| Identity and releases | Keep KarmaanEO identity, independent 0.3.0 product metadata, private workspaces, existing profile/state paths and fork release destinations. Plugin API baseline advances to 0.21.1 with the integrated API.                                                                                                           |
+| Identity and releases | Keep KarmaanEO identity, independent 0.4.0 product metadata, private workspaces, existing profile/state paths and fork release destinations. Plugin API baseline advances to 0.21.1 with the integrated API.                                                                                                           |
 
 ## What changed upstream
 
@@ -42,11 +42,13 @@ Completed against the full integration working tree:
 
 Browser verification used installed Google Chrome through temporary configs because the pinned Playwright browser/video binaries were absent. Temporary configs are removed before committing. No full local suite was run; broader checks belong in CI. Mobile, Windows and a live-state upgrade were not exercised. The installed app and live daemon on port 6767 were untouched.
 
-### Remaining gate and current blocker
+### Combined 0.4.0 release candidate
 
-The full merge is resolved in working-tree source but has not been committed or pushed. PR #20 still points to the earlier foundation. Desktop packaging, isolated packaged startup, CI on the final commit and a retained sidebar preview are required before landing.
+The upstream merge is recorded in `b0248bf14`. The combined candidate also includes KAR-110's theme-aware Tabby whitelabeling and KAR-109's install safeguards. The whitelabel branch is merged with its history preserved; retired upstream modules remain deleted and new sidebar surfaces use the fork mark. The installer and CI contracts pass 60 tests, and logo/localization/update checks pass 55 tests. Normal commit hooks passed formatting, lint and all workspace typechecks.
 
-Automatic approval review rejected the packaging attempt before execution because its access token could not refresh after an account change. This is an approval-service authentication failure, not a safety determination. Sign in again before retrying elevated packaging or Git operations; do not bypass review. The shared Git directory is outside the writable workspace, so staging and completing the merge also require functioning approval review. A Linear milestone/blocker comment was rejected by the same approval-service error and must be replayed; the Linear CLI also has no usable keyring credential. No Linear update was made for this milestone.
+The earlier approval-service authentication blocker cleared. Linear CLI authentication remains unavailable; issue updates use the connector. Product and workspace metadata are synchronized at 0.4.0. PR #20 replaces the earlier staged-foundation description with the combined release scope; the earlier release PR #17 is superseded by this candidate. Usage PR #19 remains separate.
+
+Release gates: validate the combined tree on Node 22.20.0, run broad existing CI, package and inspect the isolated Apple Silicon app, retain sidebar/pill visual evidence, then verify the production signing/notarization and installation preflight. This Mac currently has no valid signing identity and the repository has no signing secrets configured. An installable release requires the approved Developer ID and notarization setup; experimental ad-hoc test packaging cannot establish permission continuity or substitute for a distributable build. The two-release TCC continuity exercise in [macOS upgrades](macos-upgrades.md) remains an interactive test on a signed test installation.
 
 ## Maintaining the fork
 
@@ -54,7 +56,7 @@ Keep `origin` pointed at `northmanrnd/KarmaanEO`, `upstream` at `getpaseo/paseo`
 
 Use cherry-picks with `-x` for isolated fixes needed ahead of a release, recording the upstream commit and dependencies. Use a real merge for a coherent release upgrade so Git records the integrated ancestry; otherwise the ahead count keeps including already-ported work. A commit count alone is not a feature or risk measure. Review release notes and affected subsystems first. Keep fork changes focused and register extensions through upstream APIs where possible.
 
-Use separate product and API versions. Keep upstream automatic app updates disabled; only ship a validated KarmaanEO build. Existing release PR #17 and usage PR #19 remain separate from this integration.
+Use separate product and API versions. Keep upstream automatic app updates disabled; only ship a validated KarmaanEO build. The combined 0.4.0 candidate supersedes release PR #17; usage PR #19 remains separate.
 
 ## Activation and rollback
 
