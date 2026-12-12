@@ -221,7 +221,7 @@ function RelayConsent(props: PairDeviceBodyProps) {
         <Text style={styles.consentDescription}>{t("pairing.device.enableDescription")}</Text>
         <ExternalLink
           href={RELAY_DOCS_URL}
-          label={t("pairing.device.relayDocs")}
+          label={`${t("pairing.device.relayDocs")} · Paseo`}
           accessibilityLabel={t("pairing.device.relayDocsAccessibility")}
         />
       </View>

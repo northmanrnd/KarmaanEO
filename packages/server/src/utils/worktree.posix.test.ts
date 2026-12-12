@@ -1787,7 +1787,7 @@ describe.skipIf(isPlatform("win32"))("worktree POSIX-only", () => {
       expect(ownership.allowed).toBe(false);
       await expect(
         deletePaseoWorktree({ cwd: repoDir, worktreePath: fakeDir, paseoHome }),
-      ).rejects.toThrow("Refusing to delete non-Paseo worktree");
+      ).rejects.toThrow("Refusing to delete non-KarmaanEO worktree");
       expect(existsSync(fakeDir)).toBe(true);
     });
   });

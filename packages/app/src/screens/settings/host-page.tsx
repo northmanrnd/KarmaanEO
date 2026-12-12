@@ -797,7 +797,7 @@ function AutoArchiveMergedWorkspacesCard({ serverId }: { serverId: string }) {
     <SettingsCard testID="host-page-auto-archive-merged-workspaces-card">
       <SettingsRow
         label="Archive merged PR workspaces"
-        hint="Automatically archive clean Paseo workspaces after their pull request is merged"
+        hint="Automatically archive clean KarmaanEO workspaces after their pull request is merged"
       >
         <Switch
           value={config?.autoArchiveAfterMerge === true}

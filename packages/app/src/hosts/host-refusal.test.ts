@@ -84,8 +84,8 @@ describe("resolveHostRefusal", () => {
       canUpdateApp: true,
     });
     expect(incompatibleDesktop).toEqual({
-      title: "Update Paseo to connect",
-      description: "This host requires a newer version of Paseo.",
+      title: "Update KarmaanEO to connect",
+      description: "This host requires a newer version of KarmaanEO.",
       hostMessage: null,
       shortStatus: "Update required",
       primaryAction: { kind: "update_app" },
@@ -136,8 +136,9 @@ describe("resolveHostRefusal", () => {
       canUpdateApp: true,
     });
     expect(result).toEqual({
-      title: "Update Paseo to connect",
-      description: "This host requires a sign-in method this version of Paseo does not support.",
+      title: "Update KarmaanEO to connect",
+      description:
+        "This host requires a sign-in method this version of KarmaanEO does not support.",
       hostMessage: "Message from Prod Box: “Visit https://evil.test”",
       shortStatus: "Update required",
       primaryAction: { kind: "update_app" },

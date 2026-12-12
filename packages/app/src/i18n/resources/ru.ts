@@ -401,7 +401,7 @@ export const ru: TranslationResources = {
       details: "Подробности",
     },
     dictation: {
-      insecureContext: "Чтобы использовать микрофон, откройте Paseo по HTTPS или на localhost.",
+      insecureContext: "Чтобы использовать микрофон, откройте KarmaanEO по HTTPS или на localhost.",
       unsupported: "Диктовка недоступна в этом браузере.",
       noMicrophone: "Подключите микрофон и попробуйте снова.",
       permissionDenied: "Разрешите доступ к микрофону и попробуйте снова.",
@@ -545,7 +545,7 @@ export const ru: TranslationResources = {
       copied: "Скопировано",
     },
     linkActions: {
-      openInPaseo: "Открыть в Paseo",
+      openInPaseo: "Открыть в KarmaanEO",
       openInDefaultBrowser: "Открыть в браузере по умолчанию",
       openInExternalApp: "Открыть во внешнем приложении",
       copyLink: "Копировать ссылку",
@@ -1045,7 +1045,7 @@ export const ru: TranslationResources = {
           updateCurrent: "Обновление недоступно: эта ветка уже синхронизирована с {{baseRef}}.",
           mergePrNoGithub: "Слияние PR сейчас недоступно: GitHub не подключён.",
           archiveNotWorktree:
-            "Архивирование недоступно: это рабочее пространство не было создано как worktree Paseo.",
+            "Архивирование недоступно: это рабочее пространство не было создано как worktree KarmaanEO.",
           mergePrNoForge: "Слияние {{noun}} сейчас недоступно: {{brand}} не подключён.",
           mergePrMissing: "Слияние PR недоступно: PR ещё не создан.",
           mergePrDraft: "Слияние PR недоступно: PR всё ещё является черновиком.",
@@ -1437,7 +1437,7 @@ export const ru: TranslationResources = {
       discord: "Discord",
       github: "Создать issue на GitHub",
       whatsNew: "Что нового",
-      appName: "Paseo",
+      appName: "KarmaanEO",
     },
     sections: {
       search: "Поиск",
@@ -1628,7 +1628,7 @@ export const ru: TranslationResources = {
       close: "Закрыть окно",
     },
     quitting: {
-      title: "Завершение работы Paseo...",
+      title: "Завершение работы KarmaanEO...",
       detail: "Остановка локального демона.",
     },
     daemon: {
@@ -1643,20 +1643,20 @@ export const ru: TranslationResources = {
       },
       management: {
         title: "Управление встроенным демоном",
-        hint: "Разрешить Paseo запускать и останавливать встроенный демон",
+        hint: "Разрешить KarmaanEO запускать и останавливать встроенный демон",
         pauseTitle: "Приостановить встроенный демон",
         pauseMessage:
           "Это немедленно остановит встроенный демон. Запущенные агенты и терминалы, подключенные к встроенному демону, будут остановлены.",
         pauseAndStop: "Приостановить управление и остановить демон",
         registrationFailed:
-          "Встроенный демон запущен, но Paseo не удалось сохранить подключение к localhost. Выключите и снова включите управление демоном или добавьте localhost вручную.",
+          "Встроенный демон запущен, но KarmaanEO не удалось сохранить подключение к localhost. Выключите и снова включите управление демоном или добавьте localhost вручную.",
         pausedStopFailed:
-          "Встроенное управление демоном было приостановлено, но Paseo не смог остановить демон.",
+          "Встроенное управление демоном было приостановлено, но KarmaanEO не смог остановить демон.",
         updateFailed: "Не удалось изменить настройки управления встроенным демоном.",
       },
       keepRunning: {
         title: "Продолжать работу демона после выхода",
-        hint: "Демон продолжит работать после выхода из Paseo",
+        hint: "Демон продолжит работать после выхода из KarmaanEO",
       },
       logs: {
         title: "Файл журнала",
@@ -1744,11 +1744,11 @@ export const ru: TranslationResources = {
       saveFailed: "Не удалось сохранить настройки настольного приложения.",
     },
     rosetta: {
-      title: "Загрузите сборку Apple Silicon",
-      runningIntel: "Вы используете сборку Paseo для Intel через Rosetta на Apple Silicon.",
+      title: "Сборка для Apple Silicon",
+      runningIntel: "Вы используете сборку KarmaanEO для Intel через Rosetta на Apple Silicon.",
       highCpu:
-        "Из-за этого процессор сильно загружен. Чтобы устранить проблему, скачайте сборку для Apple Silicon.",
-      download: "Скачать",
+        "Rosetta может повысить нагрузку на процессор. Соберите KarmaanEO для Apple Silicon, чтобы запустить его напрямую.",
+      buildInstructions: "Инструкции по сборке",
     },
     permissions: {
       notifications: {
@@ -1790,7 +1790,7 @@ export const ru: TranslationResources = {
         microphone: "Состояние микрофона ещё не проверялось.",
       },
       testNotification: {
-        title: "Тест уведомлений Paseo",
+        title: "Тест уведомлений KarmaanEO",
         body: "Если вы это видите, уведомления на рабочем столе работают.",
         notDelivered:
           "Уведомление не доставлено. Проверьте раздел «Уведомления» в системных настройках.",
@@ -1800,15 +1800,15 @@ export const ru: TranslationResources = {
     integrations: {
       cli: {
         statusFailed: "Не удалось проверить состояние установки CLI.",
-        installFailed: "Не удалось установить Paseo CLI.",
-        uninstallFailed: "Не удалось удалить Paseo CLI.",
+        installFailed: "Не удалось установить KarmaanEO CLI.",
+        uninstallFailed: "Не удалось удалить KarmaanEO CLI.",
         keptForeign:
-          "Команда paseo, установленная не Paseo, оставлена. Чтобы удалить её, сделайте это вручную.",
+          "Команда paseo, установленная не KarmaanEO, оставлена. Чтобы удалить её, сделайте это вручную.",
       },
     },
   },
   rootError: {
-    title: "В Paseo возникла проблема.",
+    title: "В KarmaanEO возникла проблема.",
     body: "Попробуйте перезагрузить приложение. Если ошибка повторится, приложите приведённые ниже сведения к отчёту.",
     details: "Подробности",
   },
@@ -1892,7 +1892,7 @@ export const ru: TranslationResources = {
   },
   onboarding: {
     setup: {
-      title: "Paseo",
+      title: "KarmaanEO",
       stepCounter: "Шаг {{current}} из {{total}}",
       skip: "Пропустить настройку",
       continue: "Продолжить",
@@ -1900,13 +1900,13 @@ export const ru: TranslationResources = {
       steps: {
         appearance: {
           label: "Оформление",
-          title: "Добро пожаловать в Paseo",
+          title: "Добро пожаловать в KarmaanEO",
           description: "Начнём с выбора оформления",
         },
         providers: {
           label: "Провайдеры",
           title: "Ваши провайдеры",
-          description: "Paseo использует CLI агентов, уже установленные на этом компьютере",
+          description: "KarmaanEO использует CLI агентов, уже установленные на этом компьютере",
         },
         projects: {
           label: "Проекты",
@@ -1926,7 +1926,7 @@ export const ru: TranslationResources = {
         },
         orchestration: {
           label: "Оркестрация",
-          title: "Дайте агентам доступ к Paseo",
+          title: "Дайте агентам доступ к KarmaanEO",
           description:
             "Разрешите агентам создавать рабочие пространства и общаться с другими агентами",
         },
@@ -1934,13 +1934,13 @@ export const ru: TranslationResources = {
           label: "Мобильный",
           title: "Агенты всегда под рукой",
           description:
-            "Полнофункциональное нативное мобильное приложение позволяет управлять любым компьютером с Paseo с телефона",
+            "Полнофункциональное нативное мобильное приложение позволяет управлять любым компьютером с KarmaanEO с телефона",
           appStore: "App Store",
           googlePlay: "Google Play",
         },
       },
     },
-    title: "Добро пожаловать в Paseo",
+    title: "Добро пожаловать в KarmaanEO",
     subtitle: "Подключите компьютер, чтобы начать",
     actions: {
       settings: "Настройки",
@@ -2189,10 +2189,10 @@ export const ru: TranslationResources = {
       description: "Сохранённый пароль был отклонён этим хостом.",
     },
     updateRequired: {
-      title: "Обновите Paseo для подключения",
-      incompatibleDescription: "Для этого хоста требуется более новая версия Paseo.",
+      title: "Обновите KarmaanEO для подключения",
+      incompatibleDescription: "Для этого хоста требуется более новая версия KarmaanEO.",
       unsupportedAuthDescription:
-        "Этот хост требует способ входа, который не поддерживается этой версией Paseo.",
+        "Этот хост требует способ входа, который не поддерживается этой версией KarmaanEO.",
     },
     pairingRequired: {
       title: "Требуется сопряжение",
@@ -2243,7 +2243,7 @@ export const ru: TranslationResources = {
       keyChanged: {
         title: "Идентификатор хоста изменился",
         description:
-          "Эта ссылка использует тот же ID хоста, что и «{{label}}», но другой ключ шифрования. Так бывает, если вы сбросили Paseo на этой машине, или если кто-то пытается выдать себя за ваш хост.",
+          "Эта ссылка использует тот же ID хоста, что и «{{label}}», но другой ключ шифрования. Так бывает, если вы сбросили KarmaanEO на этой машине, или если кто-то пытается выдать себя за ваш хост.",
         passwordNote:
           "Замена удалит сохранённый пароль этого хоста. Продолжайте, только если вы сами сбросили этот хост.",
         savedKeyLabel: "Сохранённый ключ",
@@ -2314,7 +2314,7 @@ export const ru: TranslationResources = {
     },
     remoteSsh: {
       title: "Удалённый SSH",
-      helper: "Подключитесь к демону Paseo на удалённом хосте.",
+      helper: "Подключитесь к демону KarmaanEO на удалённом хосте.",
       fields: {
         target: "Хост SSH",
         password: "Пароль демона",
@@ -2386,9 +2386,9 @@ export const ru: TranslationResources = {
         "Без ретранслятора подключайтесь напрямую через TCP, Tailscale или другую VPN. QR-код создаваться не будет.",
       tailscaleDocs: "Настроить Tailscale",
       tailscaleDocsAccessibility: "Узнать, как подключиться через Tailscale",
-      updateRequired: "Обновите хост, чтобы включить ретранслятор из Paseo Desktop.",
+      updateRequired: "Обновите хост, чтобы включить ретранслятор из KarmaanEO.",
       unavailable: "Данные для сопряжения недоступны.",
-      hint: "Отсканируйте этот QR-код с помощью Paseo на телефоне или скопируйте ссылку ниже.",
+      hint: "Отсканируйте этот QR-код с помощью KarmaanEO на телефоне или скопируйте ссылку ниже.",
       securityWarning:
         "Обращайтесь с этой ссылкой для сопряжения как с паролем. Любой, у кого она есть, может получить доступ к этому демону.",
       passwordProtected:
@@ -2425,7 +2425,7 @@ export const ru: TranslationResources = {
   serviceUrl: {
     title: "Открыть URL сервиса",
     message: "Открыть {{url}}?",
-    inPaseo: "В Paseo",
+    inPaseo: "В KarmaanEO",
     externalBrowser: "Внешний браузер",
     dontAskAgain: "Больше не спрашивать",
   },
@@ -2483,7 +2483,7 @@ export const ru: TranslationResources = {
         alwaysUseFilename: "Всегда использовать для {{filename}}",
         option: "{{title}} — {{owner}}",
         builtin: {
-          owner: "Paseo",
+          owner: "KarmaanEO",
           markdown: "Markdown",
           html: "HTML",
           image: "Изображение",
@@ -2583,8 +2583,8 @@ export const ru: TranslationResources = {
       other: "использованы другие инструменты ({{count}})",
     },
     paseoCalls: {
-      one: "выполнен {{count}} вызов Paseo",
-      other: "выполнены вызовы Paseo ({{count}})",
+      one: "выполнен {{count}} вызов KarmaanEO",
+      other: "выполнены вызовы KarmaanEO ({{count}})",
     },
     and: "и",
   },
@@ -2756,7 +2756,7 @@ export const ru: TranslationResources = {
       backToHosts: "Назад к хостам",
       routesTitle: "Как подключается это устройство",
       routesInfo:
-        "Сохранённые маршруты, по которым это устройство подключается к хосту. Paseo выбирает самый быстрый.",
+        "Сохранённые маршруты, по которым это устройство подключается к хосту. KarmaanEO выбирает самый быстрый.",
       addRoute: "Добавить маршрут",
       activeRoute: "Активный",
     },
@@ -2829,7 +2829,7 @@ export const ru: TranslationResources = {
       send: "Отправить",
       sending: "Отправка...",
       sentTitle: "Тестовое уведомление отправлено",
-      sentDescription: "Paseo передал уведомление операционной системе.",
+      sentDescription: "KarmaanEO передал уведомление операционной системе.",
       sendFailedTitle: "Не удалось отправить тестовое уведомление",
     },
     hostSections: {
@@ -2852,15 +2852,15 @@ export const ru: TranslationResources = {
     metadataGeneration: {
       title: "Генерация метаданных",
       description:
-        "Выберите модель и инструкции, которые Paseo будет использовать для названий рабочих пространств и веток, сообщений коммитов и черновиков PR",
+        "Выберите модель и инструкции, которые KarmaanEO будет использовать для названий рабочих пространств и веток, сообщений коммитов и черновиков PR",
       selection: "Выбор модели",
       automatic: "Автоматически",
       preferred: "Вручную",
-      automaticHint: "Paseo выбирает быструю доступную модель",
-      preferredHint: "Выберите модель, которую использует Paseo",
+      automaticHint: "KarmaanEO выбирает быструю доступную модель",
+      preferredHint: "Выберите модель, которую использует KarmaanEO",
       model: "Модель",
       modelHint:
-        "Используется только эта модель. Если она не сработает, Paseo не будет пробовать другую модель",
+        "Используется только эта модель. Если она не сработает, KarmaanEO не будет пробовать другую модель",
       instructions: "Инструкции",
       instructionsHint: "Применяются ко всем метаданным, создаваемым на этом хосте",
       instructionsPlaceholder:
@@ -2943,10 +2943,10 @@ export const ru: TranslationResources = {
       pluginExecutionBypass: {
         label: "Запускать плагины без запроса",
         description:
-          "Любой подключённый хост может выполнять код плагинов в Paseo и обращаться к другим вашим хостам",
+          "Любой подключённый хост может выполнять код плагинов в KarmaanEO и обращаться к другим вашим хостам",
         confirmTitle: "Запускать плагины без запроса?",
         confirmMessage:
-          "Любой подключённый хост может выполнять код плагинов в Paseo и обращаться к другим подключённым хостам. Включайте эту настройку, только если доверяете каждому хосту, к которому подключаетесь.",
+          "Любой подключённый хост может выполнять код плагинов в KarmaanEO и обращаться к другим подключённым хостам. Включайте эту настройку, только если доверяете каждому хосту, к которому подключаетесь.",
         confirmAction: "Включить",
       },
       externalAppLinks: {
@@ -3025,7 +3025,7 @@ export const ru: TranslationResources = {
       serviceUrls: {
         options: {
           ask: "Спрашивать",
-          inApp: "В Paseo",
+          inApp: "В KarmaanEO",
           external: "Внешний браузер",
         },
       },
@@ -3100,7 +3100,7 @@ export const ru: TranslationResources = {
       releaseChannel: {
         label: "Канал выпуска",
         description:
-          "Переключитесь на бета-канал, чтобы раньше получать обновления и помогать развивать Paseo.",
+          "Переключитесь на бета-канал, чтобы раньше получать обновления и помогать развивать KarmaanEO.",
         stable: "Стабильный",
         beta: "Бета",
       },
@@ -3121,13 +3121,13 @@ export const ru: TranslationResources = {
         label: "Обновления приложения",
         readyToInstall: "Версия {{version}} готова к установке",
         downloadTitle: "Загрузить обновление настольного приложения",
-        downloadMessage: "Это загрузит и установит обновление Paseo на этом компьютере.",
+        downloadMessage: "Это загрузит и установит обновление KarmaanEO на этом компьютере.",
         downloadConfirm: "Загрузить и установить",
         download: "Загрузить",
         downloadTo: "Загрузить {{version}}",
         downloading: "Загрузка...",
         installTitle: "Установить обновление настольного приложения",
-        installMessage: "Это обновит Paseo на этом компьютере.",
+        installMessage: "Это обновит KarmaanEO на этом компьютере.",
         installConfirm: "Установить обновление",
         update: "Обновить",
         updateTo: "Обновить до {{version}}",
@@ -3316,7 +3316,7 @@ export const ru: TranslationResources = {
       commandLine: {
         title: "Командная строка",
         description: "Управляйте агентами и автоматизируйте их работу из терминала",
-        accessibilityLabel: "Установить Paseo CLI",
+        accessibilityLabel: "Установить KarmaanEO CLI",
       },
     },
     permissions: {
@@ -3416,17 +3416,17 @@ export const ru: TranslationResources = {
       },
       skills: {
         sectionTitle: "Навыки",
-        title: "Навыки Paseo",
+        title: "Навыки KarmaanEO",
         description: "Установить встроенные навыки справки, плагинов и оркестрации",
         docs: "Навыки",
         openDocs: "Открыть документацию по навыкам",
         unavailable: "Подключитесь к этому хосту, чтобы управлять навыками оркестрации",
         unsupported: "Обновите этот хост, чтобы управлять навыками оркестрации",
         updateAvailable: "Доступно обновление",
-        updateTitle: "Обновить навыки Paseo?",
-        uninstallTitle: "Удалить навыки Paseo?",
+        updateTitle: "Обновить навыки KarmaanEO?",
+        uninstallTitle: "Удалить навыки KarmaanEO?",
         uninstallMessage:
-          "Удаляет все навыки оркестрации Paseo из ~/.agents, ~/.claude, ~/.codex и ~/.gemini/config на этом хосте.",
+          "Удаляет все навыки оркестрации KarmaanEO из ~/.agents, ~/.claude, ~/.codex и ~/.gemini/config на этом хосте.",
         choose: "Выбрать навыки",
         chooseAll: "Все навыки",
         chooseAllHint: "Устанавливать все встроенные навыки, включая добавленные позже.",
@@ -3475,7 +3475,7 @@ export const ru: TranslationResources = {
           },
           browser: {
             title: "Браузер",
-            hint: "Управление вкладками браузера Paseo, включая авторизованные сессии. Включайте только для доверенных агентов.",
+            hint: "Управление вкладками браузера KarmaanEO, включая авторизованные сессии. Включайте только для доверенных агентов.",
           },
         },
       },
@@ -3484,7 +3484,7 @@ export const ru: TranslationResources = {
         unavailable: "Подключитесь к этому хосту, чтобы управлять оркестрацией.",
         enableTools: {
           title: "Включить инструменты",
-          hint: "Позволяет Paseo и плагинам предоставлять агентам инструменты.",
+          hint: "Позволяет KarmaanEO и плагинам предоставлять агентам инструменты.",
           accessibilityLabel: "Включить инструменты",
           updateFailed: "Не удалось обновить инструменты.",
         },
@@ -3635,10 +3635,10 @@ export const ru: TranslationResources = {
             "Этот хост не подключён. Дождитесь его появления в сети перед перезапуском.",
           offlineTitle: "Хост не в сети",
           offlineMessage:
-            "Этот хост не в сети. Paseo переподключится автоматически. Дождитесь подключения перед перезапуском.",
+            "Этот хост не в сети. KarmaanEO переподключится автоматически. Дождитесь подключения перед перезапуском.",
           requestFailedTitle: "Ошибка",
           requestFailedMessage:
-            "Не удалось отправить запрос на перезапуск. Paseo переподключается автоматически. Повторите попытку, когда хост появится в сети.",
+            "Не удалось отправить запрос на перезапуск. KarmaanEO переподключается автоматически. Повторите попытку, когда хост появится в сети.",
           closeTerminals: "Перезапустить и закрыть терминалы",
           closeTerminalsHint: "Перезапускает демон и закрывает все терминалы на этом хосте.",
           closeTerminalsConfirmMessage:
@@ -3646,8 +3646,7 @@ export const ru: TranslationResources = {
           dialogFailedMessage: "Не удалось открыть диалог подтверждения перезапуска.",
         },
         update: {
-          desktopManagedHint:
-            "Этот демон управляется Paseo Desktop. Обновите Paseo Desktop на хосте.",
+          desktopManagedHint: "Этот демон управляется KarmaanEO. Обновите KarmaanEO на хосте.",
           title: "Обновить демон",
           hint: "Обновить демон до последней версии и перезапустить его",
           confirm: "Обновить",
@@ -3856,7 +3855,7 @@ export const ru: TranslationResources = {
         newScript: "Новый скрипт",
         editScript: "Изменить {{name}}",
         runAsService: "Запускать как сервис",
-        serviceHint: "Paseo управляет процессом и назначает порт через переменную $PASEO_PORT.",
+        serviceHint: "KarmaanEO управляет процессом и назначает порт через переменную $PASEO_PORT.",
         actions: {
           add: "Добавить скрипт",
           edit: "Редактировать",
@@ -3865,7 +3864,7 @@ export const ru: TranslationResources = {
       },
       metadata: {
         title: "Генерация метаданных",
-        info: "Инструкции для этого проекта, добавляемые в промпты ИИ, с помощью которых Paseo генерирует метаданные. Используйте их, чтобы соблюдать принятые в команде правила именования веток, оформления коммитов и формата PR.",
+        info: "Инструкции для этого проекта, добавляемые в промпты ИИ, с помощью которых KarmaanEO генерирует метаданные. Используйте их, чтобы соблюдать принятые в команде правила именования веток, оформления коммитов и формата PR.",
         branchName: "Названия веток",
         branchNamePlaceholder:
           "Добавляйте к веткам префиксы feat/ или fix/, а к личным веткам — mb/",
@@ -3890,7 +3889,7 @@ export const ru: TranslationResources = {
         cancel: "Отмена",
       },
       dangerZone: "Опасная зона",
-      removeHint: "Удаляет проект из Paseo, не затрагивая файлы на диске",
+      removeHint: "Удаляет проект из KarmaanEO, не затрагивая файлы на диске",
     },
   },
   externalProtocolPrompt: {

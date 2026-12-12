@@ -402,7 +402,8 @@ export const ja: TranslationResources = {
       details: "詳細",
     },
     dictation: {
-      insecureContext: "マイクを使用するには、HTTPS または localhost で Paseo を開いてください。",
+      insecureContext:
+        "マイクを使用するには、HTTPS または localhost で KarmaanEO を開いてください。",
       unsupported: "このブラウザーでは音声入力を利用できません。",
       noMicrophone: "マイクを接続して、もう一度お試しください。",
       permissionDenied: "マイクへのアクセスを許可して、もう一度お試しください。",
@@ -546,7 +547,7 @@ export const ja: TranslationResources = {
       copied: "コピーしました",
     },
     linkActions: {
-      openInPaseo: "Paseo で開く",
+      openInPaseo: "KarmaanEO で開く",
       openInDefaultBrowser: "既定のブラウザで開く",
       openInExternalApp: "外部アプリで開く",
       copyLink: "リンクをコピー",
@@ -1040,7 +1041,7 @@ export const ja: TranslationResources = {
           updateCurrent: "このブランチはすでに{{baseRef}}と最新の状態のため、更新は利用できません",
           mergePrNoGithub: "GitHubが接続されていないため、PRのマージは現在利用できません",
           archiveNotWorktree:
-            "このワークスペースはPaseoワークツリーとして作成されていないため、アーカイブはここでは利用できません",
+            "このワークスペースはKarmaanEOワークツリーとして作成されていないため、アーカイブはここでは利用できません",
           mergePrNoForge: "{{brand}}が接続されていないため、{{noun}}のマージは現在利用できません",
           mergePrMissing: "プルリクエストがまだないため、PRのマージは利用できません",
           mergePrDraft: "プルリクエストがまだドラフトのため、PRのマージは利用できません",
@@ -1431,7 +1432,7 @@ export const ja: TranslationResources = {
       discord: "Discord",
       github: "GitHub Issueを作成",
       whatsNew: "新着情報",
-      appName: "Paseo",
+      appName: "KarmaanEO",
     },
     sections: {
       search: "検索",
@@ -1621,7 +1622,7 @@ export const ja: TranslationResources = {
       close: "ウィンドウを閉じる",
     },
     quitting: {
-      title: "Paseoを終了中...",
+      title: "KarmaanEOを終了中...",
       detail: "ローカルデーモンを停止中。",
     },
     daemon: {
@@ -1636,20 +1637,20 @@ export const ja: TranslationResources = {
       },
       management: {
         title: "組み込みデーモンを管理",
-        hint: "Paseoが組み込みデーモンを起動・停止できるようにする",
+        hint: "KarmaanEOが組み込みデーモンを起動・停止できるようにする",
         pauseTitle: "組み込みデーモンを一時停止",
         pauseMessage:
           "これにより組み込みデーモンが即座に停止します。組み込みデーモンに接続されている実行中のエージェントとターミナルが停止されます。",
         pauseAndStop: "一時停止して停止",
         registrationFailed:
-          "組み込みデーモンは起動しましたが、Paseoがlocalhostの接続を保存できませんでした。デーモン管理をオフにしてから再度オンにするか、localhostを手動で追加してください。",
+          "組み込みデーモンは起動しましたが、KarmaanEOがlocalhostの接続を保存できませんでした。デーモン管理をオフにしてから再度オンにするか、localhostを手動で追加してください。",
         pausedStopFailed:
-          "組み込みデーモン管理は一時停止されましたが、Paseoがデーモンを停止できませんでした。",
+          "組み込みデーモン管理は一時停止されましたが、KarmaanEOがデーモンを停止できませんでした。",
         updateFailed: "組み込みデーモン管理を更新できません。",
       },
       keepRunning: {
         title: "終了後もデーモンを実行し続ける",
-        hint: "Paseoを終了してもデーモンは実行し続けます",
+        hint: "KarmaanEOを終了してもデーモンは実行し続けます",
       },
       logs: {
         title: "ログファイル",
@@ -1734,11 +1735,11 @@ export const ja: TranslationResources = {
       saveFailed: "デスクトップ設定を保存できません。",
     },
     rosetta: {
-      title: "Apple Siliconビルドをダウンロード",
-      runningIntel: "Apple Silicon上のRosettaでPaseoのIntelビルドを実行しています。",
+      title: "Apple Silicon ビルド",
+      runningIntel: "Apple Silicon上のRosettaでKarmaanEOのIntelビルドを実行しています。",
       highCpu:
-        "これにより高いCPU使用率が発生します。修正するにはApple Siliconビルドをダウンロードしてください。",
-      download: "ダウンロード",
+        "Rosetta は CPU 使用率を高めることがあります。ネイティブで実行するには、KarmaanEO を Apple Silicon 向けにビルドしてください。",
+      buildInstructions: "ビルド手順",
     },
     permissions: {
       notifications: {
@@ -1778,7 +1779,7 @@ export const ja: TranslationResources = {
         microphone: "マイクのステータスはまだ確認されていません。",
       },
       testNotification: {
-        title: "Paseo通知テスト",
+        title: "KarmaanEO通知テスト",
         body: "これが見えれば、デスクトップ通知は機能しています。",
         notDelivered: "通知が届きませんでした。システム設定 > 通知を確認してください。",
         failed: "通知の送信に失敗しました。",
@@ -1787,15 +1788,15 @@ export const ja: TranslationResources = {
     integrations: {
       cli: {
         statusFailed: "CLIのインストール状態を確認できません。",
-        installFailed: "Paseo CLIをインストールできません。",
-        uninstallFailed: "Paseo CLI をアンインストールできません。",
+        installFailed: "KarmaanEO CLIをインストールできません。",
+        uninstallFailed: "KarmaanEO CLI をアンインストールできません。",
         keptForeign:
-          "Paseoがインストールしていないpaseoコマンドは残しました。アンインストールするには手動で削除してください。",
+          "KarmaanEOがインストールしていないpaseoコマンドは残しました。アンインストールするには手動で削除してください。",
       },
     },
   },
   rootError: {
-    title: "Paseo で問題が発生しました。",
+    title: "KarmaanEO で問題が発生しました。",
     body: "アプリを再読み込みするにはもう一度お試しください。繰り返し発生する場合は、以下の詳細を添えて報告してください。",
     details: "詳細",
   },
@@ -1878,7 +1879,7 @@ export const ja: TranslationResources = {
   },
   onboarding: {
     setup: {
-      title: "Paseo",
+      title: "KarmaanEO",
       stepCounter: "ステップ {{current}}/{{total}}",
       skip: "セットアップをスキップ",
       continue: "続ける",
@@ -1886,13 +1887,14 @@ export const ja: TranslationResources = {
       steps: {
         appearance: {
           label: "外観",
-          title: "Paseo へようこそ",
+          title: "KarmaanEO へようこそ",
           description: "まずは外観を選びましょう",
         },
         providers: {
           label: "プロバイダー",
           title: "プロバイダー",
-          description: "Paseo はこのコンピューターにインストール済みのエージェント CLI を使います",
+          description:
+            "KarmaanEO はこのコンピューターにインストール済みのエージェント CLI を使います",
         },
         projects: {
           label: "プロジェクト",
@@ -1912,7 +1914,7 @@ export const ja: TranslationResources = {
         },
         orchestration: {
           label: "オーケストレーション",
-          title: "エージェントに Paseo を使わせる",
+          title: "エージェントに KarmaanEO を使わせる",
           description:
             "エージェントがワークスペースを作成し、ほかのエージェントとやり取りできるようにします",
         },
@@ -1920,13 +1922,13 @@ export const ja: TranslationResources = {
           label: "モバイル",
           title: "エージェントを持ち歩く",
           description:
-            "フル機能のネイティブモバイルアプリで、スマートフォンからどの Paseo コンピューターでも操作できます",
+            "フル機能のネイティブモバイルアプリで、スマートフォンからどの KarmaanEO コンピューターでも操作できます",
           appStore: "App Store",
           googlePlay: "Google Play",
         },
       },
     },
-    title: "Paseoへようこそ",
+    title: "KarmaanEOへようこそ",
     subtitle: "始めるにはコンピューターに接続してください",
     actions: {
       settings: "設定",
@@ -2173,10 +2175,10 @@ export const ja: TranslationResources = {
       description: "保存されたパスワードがこのホストによって拒否されました。",
     },
     updateRequired: {
-      title: "接続するにはPaseoを更新してください",
-      incompatibleDescription: "このホストには新しいバージョンのPaseoが必要です。",
+      title: "接続するにはKarmaanEOを更新してください",
+      incompatibleDescription: "このホストには新しいバージョンのKarmaanEOが必要です。",
       unsupportedAuthDescription:
-        "このホストには、このバージョンのPaseoでサポートされていないサインイン方法が必要です。",
+        "このホストには、このバージョンのKarmaanEOでサポートされていないサインイン方法が必要です。",
     },
     pairingRequired: {
       title: "ペアリングが必要です",
@@ -2227,7 +2229,7 @@ export const ja: TranslationResources = {
       keyChanged: {
         title: "ホストの識別情報が変わりました",
         description:
-          "このリンクは「{{label}}」と同じホスト ID を使っていますが、暗号化キーが異なります。そのマシンで Paseo をリセットした場合や、誰かがあなたのホストになりすまそうとしている場合に起こります。",
+          "このリンクは「{{label}}」と同じホスト ID を使っていますが、暗号化キーが異なります。そのマシンで KarmaanEO をリセットした場合や、誰かがあなたのホストになりすまそうとしている場合に起こります。",
         passwordNote:
           "識別情報を置き換えると、このホストに保存されたパスワードは消去されます。自分でこのホストをリセットした場合のみ続行してください。",
         savedKeyLabel: "保存済みのキー",
@@ -2297,7 +2299,7 @@ export const ja: TranslationResources = {
     },
     remoteSsh: {
       title: "リモート SSH",
-      helper: "リモートホストで動作する Paseo デーモンに接続します。",
+      helper: "リモートホストで動作する KarmaanEO デーモンに接続します。",
       fields: {
         target: "SSH ホスト",
         password: "デーモンのパスワード",
@@ -2369,9 +2371,9 @@ export const ja: TranslationResources = {
         "リレーを使わない場合は、TCP、Tailscale、または別の VPN で直接接続してください。QR コードは作成されません。",
       tailscaleDocs: "Tailscale を設定",
       tailscaleDocsAccessibility: "Tailscale で接続する方法を読む",
-      updateRequired: "Paseo Desktop からリレーを有効にするにはホストを更新してください。",
+      updateRequired: "KarmaanEO からリレーを有効にするにはホストを更新してください。",
       unavailable: "ペアリングオファーが利用できません。",
-      hint: "スマートフォンのPaseoでこのQRコードをスキャンするか、以下のリンクをコピーしてください。",
+      hint: "スマートフォンのKarmaanEOでこのQRコードをスキャンするか、以下のリンクをコピーしてください。",
       securityWarning:
         "このペアリングリンクはパスワードと同様に扱ってください。リンクを知っている人は誰でもこのデーモンにアクセスできます。",
       passwordProtected:
@@ -2408,7 +2410,7 @@ export const ja: TranslationResources = {
   serviceUrl: {
     title: "サービスURLを開く",
     message: "{{url}}を開きますか？",
-    inPaseo: "Paseoで",
+    inPaseo: "KarmaanEOで",
     externalBrowser: "外部ブラウザ",
     dontAskAgain: "次回から確認しない",
   },
@@ -2466,7 +2468,7 @@ export const ja: TranslationResources = {
         alwaysUseFilename: "{{filename}} に常に使用",
         option: "{{title}} — {{owner}}",
         builtin: {
-          owner: "Paseo",
+          owner: "KarmaanEO",
           markdown: "Markdown",
           html: "HTML",
           image: "画像",
@@ -2566,8 +2568,8 @@ export const ja: TranslationResources = {
       other: "その他のツールを{{count}}回使用",
     },
     paseoCalls: {
-      one: "Paseoを{{count}}回呼び出し",
-      other: "Paseoを{{count}}回呼び出し",
+      one: "KarmaanEOを{{count}}回呼び出し",
+      other: "KarmaanEOを{{count}}回呼び出し",
     },
     and: "および",
   },
@@ -2739,7 +2741,7 @@ export const ja: TranslationResources = {
       backToHosts: "ホスト一覧に戻る",
       routesTitle: "このデバイスの接続経路",
       routesInfo:
-        "このデバイスがこのホストに到達するために保存された経路です。Paseoは利用可能な最速の経路を選びます。",
+        "このデバイスがこのホストに到達するために保存された経路です。KarmaanEOは利用可能な最速の経路を選びます。",
       addRoute: "経路を追加",
       activeRoute: "接続中",
     },
@@ -2811,7 +2813,7 @@ export const ja: TranslationResources = {
       send: "送信",
       sending: "送信中...",
       sentTitle: "テスト通知を送信しました",
-      sentDescription: "Paseo が通知をオペレーティングシステムに渡しました。",
+      sentDescription: "KarmaanEO が通知をオペレーティングシステムに渡しました。",
       sendFailedTitle: "テスト通知を送信できません",
     },
     hostSections: {
@@ -2838,10 +2840,10 @@ export const ja: TranslationResources = {
       selection: "モデル選択",
       automatic: "自動",
       preferred: "手動",
-      automaticHint: "Paseo が利用可能な高速モデルを選択します",
-      preferredHint: "Paseo が使用するモデルを選択します",
+      automaticHint: "KarmaanEO が利用可能な高速モデルを選択します",
+      preferredHint: "KarmaanEO が使用するモデルを選択します",
       model: "モデル",
-      modelHint: "このモデルのみを使用します。失敗しても、Paseo は別のモデルを試しません",
+      modelHint: "このモデルのみを使用します。失敗しても、KarmaanEO は別のモデルを試しません",
       instructions: "指示",
       instructionsHint: "このホストで生成されるすべてのメタデータに適用されます",
       instructionsPlaceholder:
@@ -2923,10 +2925,10 @@ export const ja: TranslationResources = {
       pluginExecutionBypass: {
         label: "確認せずにプラグインを実行",
         description:
-          "接続中のどのホストも Paseo 内でプラグインコードを実行し、他のホストにアクセスできます",
+          "接続中のどのホストも KarmaanEO 内でプラグインコードを実行し、他のホストにアクセスできます",
         confirmTitle: "確認せずにプラグインを実行しますか？",
         confirmMessage:
-          "接続中のどのホストも Paseo 内でプラグインコードを実行し、接続中の他のホストにアクセスできます。接続するすべてのホストを信頼する場合にのみオンにしてください。",
+          "接続中のどのホストも KarmaanEO 内でプラグインコードを実行し、接続中の他のホストにアクセスできます。接続するすべてのホストを信頼する場合にのみオンにしてください。",
         confirmAction: "オンにする",
       },
       externalAppLinks: {
@@ -3000,7 +3002,7 @@ export const ja: TranslationResources = {
       serviceUrls: {
         options: {
           ask: "確認する",
-          inApp: "Paseoで",
+          inApp: "KarmaanEOで",
           external: "外部ブラウザ",
         },
       },
@@ -3093,13 +3095,13 @@ export const ja: TranslationResources = {
         label: "アプリの更新",
         readyToInstall: "インストール準備完了: {{version}}",
         downloadTitle: "デスクトップの更新をダウンロード",
-        downloadMessage: "このコンピューターにPaseoの更新をダウンロードしてインストールします",
+        downloadMessage: "このコンピューターにKarmaanEOの更新をダウンロードしてインストールします",
         downloadConfirm: "ダウンロードしてインストール",
         download: "ダウンロード",
         downloadTo: "{{version}}をダウンロード",
         downloading: "ダウンロード中...",
         installTitle: "デスクトップの更新をインストール",
-        installMessage: "このコンピューターのPaseoを更新します",
+        installMessage: "このコンピューターのKarmaanEOを更新します",
         installConfirm: "更新をインストール",
         update: "更新",
         updateTo: "{{version}}に更新",
@@ -3288,7 +3290,7 @@ export const ja: TranslationResources = {
       commandLine: {
         title: "コマンドライン",
         description: "ターミナルからエージェントを制御し、スクリプトで操作",
-        accessibilityLabel: "Paseo CLI をインストール",
+        accessibilityLabel: "KarmaanEO CLI をインストール",
       },
     },
     permissions: {
@@ -3390,12 +3392,12 @@ export const ja: TranslationResources = {
         ...en.settings.host.skills,
         sectionTitle: "オーケストレーションスキル",
         title: "オーケストレーションスキル",
-        description: "エージェントに Paseo ツールの使い方を教えます",
+        description: "エージェントに KarmaanEO ツールの使い方を教えます",
         updateAvailable: "更新が利用可能",
-        updateTitle: "Paseoスキルを更新しますか？",
-        uninstallTitle: "Paseoスキルをアンインストールしますか？",
+        updateTitle: "KarmaanEOスキルを更新しますか？",
+        uninstallTitle: "KarmaanEOスキルをアンインストールしますか？",
         uninstallMessage:
-          "~/.agents、~/.claude、~/.codex、~/.gemini/configからすべてのPaseoオーケストレーションスキルを削除します。",
+          "~/.agents、~/.claude、~/.codex、~/.gemini/configからすべてのKarmaanEOオーケストレーションスキルを削除します。",
         choose: "スキルを選択",
         chooseAll: "すべてのスキル",
         chooseAllHint:
@@ -3445,7 +3447,7 @@ export const ja: TranslationResources = {
           },
           browser: {
             title: "ブラウザ",
-            hint: "ログイン状態を含む Paseo のブラウザタブを操作します。信頼できるエージェントにのみ有効にしてください。",
+            hint: "ログイン状態を含む KarmaanEO のブラウザタブを操作します。信頼できるエージェントにのみ有効にしてください。",
           },
         },
       },
@@ -3454,7 +3456,7 @@ export const ja: TranslationResources = {
         unavailable: "オーケストレーションを管理するにはこのホストに接続してください",
         enableTools: {
           title: "ツールを有効にする",
-          hint: "Paseo とプラグインからエージェントへツールを提供します。",
+          hint: "KarmaanEO とプラグインからエージェントへツールを提供します。",
           accessibilityLabel: "ツールを有効にする",
           updateFailed: "ツールを更新できませんでした。",
         },
@@ -3606,10 +3608,10 @@ export const ja: TranslationResources = {
             "このホストは接続されていません。再起動する前にオンラインになるまでお待ちください。",
           offlineTitle: "ホストオフライン",
           offlineMessage:
-            "このホストはオフラインです。Paseoが自動再接続します。再起動は、ホストがオンラインに戻ってから行ってください。",
+            "このホストはオフラインです。KarmaanEOが自動再接続します。再起動は、ホストがオンラインに戻ってから行ってください。",
           requestFailedTitle: "エラー",
           requestFailedMessage:
-            "再起動リクエストの送信に失敗しました。Paseoは自動的に再接続します。ホストがオンラインになったら再試行してください。",
+            "再起動リクエストの送信に失敗しました。KarmaanEOは自動的に再接続します。ホストがオンラインになったら再試行してください。",
           closeTerminals: "再起動してターミナルを閉じる",
           closeTerminalsHint: "再起動し、このホストのすべてのターミナルも閉じます。",
           closeTerminalsConfirmMessage:
@@ -3618,7 +3620,7 @@ export const ja: TranslationResources = {
         },
         update: {
           desktopManagedHint:
-            "このデーモンはPaseo Desktopによって管理されています。ホスト上のPaseo Desktopを更新してください。",
+            "このデーモンはKarmaanEOによって管理されています。ホスト上のKarmaanEOを更新してください。",
           title: "デーモンを更新",
           hint: "デーモンを最新バージョンに更新して再起動します",
           confirm: "更新",
@@ -3825,7 +3827,7 @@ export const ja: TranslationResources = {
         newScript: "新しいスクリプト",
         editScript: "{{name}}を編集",
         runAsService: "サービスとして実行",
-        serviceHint: "Paseoがプロセスを監督し、$PASEO_PORTを通じてポートを割り当てます",
+        serviceHint: "KarmaanEOがプロセスを監督し、$PASEO_PORTを通じてポートを割り当てます",
         actions: {
           add: "スクリプトを追加",
           edit: "編集",
@@ -3834,7 +3836,7 @@ export const ja: TranslationResources = {
       },
       metadata: {
         title: "メタデータ生成",
-        info: "Paseoがメタデータ生成に使うAIプロンプトへ追加する、プロジェクト固有の指示です。ブランチ名、コミット形式、PR形式など、チームの規約を反映するために使います。",
+        info: "KarmaanEOがメタデータ生成に使うAIプロンプトへ追加する、プロジェクト固有の指示です。ブランチ名、コミット形式、PR形式など、チームの規約を反映するために使います。",
         branchName: "ブランチ名",
         branchNamePlaceholder: "ブランチ名は feat/ または fix/ で始め、個人ブランチは mb/ にする",
         commitMessage: "コミットメッセージ",
@@ -3857,7 +3859,7 @@ export const ja: TranslationResources = {
         cancel: "キャンセル",
       },
       dangerZone: "危険な操作",
-      removeHint: "ディスク上のファイルを削除せずに Paseo からこのプロジェクトを削除します",
+      removeHint: "ディスク上のファイルを削除せずに KarmaanEO からこのプロジェクトを削除します",
     },
   },
   externalProtocolPrompt: {

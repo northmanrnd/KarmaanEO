@@ -515,7 +515,7 @@ describe("translation resources", () => {
   });
 
   it("includes onboarding and direct connection keys for the Batch 4E migration", () => {
-    expect(en.onboarding.title).toBe("Welcome to Paseo");
+    expect(en.onboarding.title).toBe("Welcome to KarmaanEO");
     expect(en.onboarding.actions.settings).toBe("Settings");
     expect(en.pairing.direct.title).toBe("Direct connection");
     expect(en.pairing.direct.fields.host).toBe("Host");
@@ -731,7 +731,7 @@ describe("translation resources", () => {
     expect(en.message.compaction.completed).toBe("Context compacted");
     expect(en.agentPanel.archived.callout).toBe("This agent is archived");
     expect(en.agentPanel.archived.unarchive).toBe("Unarchive");
-    expect(en.desktop.quitting.title).toBe("Quitting Paseo...");
+    expect(en.desktop.quitting.title).toBe("Quitting KarmaanEO...");
     expect(en.desktop.quitting.detail).toBe("Stopping the local daemon.");
     expect(en.composer.attachments.dropImagesHere).toBe("Drop images here");
   });
@@ -790,14 +790,14 @@ describe("translation resources", () => {
     expect(en.desktop.updates.callout.restartWarning).toBe(
       "Upgrading the app will stop running agents and close terminal sessions.",
     );
-    expect(en.desktop.rosetta.title).toBe("Download the Apple Silicon build");
+    expect(en.desktop.rosetta.title).toBe("Apple Silicon build");
     expect(en.desktop.rosetta.runningIntel).toBe(
-      "You're running the Intel build of Paseo under Rosetta on Apple Silicon.",
+      "You're running the Intel build of KarmaanEO under Rosetta on Apple Silicon.",
     );
     expect(en.desktop.rosetta.highCpu).toBe(
-      "This causes high CPU usage. Download the Apple Silicon build to fix it.",
+      "Rosetta can increase CPU usage. Build KarmaanEO for Apple Silicon to run it natively.",
     );
-    expect(en.desktop.rosetta.download).toBe("Download");
+    expect(en.desktop.rosetta.buildInstructions).toBe("Build instructions");
   });
 
   it("includes desktop permission utility keys for the Batch 4R migration", () => {
@@ -820,7 +820,7 @@ describe("translation resources", () => {
     expect(en.desktop.permissions.empty.notifications).toBe(
       "Notification status has not been checked yet.",
     );
-    expect(en.desktop.permissions.testNotification.title).toBe("Paseo notification test");
+    expect(en.desktop.permissions.testNotification.title).toBe("KarmaanEO notification test");
     expect(en.desktop.permissions.testNotification.failed).toBe("Failed to send notification.");
   });
 
@@ -841,7 +841,7 @@ describe("translation resources", () => {
       "Failed to fetch daemon status: {{message}}",
     );
     expect(en.desktop.daemon.loadFailed).toBe("Unable to load desktop daemon status.");
-    expect(en.desktop.integrations.cli.installFailed).toBe("Unable to install the Paseo CLI.");
+    expect(en.desktop.integrations.cli.installFailed).toBe("Unable to install the KarmaanEO CLI.");
   });
 
   it("includes remaining utility chrome keys for the Batch 4T migration", () => {
@@ -886,7 +886,7 @@ describe("translation resources", () => {
   it("localizes project removal danger zone keys across all 9 locales", () => {
     expect(en.settings.project.dangerZone).toBe("Danger zone");
     expect(en.settings.project.removeHint).toBe(
-      "Removes this project from Paseo without deleting files on disk",
+      "Removes this project from KarmaanEO without deleting files on disk",
     );
     for (const resource of [ar, es, fr, ja, ko, ptBR, ru, zhCN]) {
       expect(resource.settings.project.dangerZone).not.toBe(en.settings.project.dangerZone);

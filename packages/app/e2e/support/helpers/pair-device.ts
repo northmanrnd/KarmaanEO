@@ -600,9 +600,7 @@ export async function retryRelayAndExpectFailure(
 
 export async function expectRelayUpdateRequired(page: Page): Promise<void> {
   const modal = page.getByTestId("devices-relay-pairing");
-  await expect(
-    modal.getByText("Update the host to enable relay from Paseo Desktop."),
-  ).toBeVisible();
+  await expect(modal.getByText("Update the host to enable relay from KarmaanEO.")).toBeVisible();
   await expect(modal.getByRole("button", { name: "Enable relay", exact: true })).toHaveCount(0);
   await expect(modal.getByRole("textbox", { name: "Pairing link" })).toHaveCount(0);
 }

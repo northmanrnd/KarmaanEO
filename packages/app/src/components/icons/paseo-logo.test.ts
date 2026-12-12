@@ -5,19 +5,10 @@ import { build } from "esbuild";
 import { describe, expect, it } from "vitest";
 
 const CANONICAL_SVG = readFileSync(
-  path.resolve(import.meta.dirname, "../../../../../assets/brand/marks/paseo-white.svg"),
+  path.resolve(import.meta.dirname, "../../../../desktop/assets/cat.svg"),
   "utf8",
 );
-const CANONICAL_PATH = CANONICAL_SVG.match(/d="([^"]+)"/)?.[1] ?? "";
-const CANONICAL_LOCKUP_SVG = readFileSync(
-  path.resolve(import.meta.dirname, "../../../../../assets/brand/lockups/paseo-white.svg"),
-  "utf8",
-);
-const CANONICAL_LOCKUP_PATHS = [...CANONICAL_LOCKUP_SVG.matchAll(/<path d="([^"]+)"/g)].map(
-  (match) => match[1],
-);
-const CANONICAL_LOCKUP_MARK_PATH = CANONICAL_LOCKUP_PATHS[0] ?? "";
-const CANONICAL_LOCKUP_WORDMARK_PATH = CANONICAL_LOCKUP_PATHS[1] ?? "";
+const CANONICAL_PATH = CANONICAL_SVG.match(/d="([^"]+)"/)?.[1]?.replace(/\s+/g, " ") ?? "";
 
 async function renderWebProbe(contents: string) {
   const { outputFiles } = await build({
@@ -43,13 +34,13 @@ async function renderWebProbe(contents: string) {
   });
 }
 
-describe("PaseoLogo", () => {
-  it("renders the canonical single-line stroked butterfly mark and tracks theme foreground color", async () => {
+describe("KarmaanEOLogo", () => {
+  it("renders the canonical Tabby mark and tracks theme foreground color", async () => {
     const result = await renderWebProbe(`
       import React from "react";
       import { renderToStaticMarkup } from "react-dom/server";
       import { StyleSheet, UnistylesRuntime } from "react-native-unistyles";
-      import { PaseoLogo } from "./src/components/icons/paseo-logo";
+      import { KarmaanEOLogo } from "./src/components/icons/karmaaneo-logo";
 
       StyleSheet.configure({
         themes: {
@@ -59,10 +50,10 @@ describe("PaseoLogo", () => {
         settings: { initialTheme: "light" },
       });
 
-      const explicit = renderToStaticMarkup(<PaseoLogo size={24} color="#123456" />);
-      const light = renderToStaticMarkup(<PaseoLogo size={32} />);
+      const explicit = renderToStaticMarkup(<KarmaanEOLogo size={24} color="#123456" />);
+      const light = renderToStaticMarkup(<KarmaanEOLogo size={32} />);
       UnistylesRuntime.setTheme("dark");
-      const dark = renderToStaticMarkup(<PaseoLogo size={32} />);
+      const dark = renderToStaticMarkup(<KarmaanEOLogo size={32} />);
       console.log(JSON.stringify({ explicit, light, dark }));
     `);
 
@@ -76,25 +67,21 @@ describe("PaseoLogo", () => {
     expect(CANONICAL_PATH.length).toBeGreaterThan(0);
     expect(rendered.explicit).toContain('width="24"');
     expect(rendered.explicit).toContain('height="24"');
-    expect(rendered.explicit).toContain('viewBox="0 0 700 700"');
-    expect(rendered.explicit).toContain(`d="${CANONICAL_PATH}"`);
-    expect(rendered.explicit).toContain('stroke="#123456"');
-    expect(rendered.explicit).toContain('stroke-width="50"');
-    expect(rendered.explicit).toContain('stroke-linecap="round"');
-    expect(rendered.explicit).toContain('stroke-linejoin="round"');
-    expect(rendered.explicit).toContain('fill="none"');
+    expect(rendered.explicit).toContain('viewBox="0 0 128 128"');
+    expect(rendered.explicit.replace(/\s+/g, " ")).toContain(`d="${CANONICAL_PATH}"`);
 
     expect(rendered.light).toContain('width="32"');
-    expect(rendered.light).toContain('stroke="#111111"');
-    expect(rendered.dark).toContain('stroke="#eeeeee"');
+    expect(rendered.light).toContain('fill="#111111"');
+    expect(rendered.dark).toContain('fill="#eeeeee"');
+    expect(rendered.explicit).toContain('fill="#123456"');
   });
 
-  it("renders the canonical Paseo lockup (mark + outlined wordmark) and tracks theme foreground color", async () => {
+  it("renders the KarmaanEO lockup (Tabby mark + wordmark) and tracks theme foreground color", async () => {
     const result = await renderWebProbe(`
       import React from "react";
       import { renderToStaticMarkup } from "react-dom/server";
       import { StyleSheet, UnistylesRuntime } from "react-native-unistyles";
-      import { PaseoLockup } from "./src/components/icons/paseo-logo";
+      import { KarmaanEOLockup } from "./src/components/icons/karmaaneo-logo";
 
       StyleSheet.configure({
         themes: {
@@ -104,10 +91,10 @@ describe("PaseoLogo", () => {
         settings: { initialTheme: "light" },
       });
 
-      const explicit = renderToStaticMarkup(<PaseoLockup height={22} color="#123456" />);
-      const light = renderToStaticMarkup(<PaseoLockup height={22} />);
+      const explicit = renderToStaticMarkup(<KarmaanEOLockup height={22} color="#123456" />);
+      const light = renderToStaticMarkup(<KarmaanEOLockup height={22} />);
       UnistylesRuntime.setTheme("dark");
-      const dark = renderToStaticMarkup(<PaseoLockup height={22} />);
+      const dark = renderToStaticMarkup(<KarmaanEOLockup height={22} />);
       console.log(JSON.stringify({ explicit, light, dark }));
     `);
 
@@ -118,19 +105,13 @@ describe("PaseoLogo", () => {
       dark: string;
     };
 
-    expect(CANONICAL_LOCKUP_MARK_PATH.length).toBeGreaterThan(0);
-    expect(CANONICAL_LOCKUP_WORDMARK_PATH.length).toBeGreaterThan(0);
     expect(rendered.explicit).toContain('height="22"');
-    expect(rendered.explicit).toContain('viewBox="0 0 580 144"');
-    expect(rendered.explicit).toContain(`d="${CANONICAL_LOCKUP_MARK_PATH}"`);
-    expect(rendered.explicit).toContain(`d="${CANONICAL_LOCKUP_WORDMARK_PATH}"`);
-    expect(rendered.explicit).toContain('stroke="#123456"');
-    expect(rendered.explicit).toContain('stroke-width="12.49"');
+    expect(rendered.explicit).toContain("KarmaanEO</text>");
+    expect(rendered.explicit).not.toContain("Paseo");
+    expect(rendered.explicit).toContain('viewBox="0 0 794 128"');
     expect(rendered.explicit).toContain('fill="#123456"');
 
-    expect(rendered.light).toContain('stroke="#111111"');
     expect(rendered.light).toContain('fill="#111111"');
-    expect(rendered.dark).toContain('stroke="#eeeeee"');
     expect(rendered.dark).toContain('fill="#eeeeee"');
   });
 });

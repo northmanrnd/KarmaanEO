@@ -125,7 +125,7 @@ export class OpenCodeBridge {
 
   bindSession(input: BindOpenCodeSessionInput): () => void {
     if (this.sessions.has(input.sessionId))
-      throw new Error(`OpenCode session ${input.sessionId} is already bound to a Paseo agent`);
+      throw new Error(`OpenCode session ${input.sessionId} is already bound to a KarmaanEO agent`);
     const binding: OpenCodeSessionBinding = {
       env: { ...input.env },
       ...(input.tools ? { tools: input.tools } : {}),
@@ -305,15 +305,17 @@ export class OpenCodeBridge {
   }): Promise<void> {
     const binding = this.sessions.get(input.sessionId);
     if (!binding) {
-      sendJson(input.response, 404, { error: "OpenCode session is not bound to a Paseo agent" });
+      sendJson(input.response, 404, {
+        error: "OpenCode session is not bound to a KarmaanEO agent",
+      });
       return;
     }
     if (!binding.tools) {
-      sendJson(input.response, 403, { error: "Paseo tools are disabled for this session" });
+      sendJson(input.response, 403, { error: "KarmaanEO tools are disabled for this session" });
       return;
     }
     if (!binding.tools.getTool(input.toolName)) {
-      throw new OpenCodeBridgeClientError(404, `Paseo tool not found: ${input.toolName}`);
+      throw new OpenCodeBridgeClientError(404, `KarmaanEO tool not found: ${input.toolName}`);
     }
     const body = await readJsonBody(input.request);
     const result = await binding.tools.executeTool(input.toolName, body, {

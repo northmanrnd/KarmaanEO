@@ -30,7 +30,7 @@ import { openChangelog } from "@/changelog";
 import { openExternalUrl } from "@/utils/open-external-url";
 
 const DISCORD_URL = "https://discord.gg/jz8T2uahpH";
-const GITHUB_ISSUE_URL = "https://github.com/getpaseo/paseo/issues/new";
+const GITHUB_ISSUE_URL = "https://github.com/northmanrnd/KarmaanEO/issues";
 const ThemedActivity = withUnistyles(Activity);
 const ThemedGift = withUnistyles(Gift);
 const ThemedKeyboard = withUnistyles(Keyboard);
@@ -150,7 +150,7 @@ export function SidebarHelpMenuItems() {
         leading={discordLeadingIcon}
         onSelect={openDiscord}
       >
-        {t("sidebar.help.discord")}
+        {`${t("sidebar.help.discord")} · Paseo`}
       </DropdownMenuItem>
       <DropdownMenuItem
         testID="sidebar-help-github"

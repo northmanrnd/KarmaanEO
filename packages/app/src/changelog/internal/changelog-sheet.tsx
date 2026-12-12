@@ -49,7 +49,7 @@ export function ChangelogSheet({ visible, onClose }: ChangelogSheetProps) {
 
   const header: SheetHeader = useMemo(
     () => ({
-      title: t("changelog.title"),
+      title: `${t("changelog.title")} · Paseo`,
       leading: sheetLeadingIcon,
       actions: (
         <SheetHeaderIconButton

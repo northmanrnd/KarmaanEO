@@ -146,7 +146,9 @@ export class V2Runtime {
     if (!port || !this.options.bridge) return;
     const actual = new URL(this.options.bridge.sharedV2Connection().baseUrl).port;
     if (Number(port) !== Number(actual))
-      throw new Error("PASEO_OPENCODE_BRIDGE_PORT changed; restart Paseo to apply the bridge port");
+      throw new Error(
+        "PASEO_OPENCODE_BRIDGE_PORT changed; restart KarmaanEO to apply the bridge port",
+      );
   }
 
   // Discovery skips a service that cannot honor the provider environment; an explicit one cannot be skipped.

@@ -2,7 +2,7 @@
   "name": "@getpaseo/cli",
   "version": "0.3.0",
   "private": true,
-  "description": "Paseo CLI - control your AI coding agents from the command line",
+  "description": "KarmaanEO CLI - control your AI coding agents from the command line",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

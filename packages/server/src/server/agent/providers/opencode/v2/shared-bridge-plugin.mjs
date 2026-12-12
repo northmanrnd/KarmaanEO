@@ -32,7 +32,7 @@ export async function registerSharedBridge(context) {
     if (!response.ok) {
       const payload = await response.json().catch(() => null);
       const detail = formatErrorDetail(payload?.issues ?? payload?.details);
-      const message = payload?.error ?? `Paseo tool bridge returned HTTP ${response.status}`;
+      const message = payload?.error ?? `KarmaanEO tool bridge returned HTTP ${response.status}`;
       const error = new Error(detail ? `${message}: ${detail}` : message);
       error.status = response.status;
       if (detail) error.details = detail;
@@ -193,7 +193,7 @@ export async function registerSharedBridge(context) {
         options: { codemode: false },
         async execute(input, call) {
           const scope = await find(call.sessionID);
-          if (!scope) throw new Error("OpenCode session is not bound to a Paseo agent");
+          if (!scope) throw new Error("OpenCode session is not bound to a KarmaanEO agent");
           if (checksPermissions) await assertPermission(`paseo_${definition.name}`, input, call);
           const result = await request(
             scope,
@@ -241,7 +241,7 @@ export async function registerSharedBridge(context) {
           typeof input.baseUrl !== "string" ||
           typeof input.token !== "string"
         )
-          throw new Error("Invalid Paseo bridge binding");
+          throw new Error("Invalid KarmaanEO bridge binding");
         const next = updating
           .catch(() => undefined)
           .then(async () => {
@@ -252,7 +252,7 @@ export async function registerSharedBridge(context) {
             ) {
               const active = await readBoundContext(input.sessionID, previous);
               if (active)
-                return { error: "OpenCode session is already bound to another Paseo bridge" };
+                return { error: "OpenCode session is already bound to another KarmaanEO bridge" };
               bindings.delete(input.sessionID);
               await clearUnusedDefinitions();
             }
