@@ -17,11 +17,11 @@ Use the Node version in `.tool-versions`, then:
 npm ci --no-audit --no-fund
 npm run test --workspace=@getpaseo/app -- src/assistant-file-links/parse.test.ts src/assistant-file-links/resolver.test.ts
 node scripts/verify-local-markdown.cjs
-CSC_IDENTITY_AUTO_DISCOVERY=false npm run build:desktop -- --dir --mac --arm64 --publish never -c.mac.identity=-
+KARMAANEO_ADHOC_TEST_BUILD=1 CSC_IDENTITY_AUTO_DISCOVERY=false npm run build:desktop -- --dir --mac --arm64 --publish never -c.forceCodeSigning=false -c.mac.identity=- -c.mac.hardenedRuntime=false -c.mac.notarize=false
 ```
 
 Output: `packages/desktop/release/mac-arm64/KarmaanEO.app`. Local ad-hoc builds disable hardened runtime: enabling it without a Developer ID Team ID prevents Electron’s framework from loading, even when signature verification passes. Verify native startup with `ELECTRON_RUN_AS_NODE=1 packages/desktop/release/mac-arm64/KarmaanEO.app/Contents/MacOS/KarmaanEO -e 'console.log(process.versions.electron)'` before installation.
-Quit the running packaged app before copying this bundle to `/Applications/KarmaanEO.app`. Keep backups outside `/Applications`; a second app bundle with the same identity causes confusing launch targets. Building does not migrate or delete chat data.
+Do not copy this ad-hoc test bundle over `/Applications/KarmaanEO.app`: each rebuild can invalidate macOS privacy approval. For installed builds, follow [signed builds and verified upgrades](macos-upgrades.md). Keep test bundles and ordinary backups outside `/Applications`; use development mode with separate state for experiments. Building does not migrate or delete chat data.
 
 ## Composer drops
 
