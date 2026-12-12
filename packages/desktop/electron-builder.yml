@@ -1,4 +1,6 @@
 npmRebuild: false
+# Production packaging must fail when no signing identity is available.
+forceCodeSigning: true
 appId: com.karmaan.karmaaneo
 productName: KarmaanEO
 executableName: KarmaanEO
@@ -44,10 +46,9 @@ mac:
   minimumSystemVersion: "13.0.0"
   category: public.app-category.developer-tools
   icon: assets/icon.icns
-  # Local ad-hoc signatures have no Team ID for hardened library validation.
-  # Developer ID distribution must explicitly enable hardened runtime.
-  hardenedRuntime: false
-  notarize: false
+  # Installed builds must retain a stable Developer ID identity across upgrades.
+  hardenedRuntime: true
+  notarize: true
   entitlements: build/entitlements.mac.plist
   entitlementsInherit: build/entitlements.mac.inherit.plist
   extraResources:
