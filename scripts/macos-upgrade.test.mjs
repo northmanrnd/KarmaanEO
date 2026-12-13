@@ -44,6 +44,14 @@ test("matching signed builds verify app and daemon-helper requirements across ar
   const matches = options.calls.filter(([, args]) => args.includes("-R"));
   assert.equal(matches.length, 2);
   assert.ok(matches.every(([, args]) => args.includes("--all-architectures")));
+  // codesign treats requirements without '=' as paths, not inline expressions.
+  assert.deepEqual(
+    matches.map(([, args]) => args[args.indexOf("-R") + 1]),
+    [
+      '=identifier "com.karmaan.karmaaneo" and anchor apple generic and certificate leaf[subject.OU] = "TEAM123"',
+      '=identifier "com.karmaan.karmaaneo.helper" and anchor apple generic and certificate leaf[subject.OU] = "TEAM123"',
+    ],
+  );
 });
 test("ad-hoc candidate cannot replace a signed or ad-hoc installation", () => {
   for (const migrate of [false, true])

@@ -85,7 +85,7 @@ function verifyIdentity(
           "--strict",
           "--all-architectures",
           "-R",
-          old.requirement,
+          `=${old.requirement}`,
           path.join(candidate, relative),
         ]);
       }
