@@ -21,4 +21,4 @@ Upstream relay, plugin registry and hosted Hub services retain their operators a
 
 ## Validation
 
-The integration record in docs/karmaaneo-upstream-integration.md and PR #20 distinguish completed automated checks from packaging, signing, CI and interactive permission-continuity gates. No release should claim an installable signed artifact until those gates pass.
+Full CI, production Developer ID signing, Apple notarization, Gatekeeper acceptance, installer migration preflight and isolated packaged runtime checks passed. Permission continuity across two signed installations and live-state migration have not been verified; one-time migration from an ad-hoc installation may require fresh macOS approval. See docs/qa-evidence/kar-111-release/README.md and PR #20 for the validation record.
