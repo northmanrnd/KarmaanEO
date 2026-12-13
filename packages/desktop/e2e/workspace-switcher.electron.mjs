@@ -45,8 +45,8 @@ async function focusGuestWebview(page, evaluateMain, browserId) {
 
 /**
  * Real-Electron verification for fast MRU workspace switching:
- * - Physical Ctrl+Tab quick tap-release and hold-cycle-release starting from an embedded <webview>.
- * - Physical Ctrl+Tab quick tap-release starting from a focused xterm terminal tab.
+ * - Physical Alt+backquote quick tap-release and hold-cycle-release starting from an embedded <webview>.
+ * - Physical Alt+backquote quick tap-release starting from a focused xterm terminal tab.
  */
 export async function runWorkspaceSwitcherDesktopRegression({
   page,
@@ -74,79 +74,79 @@ export async function runWorkspaceSwitcherDesktopRegression({
 
   await focusGuestWebview(page, evaluateMain, browserId);
 
-  // 1. Quick Ctrl+Tab tap-release from embedded <webview> flips straight to evictTwo without HUD.
+  // 1. Quick Alt+backquote tap-release from embedded <webview> flips straight to evictTwo without HUD.
   await sendNativeElectronKey(evaluateMain, {
     type: "keyDown",
-    keyCode: "Control",
-    modifiers: ["control"],
+    keyCode: "Alt",
+    modifiers: ["alt"],
   });
   await sendNativeElectronKey(evaluateMain, {
     type: "keyDown",
-    keyCode: "Tab",
-    modifiers: ["control"],
+    keyCode: "`",
+    modifiers: ["alt"],
   });
   await sendNativeElectronKey(evaluateMain, {
     type: "keyUp",
-    keyCode: "Tab",
-    modifiers: ["control"],
+    keyCode: "`",
+    modifiers: ["alt"],
   });
   await sendNativeElectronKey(evaluateMain, {
     type: "keyUp",
-    keyCode: "Control",
+    keyCode: "Alt",
     modifiers: [],
   });
   await expect(page).toHaveURL(new RegExp(`/workspace/${evictTwoId}$`), { timeout: 15_000 });
   await expect(page.getByTestId("workspace-switcher-hud")).toHaveCount(0);
 
   // Return to original (MRU now: original -> evictTwo -> evictOne), refocus embedded <webview>,
-  // hold Ctrl+Tab until HUD opens, step to evictOne, and release Control to commit.
+  // hold Alt+backquote until HUD opens, step to evictOne, and release Alt to commit.
   await switchToWorkspace(page, serverId, originalId);
   await focusGuestWebview(page, evaluateMain, browserId);
 
   await sendNativeElectronKey(evaluateMain, {
     type: "keyDown",
-    keyCode: "Control",
-    modifiers: ["control"],
+    keyCode: "Alt",
+    modifiers: ["alt"],
   });
   await sendNativeElectronKey(evaluateMain, {
     type: "keyDown",
-    keyCode: "Tab",
-    modifiers: ["control"],
+    keyCode: "`",
+    modifiers: ["alt"],
   });
   await sendNativeElectronKey(evaluateMain, {
     type: "keyUp",
-    keyCode: "Tab",
-    modifiers: ["control"],
+    keyCode: "`",
+    modifiers: ["alt"],
   });
 
   const hud = page.getByTestId("workspace-switcher-hud");
   await expect(hud).toBeVisible({ timeout: 10_000 });
-  await expect(hud.getByTestId("workspace-switcher-footer")).toContainText("Tab");
+  await expect(hud.getByTestId("workspace-switcher-footer")).toContainText("`");
   await expect(hud.getByTestId(`workspace-switcher-row-${serverId}:${evictTwoId}`)).toHaveAttribute(
     "aria-selected",
     "true",
   );
 
-  // Step once more with Tab while holding Control -> selects evictOne.
+  // Step once more with backquote while holding Alt -> selects evictOne.
   await sendNativeElectronKey(evaluateMain, {
     type: "keyDown",
-    keyCode: "Tab",
-    modifiers: ["control"],
+    keyCode: "`",
+    modifiers: ["alt"],
   });
   await sendNativeElectronKey(evaluateMain, {
     type: "keyUp",
-    keyCode: "Tab",
-    modifiers: ["control"],
+    keyCode: "`",
+    modifiers: ["alt"],
   });
   await expect(hud.getByTestId(`workspace-switcher-row-${serverId}:${evictOneId}`)).toHaveAttribute(
     "aria-selected",
     "true",
   );
 
-  // Release Control -> commits switch to evictOne.
+  // Release Alt -> commits switch to evictOne.
   await sendNativeElectronKey(evaluateMain, {
     type: "keyUp",
-    keyCode: "Control",
+    keyCode: "Alt",
     modifiers: [],
   });
   await expect(hud).toHaveCount(0);
@@ -157,22 +157,22 @@ export async function runWorkspaceSwitcherDesktopRegression({
   await focusGuestWebview(page, evaluateMain, browserId);
   await sendNativeElectronKey(evaluateMain, {
     type: "keyDown",
-    keyCode: "Control",
-    modifiers: ["control"],
+    keyCode: "Alt",
+    modifiers: ["alt"],
   });
   await sendNativeElectronKey(evaluateMain, {
     type: "keyDown",
-    keyCode: "Tab",
-    modifiers: ["control"],
+    keyCode: "`",
+    modifiers: ["alt"],
   });
   await sendNativeElectronKey(evaluateMain, {
     type: "keyDown",
     keyCode: "Escape",
-    modifiers: ["control"],
+    modifiers: ["alt"],
   });
   await sendNativeElectronKey(evaluateMain, {
     type: "keyUp",
-    keyCode: "Control",
+    keyCode: "Alt",
     modifiers: [],
   });
   // Wait past the 110ms hold delay to confirm the pending session was cancelled and never opens.
@@ -230,7 +230,7 @@ export async function runWorkspaceSwitcherDesktopRegression({
     )
     .toBe(1);
 
-  // 3. Open a real terminal tab in evictOne, focus xterm, and verify physical Ctrl+Tab switches to original.
+  // 3. Open a real terminal tab in evictOne, focus xterm, and verify physical Alt+backquote switches to original.
   await switchToWorkspace(page, serverId, evictOneId);
   const newTabButton = page
     .getByTestId("workspace-new-tab-button")
@@ -251,22 +251,22 @@ export async function runWorkspaceSwitcherDesktopRegression({
 
   await sendNativeElectronKey(evaluateMain, {
     type: "keyDown",
-    keyCode: "Control",
-    modifiers: ["control"],
+    keyCode: "Alt",
+    modifiers: ["alt"],
   });
   await sendNativeElectronKey(evaluateMain, {
     type: "keyDown",
-    keyCode: "Tab",
-    modifiers: ["control"],
+    keyCode: "`",
+    modifiers: ["alt"],
   });
   await sendNativeElectronKey(evaluateMain, {
     type: "keyUp",
-    keyCode: "Tab",
-    modifiers: ["control"],
+    keyCode: "`",
+    modifiers: ["alt"],
   });
   await sendNativeElectronKey(evaluateMain, {
     type: "keyUp",
-    keyCode: "Control",
+    keyCode: "Alt",
     modifiers: [],
   });
   await expect(page).toHaveURL(new RegExp(`/workspace/${originalId}$`), { timeout: 15_000 });
@@ -278,6 +278,6 @@ export async function runWorkspaceSwitcherDesktopRegression({
     verifiedWebviewTapSwitch: true,
     verifiedWebviewHoldCycleCommit: true,
     verifiedWebviewPendingEscapeCancel: true,
-    verifiedTerminalCtrlTabSwitch: true,
+    verifiedTerminalAltBackquoteSwitch: true,
   };
 }

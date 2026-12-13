@@ -52,18 +52,17 @@ async function quickDragFirstRowAfterSecond(
   await expect(rows).toHaveCount(2);
   const before = await rowTestIds(rows);
   const sourceBox = await visibleBoundingBox(rows.nth(0));
-  const targetBox = await visibleBoundingBox(rows.nth(1));
-
   const page = rows.page();
   const source = { x: sourceBox.x + sourceBox.width / 2, y: sourceBox.y + sourceBox.height / 2 };
-  // Placement drops distinguish before/after the row: land clearly in its lower half.
-  const target = { x: targetBox.x + targetBox.width / 2, y: targetBox.y + targetBox.height - 4 };
-
   await page.mouse.move(source.x, source.y);
   const trailingScrim = rows.nth(0).getByTestId("sidebar-workspace-trailing-scrim");
   await pressRow(rows);
   await page.mouse.move(source.x, source.y + 7);
   await expect(trailingScrim).toHaveCount(0);
+  // Opening the grabbed workspace can remove a promoted row above it. Read the
+  // destination after activation, then land clearly in its lower half.
+  const targetBox = await visibleBoundingBox(rows.nth(1));
+  const target = { x: targetBox.x + targetBox.width / 2, y: targetBox.y + targetBox.height - 4 };
   await page.mouse.move(target.x, target.y, { steps: 4 });
   await finishSidebarDrag(page);
 

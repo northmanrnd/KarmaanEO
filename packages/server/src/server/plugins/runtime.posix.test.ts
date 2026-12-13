@@ -23,7 +23,11 @@ function hasCompletedAgentTurn(events: readonly AgentStreamEvent[]): boolean {
 async function createPlugin(id: string, source: string): Promise<string> {
   const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
   temporaryDirectories.push(directory);
-  await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id }), "utf8");
+  await writeFile(
+    path.join(directory, "paseo-plugin.json"),
+    JSON.stringify({ id, requirements: { paseo: `>=${PASEO_PLUGIN_API_VERSION}` } }),
+    "utf8",
+  );
   await writeFile(path.join(directory, "index.server.ts"), source, "utf8");
   return directory;
 }
@@ -1686,7 +1690,10 @@ export default function contribute(server: { registerProvider(provider: Provider
     const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
     temporaryDirectories.push(directory);
     await Promise.all([
-      writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id: "legacy" })),
+      writeFile(
+        path.join(directory, "paseo-plugin.json"),
+        JSON.stringify({ id: "legacy", requirements: { paseo: `>=${PASEO_PLUGIN_API_VERSION}` } }),
+      ),
       writeFile(path.join(directory, "index.ts"), "export default function contribute() {}"),
     ]);
     const runtime = createTestRuntime();
@@ -1700,7 +1707,10 @@ export default function contribute(server: { registerProvider(provider: Provider
     const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
     temporaryDirectories.push(directory);
     await Promise.all([
-      writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id: "theme" })),
+      writeFile(
+        path.join(directory, "paseo-plugin.json"),
+        JSON.stringify({ id: "theme", requirements: { paseo: `>=${PASEO_PLUGIN_API_VERSION}` } }),
+      ),
       writeFile(
         path.join(directory, "index.client.tsx"),
         `export default function contribute(client: any) {
@@ -1751,7 +1761,10 @@ export default function contribute(server: { registerProvider(provider: Provider
     const directory = await mkdtemp(path.join(tmpdir(), "paseo-plugin-"));
     temporaryDirectories.push(directory);
     await mkdir(path.join(directory, "shared"));
-    await writeFile(path.join(directory, "paseo-plugin.json"), JSON.stringify({ id: "hello" }));
+    await writeFile(
+      path.join(directory, "paseo-plugin.json"),
+      JSON.stringify({ id: "hello", requirements: { paseo: `>=${PASEO_PLUGIN_API_VERSION}` } }),
+    );
     await writeFile(
       path.join(directory, "index.client.tsx"),
       `import React from "react";
@@ -1839,7 +1852,10 @@ export default function contribute(server: any) {
     await Promise.all([
       writeFile(
         path.join(directory, "paseo-plugin.json"),
-        JSON.stringify({ id: "split-runtime" }),
+        JSON.stringify({
+          id: "split-runtime",
+          requirements: { paseo: `>=${PASEO_PLUGIN_API_VERSION}` },
+        }),
         "utf8",
       ),
       writeFile(
@@ -1923,7 +1939,10 @@ export function inspectHost(_input: z.input<typeof inspectRpc.input>) {
     await Promise.all([
       writeFile(
         path.join(directory, "paseo-plugin.json"),
-        JSON.stringify({ id: "cross-runtime-import" }),
+        JSON.stringify({
+          id: "cross-runtime-import",
+          requirements: { paseo: `>=${PASEO_PLUGIN_API_VERSION}` },
+        }),
         "utf8",
       ),
       writeFile(
@@ -1968,7 +1987,10 @@ export function Surface() { return readSecret(); }`,
     await Promise.all([
       writeFile(
         path.join(directory, "paseo-plugin.json"),
-        JSON.stringify({ id: "cross-runtime-import" }),
+        JSON.stringify({
+          id: "cross-runtime-import",
+          requirements: { paseo: `>=${PASEO_PLUGIN_API_VERSION}` },
+        }),
         "utf8",
       ),
       writeFile(

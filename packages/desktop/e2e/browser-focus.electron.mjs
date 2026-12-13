@@ -228,7 +228,7 @@ export async function runBrowserFocusIsolationRegression({
     await typeIntoNativeFocusedWebContents(evaluateMain, "user3");
 
     await expect
-      .poll(() => otherComposer.inputValue(), {
+      .poll(() => readComposerText(otherComposer), {
         timeout: 5_000,
         message: "Parked tab automation stole keystrokes from the composer",
       })
@@ -320,7 +320,7 @@ export async function runBrowserFocusIsolationRegression({
     await typeIntoNativeFocusedWebContents(evaluateMain, "split3");
 
     await expect
-      .poll(() => splitComposer.inputValue(), {
+      .poll(() => readComposerText(splitComposer), {
         timeout: 5_000,
         message: "Visible split-pane automation stole keystrokes from the composer",
       })
@@ -389,7 +389,7 @@ export async function runBrowserFocusIsolationRegression({
     });
     await call("browser_click", { browserId, ref: clickRefIme });
     await page.keyboard.type(" ok", { delay: 15 });
-    expect(await splitComposer.inputValue()).toBe("split1 split2 split3 ok");
+    expect(await readComposerText(splitComposer)).toBe("split1 split2 split3 ok");
     expect(
       await evalJson(
         call,
@@ -442,7 +442,7 @@ export async function runBrowserFocusIsolationRegression({
         },
       )
       .toBe("human-typed");
-    expect(await splitComposer.inputValue()).toBe("split1 split2 split3 ok");
+    expect(await readComposerText(splitComposer)).toBe("split1 split2 split3 ok");
 
     await splitComposer.click();
     await splitComposer.fill("");
@@ -456,4 +456,12 @@ export async function runBrowserFocusIsolationRegression({
   } finally {
     await call("browser_close_tab", { browserId }).catch(() => undefined);
   }
+}
+
+async function readComposerText(composer) {
+  return composer.evaluate((element) =>
+    element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
+      ? element.value
+      : (element.textContent ?? ""),
+  );
 }
