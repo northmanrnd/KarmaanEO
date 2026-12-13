@@ -9,7 +9,7 @@ interface RewindComposerRestoreContextValue {
 interface RewindComposerRestoreProviderProps {
   textSource: ComposerTextSource;
   setText: (text: string) => void;
-  onRewindComplete: () => void;
+  onRewindComplete: (restoredComposerText: boolean) => void;
   setAttachments: (
     updater: (current: UserComposerAttachment[]) => UserComposerAttachment[],
   ) => void;
@@ -42,11 +42,12 @@ export function RewindComposerRestoreProvider({
         currentText: currentText,
         rewoundText,
       });
-      if (nextText !== currentText) {
+      const restoredComposerText = nextText !== currentText;
+      if (restoredComposerText) {
         setText(nextText);
       }
       setAttachments((current) => [...current, ...attachments]);
-      onRewindComplete();
+      onRewindComplete(restoredComposerText);
     },
     [onRewindComplete, setText, textSource, setAttachments],
   );

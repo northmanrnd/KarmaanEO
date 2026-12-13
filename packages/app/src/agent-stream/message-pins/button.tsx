@@ -1,7 +1,8 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { View } from "react-native";
 import { isWeb } from "@/constants/platform";
-import { Pin, PinOff } from "lucide-react-native";
+import Pin from "lucide-react-native/icons/pin";
+import PinOff from "lucide-react-native/icons/pin-off";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { ToolbarButton } from "@/components/ui/pane-content-toolbar";

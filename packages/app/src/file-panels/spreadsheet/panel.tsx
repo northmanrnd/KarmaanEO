@@ -1,5 +1,6 @@
+import type { BuiltinFilePanelProps } from "../panels";
 import type { WorkBook } from "xlsx";
-import { useFileBytes, type PluginFilePanelProps } from "@getpaseo/plugin/client";
+import { useFileBytes } from "@getpaseo/plugin/client";
 import { useCallback, useMemo, useState } from "react";
 import { FlatList, ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -11,7 +12,7 @@ const ROW_HEIGHT = 30;
 const COLUMN_WIDTH = 160;
 const COLUMNS_PER_PAGE = 30;
 
-export function SpreadsheetPanel({ file }: PluginFilePanelProps) {
+export function SpreadsheetPanel({ file }: Pick<BuiltinFilePanelProps, "file">) {
   const bytes = useFileBytes(file);
   const content = bytes.status === "ready" ? bytes.bytes : null;
   const parsed = useMemo(() => {
@@ -129,14 +130,14 @@ export function WorkbookView({ workbook }: { workbook: WorkBook }) {
         </Text>
         {range.e.c - range.s.c >= COLUMNS_PER_PAGE ? (
           <>
-            <Button size="xs" variant="ghost" disabled={page === 0} onPress={previous}>
+            <Button size="sm" variant="ghost" disabled={page === 0} onPress={previous}>
               Previous columns
             </Button>
             <Text style={styles.muted}>
               {columnLabel(firstColumn)}–{columnLabel(columns[columns.length - 1])}
             </Text>
             <Button
-              size="xs"
+              size="sm"
               variant="ghost"
               disabled={columns[columns.length - 1] === range.e.c}
               onPress={next}
@@ -161,7 +162,7 @@ function SheetButton({
 }) {
   const select = useCallback(() => onSelect(name), [name, onSelect]);
   return (
-    <Button size="xs" variant={selected ? "secondary" : "ghost"} onPress={select}>
+    <Button size="sm" variant={selected ? "secondary" : "ghost"} onPress={select}>
       {name}
     </Button>
   );

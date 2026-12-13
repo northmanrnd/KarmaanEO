@@ -8,7 +8,7 @@ test("link browser menu choice persists after reopening settings", async ({ page
   await installDesktopRuntime(page, { serverId: getServerId() });
   await gotoAppShell(page);
   await openSettings(page);
-  await openSettingsSection(page, "general");
+  await openSettingsSection(page, "chat");
   await page
     .getByRole("button", { name: "Open links in: Default OS browser", exact: true })
     .click();
@@ -18,7 +18,7 @@ test("link browser menu choice persists after reopening settings", async ({ page
   ).toBeVisible();
   await page.reload();
   await openSettings(page);
-  await openSettingsSection(page, "general");
+  await openSettingsSection(page, "chat");
   await expect(
     page.getByRole("button", { name: "Open links in: Built-in browser", exact: true }),
   ).toBeVisible();

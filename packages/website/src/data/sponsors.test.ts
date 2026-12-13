@@ -1,32 +1,34 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { SPONSORS, sponsorHref } from "./sponsors";
+import { SPONSORS, SPONSOR_CONTACT_HREF, sponsorHref } from "./sponsors";
 
 const REPO_ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 const WEBSITE_PUBLIC = fileURLToPath(new URL("../../public", import.meta.url));
 // Each README invites sponsors to the sponsor page in its own language, where the website has one.
 const READMES = [
-  { readme: "README.md", sponsorPage: "https://paseo.sh/sponsor" },
   { readme: "README.zh-CN.md", sponsorPage: "https://paseo.sh/zh-CN/sponsor" },
   { readme: "README.ja.md", sponsorPage: "https://paseo.sh/sponsor" },
   { readme: "README.ko.md", sponsorPage: "https://paseo.sh/sponsor" },
 ];
 const README_SPONSOR_CELLS = 3;
 
-describe("sponsorHref", () => {
-  it("tags the link with the placement it is shown in", () => {
-    const sponsor = {
-      name: "Acme",
-      url: "https://acme.dev",
-      logo: { onDark: "", onLight: "" },
-      description: "",
-    };
+const ACME = {
+  name: "Acme",
+  url: "https://acme.dev",
+  logo: { onDark: "", onLight: "" },
+  description: "",
+};
 
-    expect(sponsorHref(sponsor, "website")).toBe(
-      "https://acme.dev/?utm_source=paseo&utm_medium=website&utm_campaign=sponsor",
+describe("sponsorHref", () => {
+  it("tags a website link with the surface it is shown on", () => {
+    expect(sponsorHref(ACME, "website", "docs-toc")).toBe(
+      "https://acme.dev/?utm_source=paseo&utm_medium=website&utm_campaign=sponsor&utm_content=docs-toc",
     );
-    expect(sponsorHref(sponsor, "x")).toBe(
+  });
+
+  it("tags a link outside the website with its channel only", () => {
+    expect(sponsorHref(ACME, "x")).toBe(
       "https://acme.dev/?utm_source=paseo&utm_medium=x&utm_campaign=sponsor",
     );
   });
@@ -46,6 +48,14 @@ function readmeSponsorCells(readme: string) {
     return { invite: cell.match(/^<a href="([^"]+)">/)?.[1] };
   });
 }
+
+it("identifies the fork in the root README without claiming upstream sponsorship", () => {
+  const readme = readFileSync(`${REPO_ROOT}README.md`, "utf8");
+  expect(readme).toContain("# KarmaanEO");
+  expect(readme).toContain("getpaseo/paseo");
+  expect(readme).toContain("docs/karmaaneo.md");
+  expect(readmeSponsorCells("README.md")).toEqual([]);
+});
 
 describe("SPONSORS", () => {
   it.each(SPONSORS)("ships both logo inks for $name", (sponsor) => {
@@ -69,4 +79,10 @@ describe("SPONSORS", () => {
       ]);
     },
   );
+});
+
+describe("SPONSOR_CONTACT_HREF", () => {
+  it("opens an email to Mo about sponsorship", () => {
+    expect(SPONSOR_CONTACT_HREF).toBe("mailto:mo@paseo.sh?subject=Paseo%20sponsorship");
+  });
 });

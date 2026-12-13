@@ -24,7 +24,7 @@ export class TerminalWorkerIncompatibleError extends Error {
 
   constructor(input: { paseoVersion: string; protocolVersion: unknown }) {
     super(
-      `Terminals are held by a newer Paseo (v${input.paseoVersion}, worker protocol ${String(input.protocolVersion)}). Update Paseo to v${input.paseoVersion} or later to use them, or run \`paseo daemon stop\` to close them.`,
+      `Terminals are held by an incompatible terminal worker (v${input.paseoVersion}, worker protocol ${String(input.protocolVersion)}). Use a daemon that supports this worker protocol, or run \`paseo daemon stop\` to close them.`,
     );
     this.name = "TerminalWorkerIncompatibleError";
     this.paseoVersion = input.paseoVersion;
@@ -257,11 +257,11 @@ export function createTerminalWorkerPool(
 
     closeTerminals,
 
-    async detach() {
+    async detach(detachOptions) {
       detached = true;
       for (const member of members()) member.stopRecovery();
       await starting?.catch(() => {});
-      await Promise.all(members().map((member) => member.manager.detach()));
+      await Promise.all(members().map((member) => member.manager.detach(detachOptions)));
     },
 
     async adoptTerminals() {

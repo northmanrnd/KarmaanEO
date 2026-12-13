@@ -1,3 +1,4 @@
+import { installLocalDesktopHost } from "../support/helpers/local-desktop-host";
 import { expect, test } from "../support/fixtures";
 import { TerminalE2EHarness } from "../support/helpers/terminal-dsl";
 import { APP_SETTINGS_KEY } from "../../src/hooks/use-settings/keys";
@@ -7,6 +8,7 @@ test("Control Tab cycles terminal tabs in visual order and committed focus histo
 }) => {
   const harness = await TerminalE2EHarness.create({ tempPrefix: "tab-cycle-" });
   try {
+    await installLocalDesktopHost(page, harness.tempRepo.path);
     const terminals = await Promise.all(
       ["first", "second", "third"].map((name) => harness.createTerminal({ name })),
     );

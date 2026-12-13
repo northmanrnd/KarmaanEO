@@ -5,13 +5,14 @@ import {
   archiveByScope,
   resolveWorkspaceIdAtPath,
   type ArchiveDependencies,
+  type ArchiveResult,
   type ArchiveScope,
 } from "../workspace-archive-service.js";
 import type {
   CreatePaseoWorktreeInput,
   CreatePaseoWorktreeResult,
 } from "../paseo-worktree-service.js";
-import { toWorktreeWireError, type WorktreeWireError } from "../worktree-errors.js";
+import { toWireError, type WireError } from "../wire-error.js";
 import type { WorkspaceGitService, WorkspaceGitWorktreeInfo } from "../workspace-git-service.js";
 
 export interface ListPaseoWorktreesCommandDependencies {
@@ -57,7 +58,7 @@ export type CreatePaseoWorktreeCommandResult<Result extends CreatePaseoWorktreeR
     }
   | {
       ok: false;
-      error: WorktreeWireError;
+      error: WireError;
       cause: unknown;
     };
 
@@ -67,7 +68,7 @@ export async function createPaseoWorktreeCommand<Result extends CreatePaseoWorkt
 ): Promise<CreatePaseoWorktreeCommandResult<Result>> {
   try {
     if (!dependencies.createPaseoWorktreeWorkflow) {
-      throw new Error("Paseo worktree service is not configured");
+      throw new Error("KarmaanEO worktree service is not configured");
     }
 
     const createdWorktree = await dependencies.createPaseoWorktreeWorkflow({
@@ -80,7 +81,7 @@ export async function createPaseoWorktreeCommand<Result extends CreatePaseoWorkt
   } catch (error) {
     return {
       ok: false,
-      error: toWorktreeWireError(error),
+      error: toWireError(error),
       cause: error,
     };
   }
@@ -104,13 +105,14 @@ export interface ArchiveCommandInput {
   branchName?: string;
   workspaceId?: string;
   scope?: ArchiveScope["kind"];
+  force?: boolean;
 }
 
 export type ArchiveCommandResult =
-  | {
+  | ({
       ok: true;
       removedAgents: string[];
-    }
+    } & Pick<ArchiveResult, "removedDirectory" | "directoryLeftBehind">)
   | {
       ok: false;
       code: "NOT_ALLOWED";
@@ -134,19 +136,22 @@ export async function archiveCommand(
       return {
         ok: false,
         code: "NOT_ALLOWED",
-        message: "Worktree is not a Paseo-owned worktree",
+        message: "Worktree is not a KarmaanEO-owned worktree",
         removedAgents: [],
       };
     }
 
     const result = await archiveByScope(dependencies, {
       scope: { kind: "worktree", targetPath },
+      force: input.force,
       requestId: input.requestId,
     });
 
     return {
       ok: true,
       removedAgents: result.archivedAgentIds,
+      removedDirectory: result.removedDirectory,
+      directoryLeftBehind: result.directoryLeftBehind,
     };
   }
 
@@ -161,17 +166,21 @@ export async function archiveCommand(
     return {
       ok: true,
       removedAgents: [],
+      removedDirectory: false,
     };
   }
 
   const result = await archiveByScope(dependencies, {
     scope: { kind: "workspace", workspaceId },
+    force: input.force,
     requestId: input.requestId,
   });
 
   return {
     ok: true,
     removedAgents: result.archivedAgentIds,
+    removedDirectory: result.removedDirectory,
+    directoryLeftBehind: result.directoryLeftBehind,
   };
 }
 
@@ -195,7 +204,7 @@ async function resolveArchiveTarget(
     const worktrees = await dependencies.workspaceGitService.listWorktrees(repoRoot);
     const match = worktrees.find((entry) => entry.branchName === input.branchName);
     if (!match) {
-      throw new Error(`Paseo worktree not found for branch ${input.branchName}`);
+      throw new Error(`KarmaanEO worktree not found for branch ${input.branchName}`);
     }
     return match.path;
   }
@@ -217,8 +226,8 @@ async function resolveWorktreeSlugPath(
     const found = worktrees.map((entry) => basename(entry.path));
     throw new Error(
       found.length > 0
-        ? `Paseo worktree not found for slug ${worktreeSlug}: found ${found.join(", ")}`
-        : `Paseo worktree not found for slug ${worktreeSlug}`,
+        ? `KarmaanEO worktree not found for slug ${worktreeSlug}: found ${found.join(", ")}`
+        : `KarmaanEO worktree not found for slug ${worktreeSlug}`,
     );
   }
   return match.path;

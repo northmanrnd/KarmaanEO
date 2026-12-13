@@ -56,7 +56,7 @@ body:
   - type: input
     id: paseo-version
     attributes:
-      label: Paseo version
+      label: KarmaanEO version
       description: Settings → About in the app, or `paseo --version` from the CLI.
       placeholder: "0.1.71"
     validations:

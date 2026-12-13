@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { FileText } from "lucide-react-native";
+import FileText from "lucide-react-native/icons/file-text";
 import { AdaptiveModalSheet } from "./adaptive-modal-sheet";
 import { AttachmentLabel, AttachmentPill } from "./attachment-pill";
 import type { ComposerAttachment } from "@/attachments/types";

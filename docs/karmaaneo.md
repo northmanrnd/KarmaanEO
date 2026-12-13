@@ -1,6 +1,6 @@
 # KarmaanEO
 
-KarmaanEO is a history-preserving fork of getpaseo/paseo. The default branch is `karmaaneo`; upstream `main` remains separate. The initial fork uses Paseo v0.15.1 (`c4dc362`) plus the original My Paseo commit (`a3107e6`). Newer upstream changes require an explicit integration and validation pass.
+KarmaanEO is a history-preserving fork of getpaseo/paseo. The default branch is `karmaaneo`; upstream `main` remains separate. The initial fork uses Paseo v0.15.1 (`c4dc362`) plus the original My Paseo commit (`a3107e6`). The current integration candidate targets Paseo v0.21.1; see the [integration decisions, validation and maintenance policy](karmaaneo-upstream-integration.md).
 
 ## Desktop identity and state
 
@@ -8,6 +8,14 @@ Product and executable: `KarmaanEO`. Bundle ID: `com.karmaan.karmaaneo`.
 The runtime app/window name is KarmaanEO. Its Electron profile stays in the existing `Paseo` application-support directory to retain preferences, browser state and the single-instance lock. The `paseo` CLI, URL scheme, npm package scopes and `~/.paseo` state remain unchanged for compatibility. Run only one packaged app at a time. Development uses separate state and port 6768; the packaged app uses port 6767. See [development.md](development.md).
 
 Automatic upstream app updates remain disabled so upstream releases cannot overwrite fork changes. KarmaanEO versions start at `0.1.0`, independently of upstream. Releases target macOS Apple Silicon only; see the [release runbook](release.md) for versioning, beta promotion, immutable tags and release notes. All workspace packages are private.
+
+## Distribution and branding
+
+KarmaanEO distributes the macOS Apple Silicon app. The repository retains the
+upstream website, mobile apps, and other platform and publication configurations.
+Pairing, relay, the plugin registry, and hosted Hub can still use upstream Paseo
+services under their existing operators. See the [branding audit](whitelabel-audit.md)
+for the asset inventory, inherited services, and pending visual checks.
 
 ## Validate and build
 
@@ -17,11 +25,11 @@ Use the Node version in `.tool-versions`, then:
 npm ci --no-audit --no-fund
 npm run test --workspace=@getpaseo/app -- src/assistant-file-links/parse.test.ts src/assistant-file-links/resolver.test.ts
 node scripts/verify-local-markdown.cjs
-CSC_IDENTITY_AUTO_DISCOVERY=false npm run build:desktop -- --dir --mac --arm64 --publish never -c.mac.identity=-
+KARMAANEO_ADHOC_TEST_BUILD=1 CSC_IDENTITY_AUTO_DISCOVERY=false npm run build:desktop -- --dir --mac --arm64 --publish never -c.forceCodeSigning=false -c.mac.identity=- -c.mac.hardenedRuntime=false -c.mac.notarize=false
 ```
 
 Output: `packages/desktop/release/mac-arm64/KarmaanEO.app`. Local ad-hoc builds disable hardened runtime: enabling it without a Developer ID Team ID prevents Electron’s framework from loading, even when signature verification passes. Verify native startup with `ELECTRON_RUN_AS_NODE=1 packages/desktop/release/mac-arm64/KarmaanEO.app/Contents/MacOS/KarmaanEO -e 'console.log(process.versions.electron)'` before installation.
-Quit the running packaged app before copying this bundle to `/Applications/KarmaanEO.app`. Keep backups outside `/Applications`; a second app bundle with the same identity causes confusing launch targets. Building does not migrate or delete chat data.
+Do not copy this ad-hoc test bundle over `/Applications/KarmaanEO.app`: each rebuild can invalidate macOS privacy approval. For installed builds, follow [signed builds and verified upgrades](macos-upgrades.md). Keep test bundles and ordinary backups outside `/Applications`; use development mode with separate state for experiments. Building does not migrate or delete chat data.
 
 ## Composer drops
 
@@ -42,14 +50,14 @@ Updating the desktop bundle alone cannot add these server APIs to an already-run
 
 ## Repository and Linear workflow
 
-Track work in the [KarmaanEO project](https://linear.app/karmaan/project/karmaaneo-15e9b8a2c1cb), Ops team. Assign issues to Wyler. Include the issue identifier in feature branch names and `Linear: OPS-123` in commit messages and PR bodies. Avoid automatic closing keywords; use In Review while review remains outstanding, and Done only after verification and merge.
+Track work in the [KarmaanEO project](https://linear.app/karmaan/project/karmaaneo-15e9b8a2c1cb), KarmaanEO team (`KAR`). Assign issues to Wyler. Include the issue identifier in feature branch names and `Linear: KAR-123` in commit messages and PR bodies. Avoid automatic closing keywords. Use In Review where available; this team currently has no review state, so leave In Progress with a review comment while anything waits on review. Use Done only after verification and merge.
 
 The Linear GitHub App must have access to northmanrnd/KarmaanEO for automatic PR linking. A project resource link alone does not enable this integration.
 
 ```sh
 git remote add upstream https://github.com/getpaseo/paseo.git # if missing
 git fetch upstream
-git switch -c wyler/OPS-123-description karmaaneo
+git switch -c wyler/KAR-123-description karmaaneo
 # Integrate selected upstream changes or merge upstream/main, then validate.
 git push -u origin HEAD
 ```
@@ -77,13 +85,17 @@ Settings → Keyboard shortcuts → Tab navigation selects tab order (default) o
 focus history. In history mode, holding Ctrl walks a fixed recent-tab order; releasing
 Ctrl commits the selection.
 
+## Mid-prompt audits
+
+The [mid-prompt audit feature](mid-prompt-audits.md) adds `/audit` in the Electron composer, followed by a blank chat input that submits with Enter: scoped background agents, inline pills, review and follow-up, references/full-context modes, and file handoff for large results. It reuses the existing daemon agent and upload APIs.
+
 ## Message attachments and link preferences
 
 Branch drafts retain original image and structured attachment payloads available in the source chat's loaded history, up to the selected turn. Relative workspace file references resolve against the source agent directory before branching into another workspace. Provider transcripts often contain only rendered text: attachments absent from retained client history cannot be reconstructed. This includes unacknowledged prompts that the harness never recorded before a failed turn and that were discarded on reload. Local references continue to point to the original files, not a snapshot.
 
 Returning to a message restores its available attachments into editable composer pills after the provider successfully rewinds the conversation. Existing draft text and attachments are preserved. Remove a pill to omit it, or use the normal picker/drop flow to add a replacement. Files-only rewind does not change the composer. Missing stored image bytes produce an error before rewind; sending also fails rather than silently omitting an image. Provider rewind capabilities remain authoritative; no native transcript is edited in place.
 
-Settings → General → Open links in selects the built-in browser or the default OS browser for ordinary chat and document HTTP(S) links. Terminal web links use the same preference. Localhost, loopback IPv4/IPv6, and `.localhost` links open in the built-in workspace browser on desktop, including service links. This preference persists independently of script service URL choices. Where an in-app workspace browser is unavailable, links use the OS browser. Explicitly external actions keep their original destination. Copy file path on file tabs resolves relative paths against that workspace's directory.
+Settings → Chat → Open links in selects the built-in browser or the default OS browser for ordinary chat and document HTTP(S) links. Terminal web links use the same preference. Localhost, loopback IPv4/IPv6, and `.localhost` links open in the built-in workspace browser on desktop, including service links. This preference persists independently of script service URL choices. Where an in-app workspace browser is unavailable, links use the OS browser. Explicitly external actions keep their original destination. Copy file path on file tabs resolves relative paths against that workspace's directory.
 
 ## Browser and document previews
 

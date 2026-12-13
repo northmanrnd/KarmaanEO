@@ -148,6 +148,7 @@ describe("sendOsNotification", () => {
     expect(clicked.clickListeners).toHaveLength(1);
     clicked.clickListeners[0]?.({} as Event);
 
+    expect(globalThis.focus).toHaveBeenCalledTimes(1);
     expect(dispatchEvent).toHaveBeenCalledTimes(1);
     const event = dispatchEvent.mock.calls[0]?.[0] as {
       type?: string;
@@ -223,7 +224,7 @@ describe("sendOsNotification", () => {
     expect(sent).toBe(false);
   });
 
-  it("does not attach a click handler when there is no route target", async () => {
+  it("focuses the window without navigating when there is no route target", async () => {
     const created: MockNotificationInstance[] = [];
 
     class MockNotification implements MockNotificationInstance {
@@ -253,13 +254,16 @@ describe("sendOsNotification", () => {
     const { sendOsNotification } = await loadModuleForPlatform("web");
 
     const sent = await sendOsNotification({
-      title: "Paseo notification test",
+      title: "KarmaanEO notification test",
       body: "If you can see this, desktop notifications work.",
     });
 
     expect(sent).toBe(true);
     expect(created).toHaveLength(1);
-    expect(created[0]?.clickListeners).toHaveLength(0);
+    expect(created[0]?.clickListeners).toHaveLength(1);
+    created[0].clickListeners[0]({} as Event);
+    expect(globalThis.focus).toHaveBeenCalledTimes(1);
+    expect(globalThis.dispatchEvent).not.toHaveBeenCalled();
   });
 
   it("uses the desktop notification bridge when available", async () => {
@@ -274,14 +278,14 @@ describe("sendOsNotification", () => {
     });
 
     const sent = await sendOsNotification({
-      title: "Paseo notification test",
+      title: "KarmaanEO notification test",
       body: "If you can see this, desktop notifications work.",
       data: { serverId: "srv-1" },
     });
 
     expect(sent).toBe(true);
     expect(sendNotification).toHaveBeenCalledWith({
-      title: "Paseo notification test",
+      title: "KarmaanEO notification test",
       body: "If you can see this, desktop notifications work.",
       data: { serverId: "srv-1" },
     });

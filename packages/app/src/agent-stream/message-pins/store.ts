@@ -29,7 +29,7 @@ export function pinFromMessage(item: StreamItem): MessagePin | null {
   return {
     messageId: item.id,
     epoch: item.timelineCursor.epoch,
-    seq: item.timelineCursor.seq,
+    seq: item.timelineCursor.anchorSeq,
     role: item.kind === "user_message" ? "user" : "assistant",
     preview: item.text.replace(/\s+/g, " ").trim().slice(0, 400),
   };

@@ -13,14 +13,14 @@ const first = {
   id: "question",
   text: "Keep localhost links inside the workspace browser.",
   timestamp: new Date(),
-  timelineCursor: { epoch: "epoch", seq: 1 },
+  timelineCursor: { epoch: "epoch", seq: 1, anchorSeq: 1 },
 };
 const second = {
   kind: "assistant_message" as const,
   id: "answer",
   text: "The browser runs in the background. Open its live tab whenever you want to inspect progress.",
   timestamp: new Date(),
-  timelineCursor: { epoch: "epoch", seq: 2 },
+  timelineCursor: { epoch: "epoch", seq: 2, anchorSeq: 2 },
 };
 
 const transcriptStyle = { flex: 1, padding: 48 };

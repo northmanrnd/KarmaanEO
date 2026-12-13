@@ -1,6 +1,6 @@
 # KarmaanEO versioning and release tags
 
-KarmaanEO has its own version line, starting at `0.1.0`. Its source baseline is Paseo `0.15.1`; those describe different products. This framework manages versions, notes, immutable Git tags and GitHub release entries. It does not build, package, sign, install or deploy an app. KarmaanEO's supported desktop scope is macOS Apple Silicon.
+KarmaanEO has its own version line, starting at `0.1.0`. Its original source baseline is Paseo `0.15.1`; the current integration candidate is documented in the [upstream integration record](karmaaneo-upstream-integration.md). Product and upstream versions describe different products. This framework manages versions, notes, immutable Git tags and GitHub release entries. It does not build, package, sign, install or deploy an app. KarmaanEO's supported desktop scope is macOS Apple Silicon.
 
 Shared policy: [repository releases and documentation](https://github.com/northmanrnd/engineering-docs/blob/main/repository-releases-and-documentation.md).
 
@@ -17,7 +17,7 @@ Shared policy: [repository releases and documentation](https://github.com/northm
 
 Use explicit major bumps for breaking contracts even before 1.0. Promotion removes the beta suffix; review changes since the tested beta before calling it stable.
 
-Root and workspace manifests and lock entries share one product version. All workspace packages remain private; retained `@getpaseo/*` names are not published to npm. Plugin `requirements.paseo` checks use a separate validated upstream API baseline (`PASEO_PLUGIN_API_VERSION`), currently `0.15.1`. Advance that only after integrating the upstream API. Product bumps do not change protocol or plugin compatibility. See [protocol compatibility](protocol-compatibility.md).
+Root and workspace manifests and lock entries share one product version. All workspace packages remain private; retained `@getpaseo/*` names are not published to npm. Plugin `requirements.paseo` checks use a separate validated upstream API baseline (`PASEO_PLUGIN_API_VERSION`), currently `0.21.1` in the integration candidate. Advance that only after integrating the upstream API. Product bumps do not change protocol or plugin compatibility. See [protocol compatibility](protocol-compatibility.md).
 
 ## Prepare and review
 

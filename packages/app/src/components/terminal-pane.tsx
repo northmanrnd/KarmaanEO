@@ -16,7 +16,8 @@ import {
 } from "react-native";
 import Animated, { runOnJS, useAnimatedReaction } from "react-native-reanimated";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { Keyboard as KeyboardIcon, KeyboardOff as KeyboardOffIcon } from "lucide-react-native";
+import KeyboardIcon from "lucide-react-native/icons/keyboard";
+import KeyboardOffIcon from "lucide-react-native/icons/keyboard-off";
 import type { TerminalKeyInput } from "@getpaseo/protocol/terminal-key-input";
 import {
   DEFAULT_TERMINAL_INPUT_MODE_STATE,
@@ -24,6 +25,7 @@ import {
 } from "@getpaseo/protocol/terminal-input-mode";
 import { useTranslation } from "react-i18next";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
+import { hasSoftwareKeyboard } from "@/keyboard";
 import { useKeyboardShiftStyle } from "@/keyboard/shift";
 import { useAppActivelyVisible } from "@/hooks/use-app-visible";
 import { useStableEvent } from "@/hooks/use-stable-event";
@@ -64,11 +66,17 @@ import { prepareDroppedPathsForTerminal } from "@/terminal/drop/terminal-path";
 import { toErrorMessage } from "@/utils/error-messages";
 import {
   EMPTY_FOCUS_CLAIM_STATE,
+  EMPTY_PALETTE_SYNC_STATE,
   canRequestFocusClaim,
   reconcileFocusClaim,
+  resolveTerminalPaletteSync,
   resolveTerminalResizeClaim,
   settleFocusClaim,
 } from "./terminal-pane-focus-claim";
+import {
+  terminalDefaultColorsFromTheme,
+  terminalDefaultColorsKey,
+} from "@/utils/terminal-default-colors";
 import {
   TerminalStreamController,
   type TerminalStreamControllerStatus,
@@ -85,7 +93,7 @@ import {
   type TerminalResizeRequest,
 } from "./terminal-resize-debouncer";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import { isNative } from "@/constants/platform";
+import { useKeyboardFocusSurface } from "@/keyboard";
 import {
   applyTerminalRendererReadyChange,
   resolveTerminalStreamTarget,
@@ -103,6 +111,7 @@ import {
   type OpenFileDisposition,
   type WorkspaceFileOpenRequest,
 } from "@/workspace/file-open";
+import { shouldRouteWorkspaceUrlToProxiedBrowser } from "@/desktop/browser/proxy";
 
 interface TerminalPaneProps {
   serverId: string;
@@ -112,6 +121,7 @@ interface TerminalPaneProps {
   isPaneFocused: boolean;
   onOpenFileExplorer: () => void;
   onOpenWorkspaceFile: (request: WorkspaceFileOpenRequest) => void;
+  onOpenBrowserUrl?: (url: string) => void;
 }
 
 const TERMINAL_REFIT_DELAYS_MS = [0, 48, 144, 320];
@@ -266,6 +276,7 @@ export function TerminalPane({
   isPaneFocused,
   onOpenFileExplorer,
   onOpenWorkspaceFile,
+  onOpenBrowserUrl,
 }: TerminalPaneProps) {
   const { t } = useTranslation();
   const retainedPanelActive = useRetainedPanelActive();
@@ -273,12 +284,33 @@ export function TerminalPane({
   const { theme } = useUnistyles();
   const { settings } = useAppSettings();
   const xtermTheme = useMemo(() => toXtermTheme(theme.colors.terminal), [theme]);
+  const {
+    foreground: terminalForeground,
+    background: terminalBackground,
+    cursor: terminalCursor,
+  } = theme.colors.terminal;
+  const terminalDefaultColors = useMemo(
+    () =>
+      terminalDefaultColorsFromTheme({
+        foreground: terminalForeground,
+        background: terminalBackground,
+        cursor: terminalCursor,
+      }),
+    [terminalBackground, terminalCursor, terminalForeground],
+  );
+  const terminalPaletteKey = useMemo(
+    () => terminalDefaultColorsKey(terminalDefaultColors),
+    [terminalDefaultColors],
+  );
   const terminalFontFamily = useMemo(() => {
     const trimmed = settings.monoFontFamily.trim();
     return trimmed.length > 0 ? trimmed : undefined;
   }, [settings.monoFontFamily]);
   const isMobile = useIsCompactFormFactor();
-  const showVirtualKeyBar = shouldShowTerminalVirtualKeyBar({ isNative, isCompact: isMobile });
+  const showVirtualKeyBar = shouldShowTerminalVirtualKeyBar({
+    hasSoftwareKeyboard,
+    isCompact: isMobile,
+  });
   const [keyBarWidth, setKeyBarWidth] = useState(0);
   const virtualKeyboardRows = resolveTerminalVirtualKeyboardRows({
     isCompact: isMobile,
@@ -289,7 +321,7 @@ export function TerminalPane({
   const swipeGesturesEnabled = isMobile;
   const { shift: keyboardShift, style: keyboardPaddingStyle } = useKeyboardShiftStyle({
     mode: "padding",
-    enabled: isNative || isMobile,
+    enabled: hasSoftwareKeyboard || isMobile,
   });
   const [keyboardInset, setKeyboardInset] = useState(0);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
@@ -307,6 +339,10 @@ export function TerminalPane({
   );
   const supportsTerminalSizeOwnership = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.["terminal-size-ownership"] === true,
+  );
+  const supportsTerminalPaletteOwnership = useSessionStore(
+    (state) =>
+      state.sessions[serverId]?.serverInfo?.features?.["terminal-palette-ownership"] === true,
   );
   const characterWidths: TerminalCharacterWidths = useSessionStore((state) =>
     state.sessions[serverId]?.serverInfo?.features?.["terminal-grapheme-widths"] === true
@@ -385,6 +421,7 @@ export function TerminalPane({
   const keyboardRefitTimeoutsRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
   const lastAutoFocusKeyRef = useRef<string | null>(null);
   const paneFocusResizeClaimRef = useRef(EMPTY_FOCUS_CLAIM_STATE);
+  const panePaletteSyncRef = useRef(EMPTY_PALETTE_SYNC_STATE);
 
   useEffect(() => {
     terminalIdRef.current = terminalId;
@@ -461,6 +498,8 @@ export function TerminalPane({
     }
   }, [isMobile, isPaneFocused, isWorkspaceFocused, requestTerminalFocus, scopeKey, terminalId]);
 
+  useKeyboardFocusSurface("terminal", isTerminalPresented && isPaneFocused && terminalId != null);
+
   useEffect(() => {
     const canRequest = canRequestFocusClaim({
       isWorkspaceFocused: isTerminalPresented,
@@ -493,11 +532,51 @@ export function TerminalPane({
     terminalStreamKey,
   ]);
 
+  const syncTerminalPalette = useStableEvent((options?: { forceClaim?: boolean }) => {
+    const step = resolveTerminalPaletteSync(panePaletteSyncRef.current, {
+      terminalKey: terminalId ? `${scopeKey}:${terminalId}` : null,
+      paletteKey: terminalPaletteKey,
+      forceClaim: options?.forceClaim,
+      supportsTerminalPaletteOwnership,
+      readiness: {
+        isWorkspaceFocused: isTerminalPresented,
+        isPaneFocused,
+        isAppActivelyVisible,
+        isClientReady: client !== null,
+        isConnected,
+      },
+    });
+    panePaletteSyncRef.current = step.state;
+    if (step.shouldSend && client && terminalId) {
+      client.sendTerminalInput(terminalId, {
+        type: "palette",
+        defaultColors: terminalDefaultColors,
+        intent: step.intent,
+      });
+    }
+  });
+
+  useEffect(() => {
+    syncTerminalPalette();
+  }, [
+    client,
+    isAppActivelyVisible,
+    isConnected,
+    isPaneFocused,
+    isTerminalPresented,
+    scopeKey,
+    supportsTerminalPaletteOwnership,
+    syncTerminalPalette,
+    terminalId,
+    terminalPaletteKey,
+  ]);
+
   const handleTerminalFocus = useCallback(() => {
     if (isWorkspaceFocused && isPaneFocused) {
       setFocusedTerminalId(serverId, terminalId);
     }
     lastSentTerminalSizeRef.current = null;
+    syncTerminalPalette({ forceClaim: true });
     requestTerminalReflow();
     emulatorRef.current?.claimSize();
   }, [
@@ -506,6 +585,7 @@ export function TerminalPane({
     requestTerminalReflow,
     serverId,
     setFocusedTerminalId,
+    syncTerminalPalette,
     terminalId,
   ]);
 
@@ -534,7 +614,7 @@ export function TerminalPane({
 
   const handleKeyboardChange = useCallback(
     (nextShift: number) => {
-      setKeyboardInset(isNative || isMobile ? nextShift : 0);
+      setKeyboardInset(hasSoftwareKeyboard || isMobile ? nextShift : 0);
       setIsKeyboardVisible(nextShift > 0);
       pulseKeyboardRefits();
     },
@@ -1041,10 +1121,6 @@ export function TerminalPane({
     },
     [client, cwd],
   );
-  const handleOpenUrl = useCallback(
-    (url: string) => openPreferredLink(url, { serverId, workspaceId, workspaceRoot: cwd }),
-    [serverId, workspaceId, cwd],
-  );
 
   const handleOpenLocalFileLink = useCallback(
     (target: TerminalLocalFileLinkTarget, disposition: OpenFileDisposition) => {
@@ -1111,10 +1187,10 @@ export function TerminalPane({
     emulatorRef.current?.blur();
     onOpenFileExplorer();
   }, [swipeGesturesEnabled, onOpenFileExplorer]);
-  const showPasteAction = shouldShowTerminalPasteAction({ isNative });
+  const showPasteAction = shouldShowTerminalPasteAction({ hasSoftwareKeyboard });
   const showFloatingCopyAction = shouldShowTerminalFloatingCopyAction({
     hasSelection,
-    isNative,
+    hasSoftwareKeyboard,
   });
   const keyboardToggleIconColor = theme.colors.foregroundMuted;
 
@@ -1167,6 +1243,17 @@ export function TerminalPane({
     terminalStreamKey,
   });
 
+  const handleOpenExternalUrl = useCallback(
+    async (url: string) => {
+      if (onOpenBrowserUrl && shouldRouteWorkspaceUrlToProxiedBrowser({ serverId, url })) {
+        onOpenBrowserUrl(url);
+        return;
+      }
+      await openPreferredLink(url, { serverId, workspaceId, workspaceRoot: cwd });
+    },
+    [onOpenBrowserUrl, serverId, workspaceId, cwd],
+  );
+
   if (!client || !isConnected) {
     return (
       <View style={styles.centerState}>
@@ -1208,7 +1295,7 @@ export function TerminalPane({
             onSelectionChange={handleSelectionChange}
             onResolveLocalFileLink={handleResolveLocalFileLink}
             onOpenLocalFileLink={handleOpenLocalFileLink}
-            onOpenUrl={handleOpenUrl}
+            onOpenExternalUrl={handleOpenExternalUrl}
             onPendingModifiersConsumed={handlePendingModifiersConsumed}
             pendingModifiers={modifiers}
             focusRequestToken={focusRequestToken}
@@ -1252,7 +1339,9 @@ export function TerminalPane({
           <View
             style={styles.keyboardRows}
             onLayout={handleKeyBarLayout}
-            testID={isNative && !isMobile ? "terminal-virtual-keyboard-native-wide" : undefined}
+            testID={
+              hasSoftwareKeyboard && !isMobile ? "terminal-virtual-keyboard-native-wide" : undefined
+            }
           >
             {virtualKeyboardRows.map((row) => (
               <View

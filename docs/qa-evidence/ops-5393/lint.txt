@@ -1,0 +1,6 @@
+
+> paseo@0.3.0 lint
+> oxlint packages/app/src/composer/audits packages/app/src/components/ui/composer-text-input.electron.tsx packages/app/src/composer/index.tsx packages/app/src/composer/input/text-input.web.browser.test.tsx packages/app/e2e/browser/out-of-band-command.codex.real.spec.ts
+
+Found 0 warnings and 0 errors.
+Finished in 223ms on 11 files with 177 rules using 12 threads.

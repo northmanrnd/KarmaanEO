@@ -11,7 +11,7 @@ import { withOutput } from "../../output/index.js";
 import { addJsonOption, addLocalDaemonOptions } from "../../utils/command-options.js";
 
 export function createDaemonCommand(): Command {
-  const daemon = new Command("daemon").description("Manage the Paseo daemon");
+  const daemon = new Command("daemon").description("Manage the KarmaanEO daemon");
   for (const command of [
     startCommand(),
     daemonRunCommand(),
@@ -25,7 +25,10 @@ export function createDaemonCommand(): Command {
     daemon.addCommand(command);
   addJsonOption(
     addLocalDaemonOptions(
-      daemon.command("set-password").description("Save a hashed daemon password (local operation)"),
+      daemon
+        .command("set-password")
+        .description("Set, change, or remove the daemon password")
+        .option("--remove", "Remove the daemon password"),
     ),
   ).action(withOutput(runSetPasswordCommand));
   return daemon;

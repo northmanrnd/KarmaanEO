@@ -35,7 +35,7 @@ export function usePinJump(input: {
       input.onError();
       return;
     }
-    input.viewportRef.current?.holdReadingPosition();
+    input.viewportRef.current?.prepareForViewportChange();
     if (input.revealLoadedMessage(pin.messageId)) {
       setPending({ pin, request: current, settled: true });
     } else if (input.mountedMessageIds.has(pin.messageId)) {

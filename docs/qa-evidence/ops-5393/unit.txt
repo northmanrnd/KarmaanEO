@@ -1,0 +1,9 @@
+
+ RUN  v4.1.7 /Users/dev2/Desktop/KarmaanEO-chats/META/karmaaneo-audit/packages/app
+
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  18:58:18
+   Duration  479ms (transform 283ms, setup 25ms, import 335ms, tests 11ms, environment 0ms)
+
