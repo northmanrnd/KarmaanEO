@@ -82,7 +82,7 @@ import { useStableEvent } from "@/hooks/use-stable-event";
 import { useContainerWidthBelow } from "@/hooks/use-container-width";
 import { reconcileMissingAgentStateWithPresentAgent } from "@/panels/agent-panel-load-state";
 import { TimelineSyncStatus } from "@/timeline/sync-status";
-import { usePaneContext, usePaneFocus } from "@/panels/pane-context";
+import { usePaneContext, usePaneFocus, useEnclosingPaneContext } from "@/panels/pane-context";
 import type { PaneHost } from "@/panels/panel-manifest";
 import { useAgentFactsLine } from "@/panels/agent-facts-line";
 import { PaneSubtitle } from "@/panels/pane-subtitle";
@@ -1646,13 +1646,14 @@ const AgentStreamSection = memo(function AgentStreamSection({
   onOpenWorkspaceFile?: (request: WorkspaceFileOpenRequest) => void;
 }) {
   const isCompactFormFactor = useIsCompactFormFactor();
-  const pinPane = usePaneContext();
+  const pinPane = useEnclosingPaneContext();
   const pinWorkspaceKey = buildWorkspaceTabPersistenceKey({
     serverId,
     workspaceId: agent?.workspaceId ?? draft?.workspaceId ?? "",
   });
   const pinRailObscured = useWorkspaceLayoutStore(
     (state) =>
+      !pinPane ||
       pinPane.host === "sheet" ||
       (pinWorkspaceKey !== null &&
         ((state.sheetsByWorkspace[pinWorkspaceKey]?.length ?? 0) > 0 ||

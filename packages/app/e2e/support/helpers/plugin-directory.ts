@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, test as base, type Page } from "../fixtures";
-import appPackage from "../../../package.json";
+import { PASEO_PLUGIN_API_VERSION } from "@getpaseo/protocol/plugin-requirements";
 import { gotoAppShell, openSettings } from "./app";
 import { addConnectedHostAndReload } from "./hosts";
 import { approveClientPluginsInUi } from "./plugin-execution-approval";
@@ -46,7 +46,8 @@ export const test = base.extend<{
     const registry = await startRegistry(await createListedPlugin(root));
     try {
       const host = await startHostDaemon({
-        version: appPackage.version,
+        // The versioned host fixture also uses this value as its plugin API baseline.
+        version: PASEO_PLUGIN_API_VERSION,
         pluginRegistryUrl: registry.url,
       });
       try {
