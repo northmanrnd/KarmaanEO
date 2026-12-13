@@ -65,10 +65,17 @@ async function serveGitHttp({
     },
   });
   const closed = once(child, "close");
+  let inputError: NodeJS.ErrnoException | undefined;
+  child.stdin.on("error", (error: NodeJS.ErrnoException) => {
+    inputError = error;
+  });
   child.stdin.end(body);
   const output: Buffer[] = [];
   for await (const chunk of child.stdout) output.push(chunk as Buffer);
   const [code] = await closed;
+  // Git may finish its response before consuming all input. Still require a
+  // successful backend exit and valid CGI headers below.
+  if (inputError && inputError.code !== "EPIPE") throw inputError;
   const data = Buffer.concat(output);
   const end = data.indexOf("\r\n\r\n");
   if (code !== 0 || end < 0) throw new Error("git http-backend failed");
