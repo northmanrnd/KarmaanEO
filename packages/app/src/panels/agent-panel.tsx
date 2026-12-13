@@ -1,6 +1,10 @@
 import { hasRightViewer } from "@/agent-stream/message-pins/layout";
 import { AgentBrowserPreview } from "@/desktop/browser/agent-preview";
-import { AgentContinuations } from "@/continuations/agent-continuations";
+import { useHostFeature } from "@/runtime/host-features";
+import {
+  AgentContinuations,
+  ContinuationToolbarPlaceholder,
+} from "@/continuations/agent-continuations";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useNativeSplashHold } from "@/native-splash";
 import { Button } from "@/components/ui/button";
@@ -1389,6 +1393,7 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
 
   // Empty space stays box-none so a tap there reaches the dock background, which closes the
   // keyboard. A new agent's draft has no list to claim it.
+  const supportsContinuations = useHostFeature(serverId, "agentContinuations");
   const dockContent = (
     <View style={styles.contentContainer} pointerEvents="box-none">
       {effectiveAgent ? (
@@ -1399,7 +1404,9 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
           agent={effectiveAgent}
           toast={toastApi}
         />
-      ) : null}
+      ) : (
+        <ContinuationToolbarPlaceholder visible={supportsContinuations} />
+      )}
       <AgentBrowserPreview serverId={serverId} workspaceId={workspaceId} agentId={agentId} />
       {streamContent}
 

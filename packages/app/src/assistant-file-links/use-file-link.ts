@@ -223,7 +223,8 @@ function inspectAssistantFileLink(input: {
   queryClient: ReturnType<typeof useQueryClient>;
   formatNoFileFoundMessage: (token: string) => string;
 }): AssistantFileLinkInspection | null {
-  const { serverId, workspaceRoot, relativePathBase, client } = input.context.configRef.current;
+  const { serverId, workspaceId, workspaceRoot, relativePathBase, client } =
+    input.context.configRef.current;
   const resolution = classifyForResolution(input.source, { workspaceRoot, relativePathBase });
   if (resolution.kind === "resolved" && resolution.value.kind !== "file") {
     return resolution.value.kind === "external" ? { kind: "url", url: resolution.value.url } : null;
@@ -282,6 +283,7 @@ function inspectAssistantFileLink(input: {
           resolution.kind === "needsLookup" ? resolution.token : target.raw,
         ),
         capturedServerId: serverId,
+        capturedWorkspaceId: workspaceId,
         capturedWorkspaceRoot: workspaceRoot,
         context: input.context,
       });

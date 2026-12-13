@@ -201,17 +201,20 @@ describe("hardware source adapter", () => {
       commandCenterOpen = open;
       for (const listener of commandCenterListeners) listener();
     };
+    // Option-backquote switches workspaces in the fork; text-control claims below
+    // check the editing keys independently of those global workspace claims.
+    expect(claimed).toEqual(["Alt+Backquote", "Alt+Shift+Backquote"]);
     // iPad tab switching uses Cmd+Shift+[ / ], which no text control types.
-    expect(claimed).toEqual([]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual([]);
 
     const releaseComposer = focusSurfaces.declare("message-input");
-    expect(claimed).toEqual(["Shift+Tab"]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual(["Shift+Tab"]);
     setCommandCenterOpen(true);
-    expect(claimed).toEqual([]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual([]);
     setCommandCenterOpen(false);
-    expect(claimed).toEqual(["Shift+Tab"]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual(["Shift+Tab"]);
     releaseComposer();
-    expect(claimed).toEqual([]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual([]);
 
     source.publishPolicy({
       bindings: effectiveBindings({ "message-input-mode-cycle-shift-tab": "Alt+M" }),
@@ -220,7 +223,7 @@ describe("hardware source adapter", () => {
       enabled: true,
     });
     const releaseRebound = focusSurfaces.declare("message-input");
-    expect(claimed).toEqual(["Alt+KeyM"]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual(["Alt+KeyM"]);
     releaseRebound();
 
     // A chord's later step is only a shortcut while the chord is in progress;
@@ -232,7 +235,7 @@ describe("hardware source adapter", () => {
       enabled: true,
     });
     const releaseChord = focusSurfaces.declare("message-input");
-    expect(claimed).toEqual([]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual([]);
     releaseChord();
 
     const releaseFinal = focusSurfaces.declare("message-input");
@@ -242,16 +245,16 @@ describe("hardware source adapter", () => {
       usesDesktopBindings: true,
       enabled: false,
     });
-    expect(claimed).toEqual([]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual([]);
     source.publishPolicy({
       bindings: effectiveBindings({}),
       isMac: true,
       usesDesktopBindings: true,
       enabled: true,
     });
-    expect(claimed).toEqual(["Shift+Tab"]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual(["Shift+Tab"]);
     detach();
-    expect(claimed).toEqual([]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual([]);
     releaseFinal();
   });
 
@@ -321,11 +324,11 @@ describe("hardware source adapter", () => {
     });
 
     publish(0);
-    expect(claimed).toEqual([]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual([]);
     publish(1);
-    expect(claimed).toEqual(["KeyA"]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual(["KeyA"]);
     publish(0);
-    expect(claimed).toEqual([]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual([]);
 
     detach();
     releaseComposer();
@@ -378,7 +381,7 @@ describe("hardware source adapter", () => {
 
     publish();
     // A first key stays with the text field: a scoped binding never claims it.
-    expect(claimed).toEqual([]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual([]);
 
     const result = core.keybindings.dispatchKeyDown(keyboardEvent("j", "KeyJ"), {
       isMac: true,
@@ -388,12 +391,12 @@ describe("hardware source adapter", () => {
     });
     expect(result.chordPending).toBe(true);
     publish();
-    expect(claimed).toEqual(["KeyK"]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual(["KeyK"]);
     // Command Center covers the list, so K goes to its search field.
     const commandCenter = core.scopes.activate("paseo/command-center", { covers: true });
-    expect(claimed).toEqual([]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual([]);
     commandCenter.release();
-    expect(claimed).toEqual(["KeyK"]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual(["KeyK"]);
 
     detach();
     list.release();
@@ -433,9 +436,9 @@ describe("hardware source adapter", () => {
     });
 
     publish(1);
-    expect(claimed).toEqual(["Enter"]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual(["Enter"]);
     publish(2);
-    expect(claimed).toEqual([]);
+    expect(claimed.filter((key) => !key.includes("Backquote"))).toEqual([]);
 
     detach();
     releaseComposer();
@@ -507,11 +510,11 @@ describe("hardware source adapter", () => {
     const detachIos = ios.attach(handlers);
     ios.publishPolicy(policy(0));
     expect(iosOverlayKeys).toEqual([[]]);
-    expect(iosClaims).toEqual([[]]);
+    expect(iosClaims).toEqual([[], ["Backquote", "Backquote"]]);
 
     ios.publishPolicy(policy(1));
     expect(iosOverlayKeys).toEqual([[], ["Enter"]]);
-    expect(iosClaims).toEqual([[]]);
+    expect(iosClaims).toEqual([[], ["Backquote", "Backquote"], []]);
     ios.publishPolicy(policy(0));
     expect(iosOverlayKeys).toEqual([[], ["Enter"], []]);
 

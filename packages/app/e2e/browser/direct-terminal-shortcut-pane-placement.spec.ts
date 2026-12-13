@@ -2,11 +2,7 @@ import { installLocalDesktopHost } from "../support/helpers/local-desktop-host";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { runWorkspaceActionFromCommandCenter } from "../support/helpers/command-center-workspace-actions";
-import {
-  clickNewChat,
-  gotoWorkspace,
-  pressDirectNewTabShortcut,
-} from "../support/helpers/launcher";
+import { clickNewChat, gotoWorkspace } from "../support/helpers/launcher";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { waitForWorkspaceTabsVisible } from "../support/helpers/workspace-tabs";
 
@@ -16,6 +12,17 @@ test.describe("Direct terminal shortcut pane placement", () => {
     const workspace = await seedWorkspace({ repoPrefix: "direct-terminal-shortcut-pane-" });
 
     try {
+      // KarmaanEO reserves Cmd/Ctrl+Shift+T for reopening a closed tab.
+      // Exercise the configurable terminal action with a separate shortcut.
+      await page.addInitScript(() => {
+        localStorage.setItem(
+          "@paseo:keyboard-shortcut-overrides",
+          JSON.stringify({
+            "workspace-terminal-new-cmd-shift-t-mac": "Cmd+Alt+T",
+            "workspace-terminal-new-ctrl-shift-t-non-mac": "Ctrl+Alt+T",
+          }),
+        );
+      });
       await gotoWorkspace(page, workspace.workspaceId);
       await waitForWorkspaceTabsVisible(page);
       await clickNewChat(page);
@@ -39,7 +46,7 @@ test.describe("Direct terminal shortcut pane placement", () => {
       const focusedPane = page.getByTestId(focusedPaneId!);
       const originalPane = page.getByTestId(originalPaneId!);
 
-      await pressDirectNewTabShortcut(page, "t");
+      await page.keyboard.press(process.platform === "darwin" ? "Meta+Alt+t" : "Control+Alt+t");
 
       await expect(focusedPane.locator('[data-testid^="workspace-tab-terminal_"]')).toHaveCount(1, {
         timeout: 30_000,

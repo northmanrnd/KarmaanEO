@@ -1,3 +1,4 @@
+import { scrollTimelineRowIntoView } from "../support/helpers/timeline-pagination";
 import { dropFileOnComposer, removeAttachmentPill } from "../support/helpers/composer";
 import type { Locator } from "@playwright/test";
 import { expect, test, type Page } from "../support/fixtures";
@@ -41,6 +42,7 @@ async function completeSubmittedTurn(
 }
 
 async function rewindConversation(page: Page, userMessage: Locator, prompt: string): Promise<void> {
+  await scrollTimelineRowIntoView(page, userMessage);
   await userMessage.getByText(prompt, { exact: true }).hover();
   await userMessage.getByRole("button", { name: "Rewind to this message", exact: true }).click();
   await page.getByRole("menuitem", { name: "Rewind conversation", exact: true }).click();

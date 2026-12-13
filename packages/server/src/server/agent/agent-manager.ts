@@ -2432,7 +2432,7 @@ export class AgentManager {
     });
   }
 
-  createAgent(
+  async createAgent(
     config: AgentSessionConfig,
     agentId: string | undefined,
     options: CreateAgentOptions,

@@ -239,6 +239,7 @@ export default function contribute(client) {
       await expect.poll(() => rowsBetweenLatestSummaryAndReply(page)).toBe(0);
       await expectSummaryLineSitsApartFromPrompt(page);
 
+      await scrollTimelineRowIntoView(page, summary);
       await summary.click();
       await expect.poll(() => rowsBetweenLatestSummaryAndReply(page)).toBeGreaterThan(0);
       await expect(summary).toBeInViewport();

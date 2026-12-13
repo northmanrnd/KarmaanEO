@@ -1,3 +1,5 @@
+import { ToastApiProvider } from "@/contexts/toast-api-context";
+const toastApi = { show: () => () => {}, copied() {}, error() {} };
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -37,11 +39,13 @@ function renderAnchor(link: { url: string; sourceType?: "markdown" | "text" | "i
   const client = new QueryClient();
   act(() =>
     root.render(
-      <QueryClientProvider client={client}>
-        <Link link={link} anchorProps={anchorProps}>
-          {LINK_TEXT}
-        </Link>
-      </QueryClientProvider>,
+      <ToastApiProvider api={toastApi}>
+        <QueryClientProvider client={client}>
+          <Link link={link} anchorProps={anchorProps}>
+            {LINK_TEXT}
+          </Link>
+        </QueryClientProvider>
+      </ToastApiProvider>,
     ),
   );
   const anchor = container.querySelector("a");
@@ -75,13 +79,15 @@ it("renders a pending streaming link as a non-interactive link-styled span", () 
   const client = new QueryClient();
   act(() =>
     root.render(
-      <QueryClientProvider client={client}>
-        <MarkdownStreamingContext.Provider value={true}>
-          <Link link={PENDING_LINK} anchorProps={PENDING_ANCHOR_PROPS}>
-            Paseo docs
-          </Link>
-        </MarkdownStreamingContext.Provider>
-      </QueryClientProvider>,
+      <ToastApiProvider api={toastApi}>
+        <QueryClientProvider client={client}>
+          <MarkdownStreamingContext.Provider value={true}>
+            <Link link={PENDING_LINK} anchorProps={PENDING_ANCHOR_PROPS}>
+              Paseo docs
+            </Link>
+          </MarkdownStreamingContext.Provider>
+        </QueryClientProvider>
+      </ToastApiProvider>,
     ),
   );
   expect(container.querySelector("a")).toBeNull();
@@ -121,11 +127,13 @@ it("renders blocked and unroutable paseo:// links as inert spans without an anch
     const blockedAnchorProps = anchorPropsFor(blockedLink.url);
     act(() =>
       root.render(
-        <QueryClientProvider client={client}>
-          <Link link={blockedLink} anchorProps={blockedAnchorProps}>
-            Blocked label
-          </Link>
-        </QueryClientProvider>,
+        <ToastApiProvider api={toastApi}>
+          <QueryClientProvider client={client}>
+            <Link link={blockedLink} anchorProps={blockedAnchorProps}>
+              Blocked label
+            </Link>
+          </QueryClientProvider>
+        </ToastApiProvider>,
       ),
     );
     expect(container.querySelector("a"), `expected no anchor for ${blockedLink.url}`).toBeNull();

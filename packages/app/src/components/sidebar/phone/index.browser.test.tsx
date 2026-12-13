@@ -356,8 +356,8 @@ describe("Phone sidebar top line", () => {
     expect(pointerHostsRect.right).toBeCloseTo(pointerCloseRect.left, 0.5);
     expect(pointerTitleRect.left).toBeCloseTo(16, 1);
 
-    // Optical left ink edge (minX 13.29 minus half-stroke 12.49/2, scaled to 22/144) lands on x=16pt.
-    const expectedInkLeftX = pointerLogoSlotRect.left + ((13.29 - 12.49 / 2) * 22) / 144;
+    // Tabby mark optical left ink edge (12, scaled to 22/128) lands on x=16pt.
+    const expectedInkLeftX = pointerLogoSlotRect.left + (12 * 22) / 128;
     expect(expectedInkLeftX).toBeCloseTo(16, 1);
 
     // Lockup and inline capsule share the same horizontal midline with zero floating shadow.

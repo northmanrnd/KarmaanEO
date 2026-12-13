@@ -66,10 +66,13 @@ test("clicking chat text or background focuses the feed for keyboard paging", as
     await page.screenshot({
       path: testInfo.outputPath("chat-keyboard-paging.png"),
     });
+    await waitForTimelineGeometryToSettle(page);
+    const beforePagingDown = await readScrollMetrics(page);
     await page.keyboard.press("PageDown");
     await expect
-      .poll(async () => (await readScrollMetrics(page)).distanceFromBottom)
-      .toBeLessThanOrEqual(2);
+      .poll(async () => (await readScrollMetrics(page)).offsetY)
+      .toBeGreaterThan(beforePagingDown.offsetY + beforePagingDown.viewportHeight / 2);
+    await waitForTimelineGeometryToSettle(page);
 
     await composer.click();
     await expectComposerFocused(page);
@@ -80,7 +83,25 @@ test("clicking chat text or background focuses the feed for keyboard paging", as
       .poll(async () => (await readScrollMetrics(page)).distanceFromBottom)
       .toBeGreaterThan(beforePaging.viewportHeight / 2);
     await waitForTimelineGeometryToSettle(page);
-    const readingPrompt = agent.prompts[4];
+    // Track the prompt visible after paging; turn heights vary with chat controls.
+    const readingPrompt = await feed.locator("[data-message-text]").evaluateAll((rows) => {
+      const viewport = rows[0]
+        ?.closest('[data-testid="agent-chat-scroll"]')
+        ?.getBoundingClientRect();
+      return (
+        rows.find((row) => {
+          const box = row.getBoundingClientRect();
+          return (
+            viewport &&
+            box.top >= viewport.top &&
+            box.bottom <= viewport.bottom &&
+            row.textContent?.startsWith("timeline-pagination-turn-")
+          );
+        })?.textContent ?? null
+      );
+    });
+    expect(readingPrompt).not.toBeNull();
+    if (!readingPrompt) throw new Error("Keyboard paging left no visible prompt");
     await expect(feed.getByText(readingPrompt, { exact: true })).toBeInViewport();
     const readingPosition = await rememberTimelinePromptPosition(page, readingPrompt);
     await agent.client.sendAgentMessage(agent.agentId, "emit 2 coalesced agent stream updates");

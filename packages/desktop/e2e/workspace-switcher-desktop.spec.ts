@@ -66,7 +66,7 @@ async function emitGuestShortcutInputs(
 }
 
 test.describe("Fast MRU workspace switcher on desktop", () => {
-  test("switches workspaces with physical Ctrl+Tab from terminal focus and forwarded guest webview events", async ({
+  test("switches workspaces with physical Alt+Backquote from terminal focus and forwarded guest webview events", async ({
     page,
   }) => {
     test.setTimeout(120_000);
@@ -107,42 +107,42 @@ test.describe("Fast MRU workspace switcher on desktop", () => {
       await expect(terminalTextarea).toBeAttached({ timeout: 30_000 });
       await terminalTextarea.focus();
 
-      await test.step("quick Ctrl+Tab from terminal focus flips straight to previous workspace", async () => {
-        await page.keyboard.press("Control+Tab");
+      await test.step("quick Alt+Backquote from terminal focus flips straight to previous workspace", async () => {
+        await page.keyboard.press("Alt+Backquote");
         await expect(page).toHaveURL(new RegExp(`/workspace/${betaId}$`));
         await expectSidebarWorkspaceSelected({ page, serverId, workspaceId: betaId });
         await expect(page.getByTestId("workspace-switcher-hud")).toHaveCount(0);
       });
 
-      await test.step("holding Control reveals the HUD, cycles to Alpha, and commits on release", async () => {
-        await page.keyboard.down("Control");
-        await page.keyboard.press("Tab");
+      await test.step("holding Alt reveals the HUD, cycles to Alpha, and commits on release", async () => {
+        await page.keyboard.down("Alt");
+        await page.keyboard.press("Backquote");
         const hud = page.getByTestId("workspace-switcher-hud");
         await expect(hud).toBeVisible();
-        await expect(hud.getByTestId("workspace-switcher-footer")).toContainText("Tab");
+        await expect(hud.getByTestId("workspace-switcher-footer")).toContainText("`");
         await expect(
           hud.getByTestId(`workspace-switcher-row-${serverId}:${gammaId}`),
         ).toHaveAttribute("aria-selected", "true");
 
-        await page.keyboard.press("Tab");
+        await page.keyboard.press("Backquote");
         await expect(
           hud.getByTestId(`workspace-switcher-row-${serverId}:${alphaId}`),
         ).toHaveAttribute("aria-selected", "true");
 
-        await page.keyboard.up("Control");
+        await page.keyboard.up("Alt");
         await expect(hud).toHaveCount(0);
         await expect(page).toHaveURL(new RegExp(`/workspace/${alphaId}$`));
       });
 
       await test.step("forwarded guest webview keyDown + keyUp commits and pending Escape cancels", async () => {
-        // Pending Escape from guest cancels without switching even if Control keyUp arrives after.
+        // Pending Escape from guest cancels without switching even if Alt keyUp arrives after.
         await emitGuestShortcutInputs(page, [
           {
             browserId: "browser-1",
-            key: "Tab",
-            code: "Tab",
-            alt: false,
-            control: true,
+            key: "`",
+            code: "Backquote",
+            alt: true,
+            control: false,
             meta: false,
             shift: false,
             repeat: false,
@@ -151,16 +151,16 @@ test.describe("Fast MRU workspace switcher on desktop", () => {
             browserId: "browser-1",
             key: "Escape",
             code: "Escape",
-            alt: false,
-            control: true,
+            alt: true,
+            control: false,
             meta: false,
             shift: false,
             repeat: false,
           },
           {
             browserId: "browser-1",
-            key: "Control",
-            code: "ControlLeft",
+            key: "Alt",
+            code: "AltLeft",
             alt: false,
             control: false,
             meta: false,
@@ -171,22 +171,22 @@ test.describe("Fast MRU workspace switcher on desktop", () => {
         ]);
         await expect(page).toHaveURL(new RegExp(`/workspace/${alphaId}$`));
 
-        // Forwarded guest Ctrl+Tab followed by Control keyUp flips immediately to Beta.
+        // Forwarded guest Alt+Backquote followed by Alt keyUp flips immediately to Beta.
         await emitGuestShortcutInputs(page, [
           {
             browserId: "browser-1",
-            key: "Tab",
-            code: "Tab",
-            alt: false,
-            control: true,
+            key: "`",
+            code: "Backquote",
+            alt: true,
+            control: false,
             meta: false,
             shift: false,
             repeat: false,
           },
           {
             browserId: "browser-1",
-            key: "Control",
-            code: "ControlLeft",
+            key: "Alt",
+            code: "AltLeft",
             alt: false,
             control: false,
             meta: false,

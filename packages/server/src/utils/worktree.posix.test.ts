@@ -2177,12 +2177,12 @@ describe.skipIf(isPlatform("win32"))("async worktree metadata", () => {
       const path = await getPaseoWorktreeMetadataPath(root);
       writeFileSync(path, JSON.stringify({ version: 1, baseRefName: "x".repeat(64 * 1024) }));
       await expect(readPaseoWorktreeMetadata(root)).rejects.toThrow(
-        "Invalid Paseo worktree metadata file",
+        "Invalid KarmaanEO worktree metadata file",
       );
       rmSync(path);
       execFileSync("mkfifo", [path]);
       await expect(readPaseoWorktreeMetadata(root)).rejects.toThrow(
-        "Invalid Paseo worktree metadata file",
+        "Invalid KarmaanEO worktree metadata file",
       );
     } finally {
       rmSync(root, { recursive: true, force: true });

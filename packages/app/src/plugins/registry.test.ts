@@ -35,7 +35,10 @@ const pluginRegistry = {
     }
     return registry.installCatalog(
       serverId,
-      catalog.map((entry) => ({ ...entry, requirements: { paseo: `>=${appPackage.version}` } })),
+      catalog.map((entry) => ({
+        ...entry,
+        requirements: entry.requirements ?? { paseo: `>=${appPackage.version}` },
+      })),
       { client: daemonClient, ...options, audio },
     );
   },
@@ -83,19 +86,19 @@ afterEach(() => {
 
 describe("PluginRegistry", () => {
   it("checks the retained Paseo API independently of the fork product version", () => {
-    registry.installCatalog(
+    pluginRegistry.installCatalog(
       "host-a",
       [{ id: "provider", requirements: { paseo: ">=0.10.0" }, clientBundle: bundle("compatible") }],
-      { client: daemonClient, audio },
+      { client: daemonClient },
     );
     expect(installedPluginIds()).toEqual(["provider"]);
-    registry.installCatalog(
+    pluginRegistry.installCatalog(
       "host-a",
-      [{ id: "future", requirements: { paseo: ">=0.16.0" }, clientBundle: bundle("future") }],
-      { client: daemonClient, audio },
+      [{ id: "future", requirements: { paseo: ">=0.22.0" }, clientBundle: bundle("future") }],
+      { client: daemonClient },
     );
     expect(installedPluginIds()).toEqual([]);
-    expect(registry.getEvaluationError("host-a", "future")).toContain("requires Paseo >=0.16.0");
+    expect(registry.getEvaluationError("host-a", "future")).toContain("requires Paseo >=0.22.0");
   });
 
   it("publishes synchronous setup once after storing the installation", () => {

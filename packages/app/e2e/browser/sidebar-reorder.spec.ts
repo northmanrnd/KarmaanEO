@@ -56,7 +56,8 @@ async function quickDragFirstRowAfterSecond(
 
   const page = rows.page();
   const source = { x: sourceBox.x + sourceBox.width / 2, y: sourceBox.y + sourceBox.height / 2 };
-  const target = { x: targetBox.x + targetBox.width / 2, y: targetBox.y + targetBox.height / 2 };
+  // Placement drops distinguish before/after the row: land clearly in its lower half.
+  const target = { x: targetBox.x + targetBox.width / 2, y: targetBox.y + targetBox.height - 4 };
 
   await page.mouse.move(source.x, source.y);
   const trailingScrim = rows.nth(0).getByTestId("sidebar-workspace-trailing-scrim");

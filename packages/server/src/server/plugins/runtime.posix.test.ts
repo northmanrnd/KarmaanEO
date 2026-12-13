@@ -1,3 +1,4 @@
+import { PASEO_PLUGIN_API_VERSION } from "@getpaseo/protocol/plugin-requirements";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fork, type ForkOptions } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -11,7 +12,6 @@ import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { AgentStreamEvent } from "../agent/agent-sdk-types.js";
 import { PluginAgentClientRegistry } from "../agent/plugin-provider.js";
 import { PluginRuntime, spawnPluginChild } from "./runtime.js";
-import { resolveDaemonVersion } from "../daemon-version.js";
 import type { PluginSessionSocket } from "./session-socket.js";
 
 const temporaryDirectories: string[] = [];
@@ -117,7 +117,7 @@ function sha256(text: string | undefined): string {
 function createTestRuntime(
   dependencies: NonNullable<ConstructorParameters<typeof PluginRuntime>[2]> = {},
   logger = pino({ level: "silent" }),
-  version = "0.4.0",
+  version = PASEO_PLUGIN_API_VERSION,
 ): PluginRuntime {
   return new PluginRuntime(logger, version, {
     ...dependencies,
@@ -2357,7 +2357,7 @@ it.each(examples)("builds and loads the %s plugin example", async (example) => {
   const runtime = createTestRuntime(
     { settingsDirectory },
     undefined,
-    exampleDaemonVersions[example] ?? resolveDaemonVersion(import.meta.url),
+    exampleDaemonVersions[example] ?? PASEO_PLUGIN_API_VERSION,
   );
   try {
     await runtime.startPlugin(example, path.join(examplesDirectory, example));

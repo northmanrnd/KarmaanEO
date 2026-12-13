@@ -262,20 +262,33 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
     when: { desktop: false, commandCenter: false },
   },
   // --- Fast MRU workspace switcher ---
-  // Physical Ctrl+Tab / Ctrl+Shift+Tab on all desktop OSes (macOS, Windows, Linux), including
-  // terminal focus. Web browsers reserve Ctrl+Tab, so web uses Alt+` / Alt+Shift+` in Paseo's
-  // existing Alt+* workspace namespace.
+  // Keep fork tab cycling distinct from upstream workspace-switcher binding IDs so
+  // saved custom shortcuts keep targeting their original actions.
   {
-    id: "workspace-switcher-next-ctrl-tab-desktop",
+    id: "karmaan-tab-cycle-ctrl-tab-desktop",
     actionId: "karmaan/workspace.tab.cycle",
     combo: "Ctrl+Tab",
     when: { desktop: true, commandCenter: false },
     holdRelease: true,
   },
   {
-    id: "workspace-switcher-prev-ctrl-shift-tab-desktop",
+    id: "karmaan-tab-cycle-reverse-ctrl-shift-tab-desktop",
     actionId: "karmaan/workspace.tab.cycle-reverse",
     combo: "Ctrl+Shift+Tab",
+    when: { desktop: true, commandCenter: false },
+    holdRelease: true,
+  },
+  {
+    id: "workspace-switcher-next-ctrl-tab-desktop",
+    actionId: "paseo/workspace.switcher.next",
+    combo: "Alt+`",
+    when: { desktop: true, commandCenter: false },
+    holdRelease: true,
+  },
+  {
+    id: "workspace-switcher-prev-ctrl-shift-tab-desktop",
+    actionId: "paseo/workspace.switcher.previous",
+    combo: "Alt+Shift+`",
     when: { desktop: true, commandCenter: false },
     holdRelease: true,
   },
@@ -283,14 +296,14 @@ export const CORE_BINDINGS: readonly KeybindingInput[] = [
     id: "workspace-switcher-next-alt-backquote-web",
     actionId: "paseo/workspace.switcher.next",
     combo: "Alt+`",
-    when: { commandCenter: false },
+    when: { desktop: false, commandCenter: false },
     holdRelease: true,
   },
   {
     id: "workspace-switcher-prev-alt-shift-backquote-web",
     actionId: "paseo/workspace.switcher.previous",
     combo: "Alt+Shift+`",
-    when: { commandCenter: false },
+    when: { desktop: false, commandCenter: false },
     holdRelease: true,
   },
   // --- Tab relative navigation ---

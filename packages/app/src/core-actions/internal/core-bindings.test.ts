@@ -1711,14 +1711,14 @@ describe("fast workspace switcher shortcuts", () => {
       getWorkspaceSwitcherReleaseModifier({
         delta: 1,
         platform: macDesktop,
-        bindings: effectiveBindings({ "workspace-switcher-next-alt-backquote-web": "Cmd+J" }),
+        bindings: effectiveBindings({ "workspace-switcher-next-ctrl-tab-desktop": "Cmd+J" }),
       }),
     ).toBe("Meta");
     expect(
       getWorkspaceSwitcherReleaseModifier({
         delta: 1,
         platform: { isMac: false, usesDesktopBindings: true },
-        bindings: effectiveBindings({ "workspace-switcher-next-alt-backquote-web": "F8" }),
+        bindings: effectiveBindings({ "workspace-switcher-next-ctrl-tab-desktop": "F8" }),
       }),
     ).toBeNull();
   });
@@ -1739,7 +1739,7 @@ describe("fast workspace switcher shortcuts", () => {
     expect(
       getWorkspaceSwitcherCycleKey({
         platform: { isMac: true, usesDesktopBindings: true },
-        bindings: effectiveBindings({ "workspace-switcher-next-alt-backquote-web": "Cmd+J" }),
+        bindings: effectiveBindings({ "workspace-switcher-next-ctrl-tab-desktop": "Cmd+J" }),
       }),
     ).toBe("J");
   });

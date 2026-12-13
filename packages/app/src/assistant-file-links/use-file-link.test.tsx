@@ -101,6 +101,7 @@ function createWrapper(input: { client: TestClient; openedFiles: OpenedFile[]; t
     return (
       <QueryClientProvider client={queryClient}>
         <AssistantFileLinkResolverProvider
+          workspaceId="workspace-1"
           client={input.client}
           serverId="server-1"
           workspaceRoot="/Users/test/project"

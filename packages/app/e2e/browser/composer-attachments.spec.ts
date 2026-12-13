@@ -83,7 +83,7 @@ test.describe("Composer attachments", () => {
       .first()
       .dispatchEvent("drop", { dataTransfer: oversizedTransfer });
     await oversizedTransfer.dispose();
-    await expect(page.getByTestId("composer-submission-error")).toBeVisible();
+    await expect(page.getByTestId("composer-error")).toBeVisible();
     await expect(page.getByTestId("composer-file-attachment-pill")).toContainText("source.zip");
   });
 

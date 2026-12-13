@@ -1,3 +1,5 @@
+import { ToastApiProvider } from "@/contexts/toast-api-context";
+const toastApi = { show: () => () => {}, copied() {}, error() {} };
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -87,26 +89,28 @@ describe("changelog Markdown safety", () => {
 
     act(() =>
       root?.render(
-        <QueryClientProvider client={queryClient}>
-          <AssistantFileLinkResolverProvider
-            serverId="server-1"
-            workspaceRoot="/repo"
-            client={fakeClient}
-          >
-            <ForgeShorthandProvider
-              forge="github"
-              remoteUrl="https://github.com/acme/widgets.git"
-              forgeWeb={null}
+        <ToastApiProvider api={toastApi}>
+          <QueryClientProvider client={queryClient}>
+            <AssistantFileLinkResolverProvider
+              serverId="server-1"
+              workspaceRoot="/repo"
+              client={fakeClient}
             >
-              <ChangelogBody
-                state={CHANGELOG_FIXTURE_STATE}
-                shownReleases={2}
-                onShowMore={noop}
-                onRetry={noop}
-              />
-            </ForgeShorthandProvider>
-          </AssistantFileLinkResolverProvider>
-        </QueryClientProvider>,
+              <ForgeShorthandProvider
+                forge="github"
+                remoteUrl="https://github.com/acme/widgets.git"
+                forgeWeb={null}
+              >
+                <ChangelogBody
+                  state={CHANGELOG_FIXTURE_STATE}
+                  shownReleases={2}
+                  onShowMore={noop}
+                  onRetry={noop}
+                />
+              </ForgeShorthandProvider>
+            </AssistantFileLinkResolverProvider>
+          </QueryClientProvider>
+        </ToastApiProvider>,
       ),
     );
 

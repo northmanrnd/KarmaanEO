@@ -2012,6 +2012,7 @@ function ComposerContentImpl({
         return;
       }
 
+      setSendError(null);
       const placeholders = files.map((file) => ({ id: nextPendingFileId.current++, file }));
       setPendingFiles((pending) => [...pending, ...placeholders]);
       try {
@@ -2019,9 +2020,7 @@ function ComposerContentImpl({
         addFiles(uploaded);
       } catch (error) {
         console.error("[Composer] Failed to upload file:", error);
-        toastErrorRef.current(
-          error instanceof Error ? error.message : t("composer.errors.uploadFailed"),
-        );
+        setSendError(error instanceof Error ? error.message : t("composer.errors.uploadFailed"));
       } finally {
         setPendingFiles((pending) => pending.filter((entry) => !placeholders.includes(entry)));
       }

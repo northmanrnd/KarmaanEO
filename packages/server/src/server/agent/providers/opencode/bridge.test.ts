@@ -212,10 +212,10 @@ describe("OpenCodeBridge", () => {
           submit.execute({ value: "child revision" }, { sessionID: "child" }),
         ).resolves.toMatchObject({ content: [{ type: "text", text: "Plugin action complete" }] });
         await expect(submit.execute({}, { sessionID: "other" })).rejects.toThrow(
-          "Paseo tool not found",
+          "KarmaanEO tool not found",
         );
         await expect(submit.execute({}, { sessionID: "disabled" })).rejects.toThrow(
-          "Paseo tools are disabled",
+          "KarmaanEO tools are disabled",
         );
         await expect(submit.execute({}, { sessionID: "unrelated" })).rejects.toThrow("not bound");
         expect(calls).toEqual([{ value: "revision" }, { value: "child revision" }]);
