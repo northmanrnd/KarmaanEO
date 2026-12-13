@@ -21,4 +21,4 @@ Upstream relay, plugin registry and hosted Hub services retain their operators a
 
 ## Validation
 
-Full CI, production Developer ID signing, Apple notarization, Gatekeeper acceptance, installer migration preflight and isolated packaged runtime checks passed. Permission continuity across two signed installations and live-state migration have not been verified; one-time migration from an ad-hoc installation may require fresh macOS approval. See docs/qa-evidence/kar-111-release/README.md and PR #20 for the validation record.
+Full CI, production Developer ID signing, Apple notarization, Gatekeeper acceptance, installer migration preflight and isolated packaged runtime checks passed. The live installation was upgraded through two separately signed builds; real-agent Desktop reads and all 483 prior agent records survived both restarts. A completely prompt-free upgrade and Full Disk Access continuity are not claimed. One-time migration from an ad-hoc installation may require fresh macOS approval. See docs/qa-evidence/kar-111-release/README.md and PR #20 for the validation record.
